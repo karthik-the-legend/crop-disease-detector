@@ -177,6 +177,7 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
     if not result:
         return
 
+    status     = result.get("status", "known_disease")
     disease    = result.get("disease_name", "Unknown")
     conf       = result.get("confidence", 0)
     severity   = result.get("severity", "mild")
@@ -187,6 +188,23 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
     low_conf   = result.get("low_confidence", False)
     top3       = result.get("top3", [])
     groq_exp   = result.get("gemini_explanation")
+
+    # Phase 2 (Vision Safety): the backend refuses to assert a diagnosis when
+    # the photo is unusable or the model's own output is too uncertain — show
+    # that refusal plainly rather than rendering it like a normal result.
+    if status == "unknown":
+        st.markdown("###  Unable to Diagnose")
+        st.warning(treatment)
+        with st.expander(" Why this result?"):
+            iq = result.get("image_quality")
+            if iq and not iq.get("is_acceptable", True):
+                st.write("Image quality issues detected:", ", ".join(iq.get("reasons", [])))
+            if conf:
+                st.write(f"Model confidence: {conf*100:.1f}% (below the threshold needed to trust a result)")
+            if result.get("margin") is not None:
+                st.write(f"Margin between top-2 predictions: {result['margin']*100:.1f}%")
+        st.caption(f" {latency}ms | Language: {lang_name}")
+        return
 
     display_name = (
         disease

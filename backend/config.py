@@ -47,11 +47,42 @@ LLM_MAX_TOKENS  = 900
 # empty content). "low" leaves enough headroom for the real response.
 LLM_REASONING_EFFORT = "low"
 
-#  CNN Confidence Thresholds 
+#  CNN Confidence Thresholds
 CNN_CONFIDENCE_HIGH = 0.85  # above this: trust CNN, skip vision check
 CNN_CONFIDENCE_LOW  = 0.40  # below this: warn user about low confidence
 
-#  Whisper 
+#  Image Quality Gate (Phase 2 — Vision Safety)
+# Reject before running the CNN at all if the photo itself is unusable.
+# Thresholds are heuristic starting points, not empirically tuned — revisit
+# once real farmer-photo feedback is available (see Section 65 of the
+# upgrade plan: PlantVillage-tuned thresholds may not transfer).
+MIN_IMAGE_WIDTH   = 128
+MIN_IMAGE_HEIGHT  = 128
+BLUR_VARIANCE_MIN = 25.0    # Laplacian-variance floor; below this, image is likely out of focus
+BRIGHTNESS_MIN    = 25.0    # mean grayscale 0-255; below this, image is likely too dark
+BRIGHTNESS_MAX    = 235.0   # above this, image is likely blown out / overexposed
+GREEN_RATIO_MIN   = 0.12    # fraction of pixels in a green-ish hue band; a crude, unvalidated
+                            # proxy for "a plant is probably in frame" — NOT a trained leaf
+                            # detector. Deliberately lenient (leaves range from pale yellow-green
+                            # to deep blue-green, and disease can discolor large areas) so it only
+                            # catches clearly leaf-free photos (people, walls, documents, skies).
+
+#  OOD / Unknown Detection (Phase 2 — Vision Safety)
+# Practical proxy for out-of-distribution / uncertain predictions: max-softmax
+# confidence + top1-vs-top2 margin + entropy of the full 38-class distribution
+# (Hendrycks & Gimpel-style MSP baseline). This is NOT a trained OOD detector —
+# it is a cheap, deployable heuristic appropriate to the current single-model
+# constraints. Do not describe predictions gated by this as "calibrated".
+OOD_CONFIDENCE_MIN = 0.50   # below this raw top-1 softmax, do not assert a disease
+OOD_MARGIN_MIN     = 0.15   # below this (top1 - top2), the model is torn between two classes
+OOD_ENTROPY_MAX    = 2.0    # above this (nats, over 38 classes; max possible ≈ ln(38) ≈ 3.64),
+                            # the distribution is too spread out to trust
+
+#  Upload limits (Section 74 — no cap existed before this)
+MAX_UPLOAD_IMAGE_BYTES = 10 * 1024 * 1024   # 10 MB — generous for a phone photo
+MAX_UPLOAD_AUDIO_BYTES = 25 * 1024 * 1024   # 25 MB — a few minutes of voice note
+
+#  Whisper
 WHISPER_MODEL_SIZE = "base"
 
 #  Languages 
@@ -63,10 +94,11 @@ SUPPORTED_LANGUAGES = {
     "en": "English",
 }
 
-#  Severity constants 
+#  Severity constants
 SEVERITY_CRITICAL = "critical"
 SEVERITY_MODERATE = "moderate"
 SEVERITY_MILD     = "mild"
+SEVERITY_UNKNOWN  = "unknown"   # image quality/OOD gate refused a diagnosis — never a neural guess
 
 #  Disease Severity Map — all 38 PlantVillage classes 
 # CRITICAL : high spread rate, can wipe out entire crop quickly

@@ -39,13 +39,17 @@ def load_model():
         print(f"[Predictor] Loaded. Classes: {len(_CLASS_NAMES)}, Val Acc: {checkpoint['val_acc']:.3f}")
     return _MODEL, _CLASS_NAMES
 
-def predict(image_input: Union[str, Path, bytes], top_k: int = 3) -> dict:
+def predict(image_input: Union[str, Path, bytes], top_k: int = 5) -> dict:
     """
     Predict crop disease from image.
     Args:
         image_input: file path (str/Path) OR raw bytes (from API upload)
-        top_k: how many top predictions to return
-    Returns dict with disease, confidence, top3, is_healthy, low_confidence
+        top_k: how many top predictions to return (default 5 — see Section 14
+               of the upgrade plan: internally compute top-5, UI may show top-3)
+    Returns dict with disease, confidence, top3, top5, margin, entropy,
+    is_healthy, low_confidence. `margin` and `entropy` are computed over the
+    FULL class distribution (not just top_k) — they feed the OOD/unknown
+    gate in ood_detection.py and must not be truncated by top_k.
     """
     model, class_names = load_model()
 
@@ -57,20 +61,28 @@ def predict(image_input: Union[str, Path, bytes], top_k: int = 3) -> dict:
     tensor = INFERENCE_TRANSFORM(img).unsqueeze(0).to(DEVICE)
 
     with torch.no_grad():
-        logits             = model(tensor)
-        probs              = F.softmax(logits, dim=1)[0]
+        logits              = model(tensor)
+        probs               = F.softmax(logits, dim=1)[0]
         top_probs, top_idxs = torch.topk(probs, k=top_k)
+        sorted_probs, _     = torch.sort(probs, descending=True)
+        margin              = (sorted_probs[0] - sorted_probs[1]).item()
+        # entropy over the FULL 38-class distribution, in nats (natural log),
+        # matching config.OOD_ENTROPY_MAX's ln(38) reference point
+        entropy             = -(probs * torch.log(probs.clamp_min(1e-12))).sum().item()
 
-    top3 = [
+    top5 = [
         {"disease": class_names[i.item()], "confidence": round(p.item(), 4)}
         for p, i in zip(top_probs, top_idxs)
     ]
-    best = top3[0]
+    best = top5[0]
 
     return {
         "disease"       : best["disease"],
         "confidence"    : best["confidence"],
-        "top3"          : top3,
+        "top3"          : top5[:3],
+        "top5"          : top5,
+        "margin"        : round(margin, 4),
+        "entropy"       : round(entropy, 4),
         "is_healthy"    : "healthy" in best["disease"].lower(),
         "low_confidence": best["confidence"] < CONF_THRESHOLD,
     }

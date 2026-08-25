@@ -16,7 +16,12 @@ from backend.multimodal_pipeline import MultimodalPipeline
 from backend.voice_handler import transcribe_bytes, load_whisper_model
 from backend.predict import load_model as load_cnn_model
 from backend.models import DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse
-from backend.config import CLASS_NAMES_PATH, AGRI_PDF_DIR
+from backend.config import (
+    CLASS_NAMES_PATH,
+    AGRI_PDF_DIR,
+    MAX_UPLOAD_IMAGE_BYTES,
+    MAX_UPLOAD_AUDIO_BYTES,
+)
 
 
 #  Startup / Shutdown lifecycle
@@ -65,6 +70,11 @@ async def diagnose_image(
             detail=f"Unsupported image type: {image.content_type}"
         )
     img_bytes = await image.read()
+    if len(img_bytes) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
+        )
     return app.state.pipeline.diagnose(img_bytes, lang_code=lang_code)
 
 
@@ -90,7 +100,17 @@ async def diagnose_with_voice(
 
     img_bytes   = await image.read()
     audio_bytes = await audio.read()
-    ext         = "." + audio.filename.split(".")[-1]
+    if len(img_bytes) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
+        )
+    if len(audio_bytes) > MAX_UPLOAD_AUDIO_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Audio exceeds the {MAX_UPLOAD_AUDIO_BYTES // (1024*1024)}MB upload limit."
+        )
+    ext = "." + audio.filename.split(".")[-1]
 
     # Transcribe voice  detect language
     transcript_data = transcribe_bytes(audio_bytes, ext)

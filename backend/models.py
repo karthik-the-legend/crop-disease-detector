@@ -11,6 +11,7 @@ class SeverityLevel(str, Enum):
     MILD     = "mild"
     MODERATE = "moderate"
     CRITICAL = "critical"
+    UNKNOWN  = "unknown"
 
 
 class Source(BaseModel):
@@ -24,10 +25,19 @@ class TopPrediction(BaseModel):
     confidence : float
 
 
+class ImageQualityInfo(BaseModel):
+    """Phase 2 (Vision Safety) — see backend/image_quality.py."""
+    is_acceptable : bool
+    blur_variance : float
+    brightness    : float
+    green_ratio   : float
+    reasons       : List[str] = []
+
+
 class DiagnosisResponse(BaseModel):
     disease_name       : str
     confidence         : float
-    severity           : str                  # "mild"/"moderate"/"critical"
+    severity           : str                  # "mild"/"moderate"/"critical"/"unknown"
     top3               : List[TopPrediction]
     is_healthy         : bool
     gemini_explanation : Optional[str] = None # vision model explanation
@@ -36,6 +46,15 @@ class DiagnosisResponse(BaseModel):
     latency_ms         : int
     lang_code          : str  = "en"
     low_confidence     : bool = False
+
+    # Phase 2 (Vision Safety) additions — all optional so existing clients
+    # that only read the fields above keep working unchanged.
+    status                 : str = "known_disease"   # "known_disease" / "healthy" / "unknown"
+    top5                   : List[TopPrediction] = []
+    margin                 : Optional[float] = None
+    entropy                : Optional[float] = None
+    calibrated_confidence  : Optional[float] = None  # always None until calibration is implemented — do not treat `confidence` as calibrated
+    image_quality          : Optional[ImageQualityInfo] = None
 
 
 class VoiceDiagnosisResponse(DiagnosisResponse):
