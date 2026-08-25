@@ -11,7 +11,7 @@ import torch.nn.functional as F
 from torchvision.models import resnet50
 from PIL import Image
 from backend.transforms import INFERENCE_TRANSFORM
-from backend.config import MODEL_PATH, CNN_CONFIDENCE_LOW
+from backend.config import MODEL_PATH, MODEL_DOWNLOAD_URL, CNN_CONFIDENCE_LOW
 
 DEVICE         = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 CONF_THRESHOLD = CNN_CONFIDENCE_LOW
@@ -20,9 +20,31 @@ CONF_THRESHOLD = CNN_CONFIDENCE_LOW
 _MODEL       = None
 _CLASS_NAMES = None
 
+
+def _ensure_model_downloaded():
+    """
+    The checkpoint is 271MB -- too large to commit to git, so it isn't in
+    this repo. On a host with ephemeral disk (e.g. Render's free tier) it
+    won't exist yet on first boot; fetch it once from MODEL_DOWNLOAD_URL
+    (config.py) if missing. A no-op when the file is already present
+    (e.g. local development), so this adds no cost there beyond one
+    existence check.
+    """
+    if MODEL_PATH.exists():
+        return
+    import gdown
+    print(f"[Predictor] {MODEL_PATH} not found -- downloading from {MODEL_DOWNLOAD_URL}...")
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    gdown.download(MODEL_DOWNLOAD_URL, str(MODEL_PATH), quiet=False)
+    if not MODEL_PATH.exists():
+        raise RuntimeError(f"Model download failed -- {MODEL_PATH} still does not exist.")
+    print("[Predictor] Model downloaded successfully.")
+
+
 def load_model():
     global _MODEL, _CLASS_NAMES
     if _MODEL is None:
+        _ensure_model_downloaded()
         print("[Predictor] Loading best_model.pth...")
         checkpoint   = torch.load(MODEL_PATH, map_location=DEVICE)
         _CLASS_NAMES = checkpoint["class_names"]

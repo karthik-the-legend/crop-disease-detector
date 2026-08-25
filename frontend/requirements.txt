@@ -1,0 +1,12 @@
+# Frontend-only dependencies for Streamlit Community Cloud.
+# Deliberately excludes torch/faiss/whisper/langchain/sentence-transformers --
+# streamlit_app.py is a thin client that calls the backend API; it never
+# loads the CNN or RAG models itself, and installing those on Streamlit
+# Cloud would be slow/wasteful and risks the free tier's build/memory limits.
+# The root requirements.txt is for the FastAPI backend, not this app.
+streamlit==1.35.0
+requests==2.31.0
+plotly==5.21.0
+pandas>=2.0.0
+gtts==2.5.1
+Pillow>=9.0.0

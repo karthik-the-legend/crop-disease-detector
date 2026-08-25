@@ -19,6 +19,16 @@ CLASS_NAMES_PATH   = BASE_DIR / "data" / "class_names.json"
 VECTORSTORE_DIR.mkdir(exist_ok=True)
 LOGS_DIR.mkdir(exist_ok=True)
 
+# The trained checkpoint is 271MB -- too large for a normal GitHub push and
+# not committed to this repo (models/*.pth is gitignored). On a host with
+# ephemeral disk (e.g. Render's free tier), predict.py downloads it from here
+# on first startup if MODEL_PATH doesn't already exist. Override via the
+# MODEL_DOWNLOAD_URL env var if you host the checkpoint somewhere else.
+MODEL_DOWNLOAD_URL = os.getenv(
+    "MODEL_DOWNLOAD_URL",
+    "https://drive.google.com/uc?id=1uTMU4NsYLAO2vhqqLR6u7rQ2KZ66pgXk",
+)
+
 #  API Keys 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 if not GROQ_API_KEY:

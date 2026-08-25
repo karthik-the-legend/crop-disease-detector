@@ -1,0 +1,26 @@
+# Render Blueprint for the FastAPI backend.
+# Deploy: Render dashboard -> New -> Blueprint -> select this repo.
+# You still need to set the GROQ_API_KEY secret yourself in the Render
+# dashboard after the first deploy (never committed to git).
+#
+# NOTE on sizing: this service loads ResNet-50 (torch), a sentence-transformer
+# embedding model, a cross-encoder reranker, and Whisper simultaneously --
+# Render's free plan (512MB RAM) is very likely NOT enough for this stack and
+# the service may fail to start or get OOM-killed. Budget for at least the
+# "Standard" plan (2GB RAM) and change `plan: free` below accordingly.
+# The free plan also spins down after 15 min idle and has ephemeral disk, so
+# the 271MB model checkpoint re-downloads from Google Drive on every cold
+# start -- expect the first request after idling to take a couple of minutes.
+services:
+  - type: web
+    name: crop-disease-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GROQ_API_KEY
+        sync: false

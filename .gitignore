@@ -1,5 +1,12 @@
-# Model files (too large for GitHub)
+# Model files (too large for GitHub) -- anchored pattern below only matched
+# the top-level models/ dir; frontend/models/ slipped through once because
+# of this. **/ makes it match at any depth.
 models/*.pth
+**/models/*.pth
+
+# Streamlit secrets (API_BASE, and anything else set via the dashboard) --
+# never commit these even if a local secrets.toml is created for testing.
+.streamlit/secrets.toml
 
 # Data (too large for GitHub)
 data/processed/

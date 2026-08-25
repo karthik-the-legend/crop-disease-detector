@@ -3,27 +3,14 @@
 # Crop Disease Detector — Day 21 Version
 # Added: gTTS audio + config.toml theme + custom CSS
 # ================================================================
-import base64, io, json, requests
+import base64, io, json, os, requests
 import streamlit as st
 import plotly.express as px
 import pandas as pd
 from gtts import gTTS
 from PIL import Image
 
-import gdown
-import os
-
-MODEL_PATH = "models/best_model.pth"
-os.makedirs("models", exist_ok=True)
-
-# Download model from Google Drive if not exists or too small (old model)
-if not os.path.exists(MODEL_PATH) or os.path.getsize(MODEL_PATH) < 100000000:
-    print("Downloading trained model from Google Drive...")
-    url = "https://drive.google.com/uc?id=1uTMU4NsYLAO2vhqqLR6u7rQ2KZ66pgXk"
-    gdown.download(url, MODEL_PATH, quiet=False)
-    print("Model downloaded successfully!")
-
-#  Page config 
+#  Page config
 st.set_page_config(
     page_title            = " Crop Disease Detector",
     page_icon             = "",
@@ -63,7 +50,22 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-API_BASE = "http://localhost:8001"
+def _get_api_base() -> str:
+    """
+    Resolve the backend URL: Streamlit Cloud secret (API_BASE in
+    .streamlit/secrets.toml, set via the app's dashboard) takes priority,
+    then an environment variable of the same name (for Docker/Render-style
+    deploys), falling back to localhost for local development.
+    """
+    try:
+        if "API_BASE" in st.secrets:
+            return st.secrets["API_BASE"]
+    except Exception:
+        pass   # no secrets.toml present (e.g. local dev) -- not an error
+    return os.environ.get("API_BASE", "http://localhost:8001")
+
+
+API_BASE = _get_api_base()
 
 LANG_MAP = {
     "Telugu" : "te",
