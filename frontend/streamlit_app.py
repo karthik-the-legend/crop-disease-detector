@@ -242,10 +242,12 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
         st.info(f"**Groq Vision observed:** {groq_exp}")
         st.divider()
 
-    # Treatment text — Phase 3 (RAG Safety): distinguish a real, sourced
-    # recommendation from a refusal to guess when evidence was too weak.
+    # Treatment text — Phase 3/4 (RAG + Treatment Safety): distinguish a
+    # real, sourced recommendation from a refusal to guess, whether because
+    # evidence was too weak (Phase 3) or because the LLM's own claims
+    # couldn't be verified against that evidence (Phase 4).
     evidence_status = result.get("evidence_status")
-    if evidence_status == "insufficient_evidence":
+    if evidence_status in ("insufficient_evidence", "unsupported_claim"):
         st.markdown("###  Treatment Advice")
         st.warning(treatment)
     else:

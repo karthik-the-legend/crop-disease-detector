@@ -72,7 +72,7 @@ class DiagnosisResponse(BaseModel):
     # and doesn't depend on whether we found sourced treatment guidance;
     # only the treatment text and sources are withheld in that case.
     evidence_confidence    : Optional[float] = None   # sigmoid-normalized cross-encoder score (0-1)
-    evidence_status        : Optional[str] = None     # "healthy" / "supported" / "insufficient_evidence"
+    evidence_status        : Optional[str] = None     # "healthy" / "supported" / "insufficient_evidence" / "unsupported_claim"
 
 
 class VoiceDiagnosisResponse(DiagnosisResponse):

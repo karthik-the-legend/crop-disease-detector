@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import re
 from functools import lru_cache
 from groq import Groq
-from backend.config import GROQ_API_KEY, LLM_MODEL, LLM_REASONING_EFFORT
+from backend.config import GROQ_API_KEY, LLM_MODEL, LLM_REASONING_EFFORT, KNOWN_PESTICIDES
 
 _client = Groq(api_key=GROQ_API_KEY)
 
@@ -24,13 +24,9 @@ LANG_NAMES = {
     "en": "English",
 }
 
-# Pesticide names that must never be translated
-PROTECTED_TERMS = [
-    "Mancozeb", "Chlorothalonil", "Copper Oxychloride", "Metalaxyl",
-    "Captan", "Carbendazim", "Propiconazole", "Tebuconazole",
-    "Fenamidone", "Cymoxanil", "Iprodione", "Thiram",
-    "Streptocycline", "Kasugamycin", "Bordeaux Mixture",
-]
+# Pesticide names that must never be translated (shared with treatment_facts.py
+# — see backend/config.py's KNOWN_PESTICIDES; single source of truth).
+PROTECTED_TERMS = KNOWN_PESTICIDES
 
 
 def _protect_terms(text: str) -> tuple[str, dict]:

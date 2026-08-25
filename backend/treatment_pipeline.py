@@ -23,6 +23,7 @@ from backend.config import (
 )
 from backend.reranker import rerank
 from backend.source_metadata import classify_source
+from backend.treatment_facts import verify_claims, UNSUPPORTED_CLAIM_MESSAGE
 
 INSUFFICIENT_EVIDENCE_MESSAGE = (
     "I could not find sufficiently reliable agricultural guidance for this "
@@ -34,17 +35,26 @@ SYSTEM_PROMPT = """You are an agricultural expert assistant helping Indian farme
 You ONLY answer using information from the context provided.
 You NEVER recommend treatments not mentioned in the context.
 
-RULES (follow all 5 strictly):
+RULES (follow all 7 strictly):
 1. Answer ONLY from the provided context. If the context does not contain
    the answer, say "I do not have specific treatment information for this
    disease. Please consult your local ICAR Krishi Vigyan Kendra."
 2. Name the SPECIFIC pesticide exactly as written in the context
-   (e.g. "Mancozeb 0.25%", not just "a fungicide").
+   (e.g. "Mancozeb 0.25%", not just "a fungicide"). Never invent a
+   pesticide name, active ingredient, or dosage number that is not
+   written in the context, even if it looks like an obvious omission.
 3. Include the dosage (ml per litre, g per litre, or kg per hectare)
-   if it is mentioned in the context.
-4. End your response with:
+   exactly as written in the context, if mentioned — never estimate,
+   round, or infer a dosage from a different crop or product.
+4. If the context ALSO mentions non-chemical measures (cultural practices,
+   sanitation, resistant varieties, biological or mechanical control),
+   mention those too and do not present chemical spraying as the only
+   option when the context offers alternatives.
+5. End your response with:
    "Consult your local agriculture officer or KVK before applying any pesticide."
-5. Keep your response under 150 words.
+6. Keep your response under 150 words.
+7. Do not fabricate a source, page number, or organization — cite only what
+   you were given.
 """
 
 
@@ -142,9 +152,9 @@ class TreatmentPipeline:
 
         Returns:
             {"treatment": str, "sources": list, "evidence_score": float, "status": str}
-            status is "healthy" / "supported" / "insufficient_evidence" — the
-            caller must not present "insufficient_evidence" treatment text as
-            a grounded recommendation (it already is the refusal message).
+            status is "healthy" / "supported" / "insufficient_evidence" /
+            "unsupported_claim" — for the latter two, `treatment` is already
+            a refusal message, not a grounded recommendation.
         """
         clean_name = (
             disease_name
@@ -164,9 +174,18 @@ class TreatmentPipeline:
             status         = "healthy"
 
         else:
+            # Section 37: don't structurally limit retrieval to chemical
+            # control alone — include IPM/cultural/biological terms too, so
+            # a resistant-variety or cultural-practice passage has a chance
+            # to be retrieved and reranked in if one exists and is relevant.
+            # The evidence threshold + reranker still decide what actually
+            # comes back; this just stops chemical spraying being the only
+            # thing the query could ever surface.
             query = (
-                f"{clean_name} fungicide pesticide treatment spray dosage "
-                f"mancozeb copper chlorothalonil ml litre hectare"
+                f"{clean_name} treatment management control "
+                f"fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare "
+                f"cultural practices sanitation resistant varieties biological control "
+                f"integrated pest management"
             )
             context, sources, evidence_score = self._retrieve(query)
 
@@ -180,7 +199,25 @@ class TreatmentPipeline:
             else:
                 user_msg     = f"Context:\n{context}\n\nDisease / Question:\n{query}"
                 treatment_en = self._call_groq(SYSTEM_PROMPT, user_msg)
-                status       = "supported"
+
+                # Claim verification (Section 36/42): re-check the LLM's own
+                # output against the context independently of the prompt's
+                # instructions -- an instruction is not a guarantee. If it
+                # named a pesticide or dosage number that isn't actually in
+                # the context, withhold the text rather than show a possibly
+                # fabricated recommendation.
+                verification = verify_claims(treatment_en, context)
+                if verification.is_supported:
+                    status = "supported"
+                else:
+                    print(
+                        "[TreatmentPipeline] Claim verification failed — "
+                        f"unsupported pesticides={verification.unsupported_pesticides}, "
+                        f"unsupported dosages={verification.unsupported_dosages}"
+                    )
+                    treatment_en = UNSUPPORTED_CLAIM_MESSAGE
+                    sources      = []
+                    status       = "unsupported_claim"
 
         # Translate if needed
         lang_map  = {

@@ -59,6 +59,19 @@ RERANKER_MODEL      = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 # benchmark before trusting this at the edges (see Phase 3 summary).
 MIN_EVIDENCE_SCORE  = 0.15
 
+#  Treatment Safety (Phase 4) — shared between translate.py (protects these
+# terms from translation) and treatment_facts.py (verifies the LLM actually
+# named a pesticide/dosage that exists in the retrieved evidence, rather
+# than trusting its output on the strength of prompt wording alone).
+KNOWN_PESTICIDES = [
+    "Mancozeb", "Chlorothalonil", "Copper Oxychloride", "Metalaxyl",
+    "Captan", "Carbendazim", "Propiconazole", "Tebuconazole",
+    "Fenamidone", "Cymoxanil", "Iprodione", "Thiram",
+    "Streptocycline", "Kasugamycin", "Bordeaux Mixture",
+    "Azoxystrobin", "Propineb", "Ridomil", "Chlorpyrifos",
+]
+DOSAGE_REGEX_PATTERN = r'\d+\.?\d*\s*(%|g/l|ml/l|kg/ha|ml/ha|g/litre|ml/litre|ppm|lbs|gms?|g|ml|kg)'
+
 #  LLM
 LLM_MODEL       = "openai/gpt-oss-120b"   # Groq model for text (llama-3.3-70b-versatile was retired)
 VISION_MODEL    = "meta-llama/llama-4-scout-17b-16e-instruct"  # Groq vision model
