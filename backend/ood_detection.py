@@ -75,3 +75,45 @@ UNKNOWN_MESSAGE = (
     "Please upload another close-up photo in good daylight, or consult your "
     "local agriculture officer or KVK."
 )
+
+# Generic clarifying questions (Section 23) -- deliberately NOT tailored to
+# the specific pair of contending diseases. Building genuinely differentiating
+# per-disease-pair questions ("is it early or late blight") would need
+# verified differentiation criteria per pair, which we don't have sourced
+# from anywhere in this pipeline; these three are broadly useful signals for
+# any two-diseases-close case without claiming disease-specific expertise
+# we can't back up.
+LOW_MARGIN_FOLLOWUP_QUESTIONS = [
+    "Are the affected spots spreading quickly, or staying about the same size?",
+    "Are the affected leaves mainly near the bottom of the plant, or throughout?",
+    "Is the plant currently flowering or fruiting?",
+]
+
+
+def build_low_margin_message(top5: list) -> str:
+    """
+    When the ONLY reason a prediction was refused is a low margin between
+    the top two classes (Section 23: "if confidence is low or two diseases
+    are close, do not immediately choose one... ask a controlled follow-up
+    question"), surface the two candidates the model was torn between and
+    a few generic clarifying questions, instead of the generic UNKNOWN_MESSAGE.
+
+    Args:
+        top5: list of {"disease": str, "confidence": float} dicts, already
+              sorted descending (as returned by predict.py)
+    """
+    if len(top5) < 2:
+        return UNKNOWN_MESSAGE
+
+    def _display(name: str) -> str:
+        return name.replace("___", " — ").replace("__", " ").replace("_", " ")
+
+    d1, d2 = top5[0], top5[1]
+    questions = " ".join(LOW_MARGIN_FOLLOWUP_QUESTIONS)
+    return (
+        f"The model is torn between two possible conditions: "
+        f"{_display(d1['disease'])} ({d1['confidence']*100:.0f}%) and "
+        f"{_display(d2['disease'])} ({d2['confidence']*100:.0f}%). "
+        f"A few details would help narrow this down: {questions} "
+        f"If unsure, please consult your local agriculture officer or KVK."
+    )

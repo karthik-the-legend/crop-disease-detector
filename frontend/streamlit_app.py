@@ -3,7 +3,7 @@
 # Crop Disease Detector — Day 21 Version
 # Added: gTTS audio + config.toml theme + custom CSS
 # ================================================================
-import io, json, requests
+import base64, io, json, requests
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -82,13 +82,30 @@ SEVERITY_STYLES = {
 }
 
 
-#  Helpers 
-def diagnose_image(img_bytes: bytes, lang_code: str) -> dict:
+#  Helpers
+def diagnose_image(img_bytes: bytes, lang_code: str, explain: bool = False) -> dict:
     try:
         r = requests.post(
-            f"{API_BASE}/diagnose?lang_code={lang_code}",
+            f"{API_BASE}/diagnose?lang_code={lang_code}&explain={str(explain).lower()}",
             files   = {"image": ("upload.jpg", img_bytes, "image/jpeg")},
             timeout = 90,
+        )
+        r.raise_for_status()
+        return r.json()
+    except requests.exceptions.ConnectionError:
+        st.error("Cannot connect to backend. Run: uvicorn backend.main:app --port 8001")
+        return {}
+    except Exception as e:
+        st.error(f"Error: {e}")
+        return {}
+
+
+def diagnose_multi(images: list, lang_code: str) -> dict:
+    try:
+        r = requests.post(
+            f"{API_BASE}/diagnose-multi?lang_code={lang_code}",
+            files   = [("images", (f.name, f.getvalue(), "image/jpeg")) for f in images],
+            timeout = 120,
         )
         r.raise_for_status()
         return r.json()
@@ -157,7 +174,7 @@ def render_top3_chart(top3: list):
         color                  = "Confidence %",
         color_continuous_scale = ["#28a745", "#ffc107", "#dc3545"],
         range_x                = [0, 100],
-        title                  = "Top-3 CNN Predictions",
+        title                  = f"Top-{len(top3)} CNN Predictions",
         text                   = "Confidence %",
     )
     fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
@@ -173,7 +190,7 @@ def render_top3_chart(top3: list):
     st.plotly_chart(fig, use_container_width=True)
 
 
-def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
+def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool, expert_mode: bool = False):
     if not result:
         return
 
@@ -188,6 +205,24 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
     low_conf   = result.get("low_confidence", False)
     top3       = result.get("top3", [])
     groq_exp   = result.get("gemini_explanation")
+
+    # Phase 5 (Multimodal UX, Section 16): if this came from /diagnose-multi,
+    # show how much the uploaded photos actually agreed before anything else.
+    if "agreement_ratio" in result:
+        consistency = result.get("consistency", "Uncertain")
+        badge_color = {"High": "#28a745", "Moderate": "#ffc107"}.get(consistency, "#dc3545")
+        st.markdown(
+            f'<span style="background:{badge_color}22;color:{badge_color};'
+            f'border:1px solid {badge_color}55;padding:4px 12px;border-radius:100px;'
+            f'font-size:0.8rem;font-weight:700;">Image agreement: {consistency} '
+            f'({result.get("valid_image_count",0)}/{result.get("total_image_count",0)} usable photos)</span>',
+            unsafe_allow_html=True,
+        )
+        with st.expander(" Per-photo breakdown"):
+            for pr in result.get("per_image_results", []):
+                name = (pr.get("disease_name") or "Unknown").replace("___", " — ").replace("_", " ")
+                st.write(f"- {pr.get('filename') or 'photo'}: **{name}** ({pr.get('confidence',0)*100:.0f}%, {pr.get('status')})")
+        st.markdown("")
 
     # Phase 2 (Vision Safety): the backend refuses to assert a diagnosis when
     # the photo is unusable or the model's own output is too uncertain — show
@@ -276,6 +311,38 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
                 st.markdown(f"** {s['source']} — Page {s['page']+1}{org_tag}**")
                 st.caption(str(s.get("content", ""))[:200] + "...")
 
+    # Expert mode — Section 51/53: technical details behind an expandable
+    # panel so a normal farmer isn't shown ML internals by default.
+    if expert_mode:
+        with st.expander(" Why this result? (expert mode)"):
+            st.write(f"**Status:** {status} | **Evidence status:** {evidence_status or 'n/a'}")
+            st.write(f"**Raw CNN confidence:** {conf*100:.1f}% (not calibrated — see README)")
+            if result.get("margin") is not None:
+                st.write(f"**Margin (top1 vs top2):** {result['margin']*100:.1f}%")
+            if result.get("entropy") is not None:
+                st.write(f"**Entropy:** {result['entropy']:.3f} nats")
+            iq = result.get("image_quality")
+            if iq:
+                st.write(f"**Image quality:** blur_variance={iq.get('blur_variance')}, "
+                         f"brightness={iq.get('brightness')}, green_ratio={iq.get('green_ratio')}")
+            top5 = result.get("top5") or top3
+            if top5:
+                st.caption("Top predictions:")
+                render_top3_chart(top5)
+
+            gradcam_b64 = result.get("gradcam_image_base64")
+            if gradcam_b64:
+                st.markdown("**Model attention (Grad-CAM)**")
+                st.caption(
+                    "This highlights which regions of the photo most influenced the model's "
+                    "prediction. It does NOT prove the diagnosis is correct — it can highlight "
+                    "a leaf edge or background just as easily as the actual lesion. Use it for "
+                    "transparency, not as confirmation."
+                )
+                st.image(base64.b64decode(gradcam_b64), caption="Grad-CAM overlay", use_container_width=True)
+            elif expert_mode:
+                st.caption("Grad-CAM not requested for this result.")
+
     st.divider()
 
 
@@ -296,6 +363,12 @@ with st.sidebar:
 
     st.markdown("---")
     auto_tts = st.checkbox(" Auto-play treatment audio", value=True)
+    expert_mode = st.checkbox(
+        " Expert mode", value=False,
+        help="Shows technical details (confidence margin/entropy, image-quality metrics, "
+             "Grad-CAM visual explanation) behind a 'why this result?' panel. Off by default "
+             "so farmer-facing results stay simple (Section 53)."
+    )
 
     st.markdown("---")
     if check_backend():
@@ -341,8 +414,8 @@ if uploaded:
         st.caption(f"File: {uploaded.name} | Size: {len(uploaded.getvalue())//1024}KB")
     with col_result:
         with st.spinner(" Analysing — this may take 5-10 seconds..."):
-            result = diagnose_image(uploaded.getvalue(), lang_code)
-        render_result(result, selected_lang, lang_code, auto_tts)
+            result = diagnose_image(uploaded.getvalue(), lang_code, explain=expert_mode)
+        render_result(result, selected_lang, lang_code, auto_tts, expert_mode=expert_mode)
 else:
     st.info(
         " Upload a crop leaf photo above to get started.\n\n"
@@ -350,7 +423,30 @@ else:
         "treatment advice from ICAR/FAO sources in your language."
     )
 
-#  Section 2: Voice + Image 
+#  Section 1b: Multiple photos (Section 16)
+st.markdown("---")
+st.markdown("###  Or Upload Several Photos of the Same Plant")
+st.caption("Useful when one photo isn't conclusive — the result reflects how much the photos actually agree, not just an average.")
+multi_uploaded = st.file_uploader(
+    "Upload 2-5 photos of the same affected plant",
+    type                = ["jpg", "jpeg", "png"],
+    accept_multiple_files = True,
+    key                 = "multi_upload",
+)
+
+if multi_uploaded and len(multi_uploaded) >= 2:
+    cols = st.columns(min(len(multi_uploaded), 5))
+    for c, f in zip(cols, multi_uploaded):
+        c.image(f, use_container_width=True, caption=f.name)
+
+    if st.button(" Diagnose from Multiple Photos", type="primary"):
+        with st.spinner(f" Analysing {len(multi_uploaded)} photos..."):
+            multi_result = diagnose_multi(multi_uploaded, lang_code)
+        render_result(multi_result, selected_lang, lang_code, auto_tts, expert_mode=expert_mode)
+elif multi_uploaded and len(multi_uploaded) == 1:
+    st.caption(" Add at least one more photo, or use the single-photo uploader above.")
+
+#  Section 2: Voice + Image
 st.markdown("---")
 st.markdown("###  Or Upload Image + Voice Together")
 st.caption("Whisper auto-detects your language — no need to select manually")
@@ -398,7 +494,7 @@ if voice_image and voice_audio:
                 with col_vi:
                     st.image(voice_image, caption="Uploaded Leaf", use_container_width=True)
                 with col_vr:
-                    render_result(vr, v_lang, v_code, auto_tts)
+                    render_result(vr, v_lang, v_code, auto_tts, expert_mode=expert_mode)
 
             except Exception as e:
                 st.error(f"Voice diagnosis failed: {e}")

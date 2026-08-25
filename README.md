@@ -35,7 +35,7 @@ Farmer
                                                   gTTS audio + farmer response
 ```
 
-FastAPI backend (`backend/`) + Streamlit frontend (`frontend/streamlit_app.py`). Endpoints: `/diagnose`, `/diagnose-voice`, `/diseases`, `/sources`, `/health`.
+FastAPI backend (`backend/`) + Streamlit frontend (`frontend/streamlit_app.py`). Endpoints: `/diagnose`, `/diagnose-multi`, `/diagnose-voice`, `/diseases`, `/sources`, `/health`.
 
 ## Safety design (Phase 2 of the ongoing upgrade)
 
@@ -62,6 +62,13 @@ The core product principle: **do not turn uncertainty into confidence.**
 - **IPM-aware retrieval** (Section 37) — the retrieval query no longer only asks for chemical/fungicide passages; it also searches for cultural, sanitation, resistant-variety, and biological-control content, so chemical spraying isn't structurally the only kind of answer the system can ever surface. Verified live: a maize common rust query now returns both a chemical dosage and genuine cultural/IPM measures sourced from the knowledge base, when the source material actually contains them.
 - **Evidence threshold catches genuinely uncovered diseases too** — verified live with `Squash___Powdery_mildew`, whose PDF coverage is thin: the system correctly returned `insufficient_evidence` (score 0.11, below the 0.15 threshold) rather than inventing a plausible-sounding treatment.
 
+### Multimodal UX (Phase 5)
+
+- **Grad-CAM visual explanation** (`backend/gradcam.py`, Section 15/51) — an opt-in (`?explain=true`, off by default) heatmap showing which regions of the photo most influenced the CNN's prediction. A live check confirmed it correctly highlights the actual blight lesions on a real leaf, not random background — but per Section 15, this is a transparency/debugging aid, **not proof the diagnosis is correct**, and the UI says so explicitly next to the image. Costs a second forward+backward pass, which is why it's opt-in rather than automatic.
+- **Multi-image diagnosis** (`backend/multi_image.py`, `/diagnose-multi`, Section 16) — upload 2-5 photos of the same plant; each is independently quality/OOD-gated, then combined by majority vote among the images that produced a usable read (not a blind average of confidences). Verified live: 3 agreeing early-blight photos correctly reach a "High" consistency consensus; an early-blight photo mixed with a healthy photo correctly returns "Uncertain" and asks for more photos, rather than picking one arbitrarily.
+- **Targeted follow-up on close calls** (`build_low_margin_message` in `backend/ood_detection.py`, Section 23) — when the CNN is torn between exactly two candidate diseases (and that's the *only* problem — not also low confidence or high entropy), the refusal names both candidates and asks a few generic clarifying questions (spread rate, position on the plant, growth stage) instead of a generic "try another photo." Deliberately generic, not tailored per disease-pair — see Limitations.
+- **Farmer/Expert mode split** (Section 53) — the Streamlit sidebar has an "Expert mode" toggle; off by default, so a farmer sees only the diagnosis/severity/treatment. When on, it requests Grad-CAM and shows a "why this result?" panel with margin/entropy/image-quality metrics and the heatmap.
+
 ## Known limitations (honestly, not just what's on the roadmap)
 
 - Confidence is **not calibrated**. Temperature scaling against the validation set is a concrete next step, not yet done.
@@ -72,7 +79,11 @@ The core product principle: **do not turn uncertainty into confidence.**
 - Claim verification (`backend/treatment_facts.py`) only checks pesticide names and dosage numbers — the specific claims that are dangerous if wrong. It does not verify every agronomic sentence (e.g. cultural/IPM advice) against the source text; those remain prompt-instructed, not independently checked.
 - There is no full structured treatment knowledge base (crop/disease/active-ingredient/dosage/unit as queryable records across the whole corpus) — facts are extracted and verified on-demand per query, not pre-built at ingestion time.
 - Contradiction detection between disagreeing sources is not implemented — it needs structured, comparable fields (active ingredient, dosage) to detect a real conflict rather than a text diff, which is a natural extension once a full structured knowledge base exists.
-- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 31 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
+- Grad-CAM is not validated against expert-annotated lesion regions — one visual spot-check looked correct, but "looked correct once" is not the same as a systematic evaluation.
+- The low-margin follow-up questions (Section 23) are generic, not tailored to the specific pair of contending diseases — building genuinely differentiating questions per disease pair would need verified differentiation criteria this pipeline doesn't have sourced from anywhere.
+- Multi-image aggregation only votes on the CNN's disease label; it doesn't (yet) cross-check image quality, lighting consistency, or whether the photos are actually of the same plant.
+- Growth stage and location/region are not yet accepted as structured inputs — Sections 24/25 call for this, but nothing in the current retrieval or knowledge base can actually use them yet, and adding unused fields wouldn't provide real benefit.
+- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 44 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
 
 ## 🎯 Model Performance
  

@@ -9,18 +9,21 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import json
 from contextlib import asynccontextmanager
 
+from typing import List
+
 from fastapi import FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.multimodal_pipeline import MultimodalPipeline
 from backend.voice_handler import transcribe_bytes, load_whisper_model
 from backend.predict import load_model as load_cnn_model
-from backend.models import DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse
+from backend.models import DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse, MultiImageDiagnosisResponse
 from backend.config import (
     CLASS_NAMES_PATH,
     AGRI_PDF_DIR,
     MAX_UPLOAD_IMAGE_BYTES,
     MAX_UPLOAD_AUDIO_BYTES,
+    MAX_MULTI_IMAGE_COUNT,
 )
 
 
@@ -61,6 +64,7 @@ app.add_middleware(
 async def diagnose_image(
     image    : UploadFile = File(...),
     lang_code: str        = Query("en", description="hi/te/ta/kn/en"),
+    explain  : bool       = Query(False, description="Also compute a Grad-CAM visual explanation (slower; for an expert/debug 'why this result' panel, not routine farmer use)"),
 ):
     """Upload a crop leaf photo. Returns disease, severity, treatment in your language."""
     allowed = ["image/jpeg", "image/png", "image/jpg"]
@@ -75,10 +79,50 @@ async def diagnose_image(
             status_code=413,
             detail=f"Image exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
         )
-    return app.state.pipeline.diagnose(img_bytes, lang_code=lang_code)
+    return app.state.pipeline.diagnose(img_bytes, lang_code=lang_code, include_explanation=explain)
 
 
-#  POST /diagnose-voice 
+#  POST /diagnose-multi
+@app.post("/diagnose-multi", response_model=MultiImageDiagnosisResponse)
+async def diagnose_multi_image(
+    images    : List[UploadFile] = File(...),
+    lang_code : str              = Query("en", description="hi/te/ta/kn/en"),
+):
+    """
+    Upload multiple photos of the same plant (Section 16). Each is
+    independently quality/OOD-gated; the result reflects how much they
+    actually agreed, not an average confidence -- see backend/multi_image.py.
+    """
+    if not images:
+        raise HTTPException(status_code=400, detail="At least one image is required.")
+    if len(images) > MAX_MULTI_IMAGE_COUNT:
+        raise HTTPException(
+            status_code=400,
+            detail=f"At most {MAX_MULTI_IMAGE_COUNT} images are allowed per request."
+        )
+
+    allowed = ["image/jpeg", "image/png", "image/jpg"]
+    image_bytes_list = []
+    filenames        = []
+    for image in images:
+        if image.content_type not in allowed:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported image type: {image.content_type}"
+            )
+        content = await image.read()
+        if len(content) > MAX_UPLOAD_IMAGE_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Image '{image.filename}' exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
+            )
+        image_bytes_list.append(content)
+        filenames.append(image.filename)
+
+    return app.state.pipeline.diagnose_multi(image_bytes_list, filenames=filenames, lang_code=lang_code)
+
+
+#  POST /diagnose-voice
 @app.post("/diagnose-voice", response_model=VoiceDiagnosisResponse)
 async def diagnose_with_voice(
     image: UploadFile = File(...),

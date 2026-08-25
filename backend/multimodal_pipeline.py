@@ -7,9 +7,10 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import base64
 import io
 import time
-from typing import Optional
+from typing import List, Optional
 
 from PIL import Image
 
@@ -17,11 +18,16 @@ from backend.gemini_vision import explain_with_vision
 from backend.severity_classifier import classify_severity
 from backend.treatment_pipeline import TreatmentPipeline
 from backend.translate import from_english
-from backend.models import DiagnosisResponse, TopPrediction, Source, ImageQualityInfo
+from backend.models import (
+    DiagnosisResponse, TopPrediction, Source, ImageQualityInfo,
+    MultiImageDiagnosisResponse, PerImageResult,
+)
 from backend.config import SUPPORTED_LANGUAGES, SEVERITY_UNKNOWN
 from backend.predict import predict as predict_disease
 from backend.image_quality import check_image_quality, quality_failure_message
-from backend.ood_detection import assess_prediction, DiagnosisStatus, UNKNOWN_MESSAGE
+from backend.ood_detection import assess_prediction, DiagnosisStatus, UNKNOWN_MESSAGE, build_low_margin_message
+from backend.gradcam import generate_gradcam
+from backend.multi_image import aggregate_diagnoses, PerImageDiagnosis, UNCERTAIN_MULTI_IMAGE_MESSAGE
 
 
 class MultimodalPipeline:
@@ -81,6 +87,7 @@ class MultimodalPipeline:
         top3        : Optional[list]  = None,
         is_healthy  : Optional[bool]  = None,
         low_conf    : Optional[bool]  = None,
+        include_explanation: bool = False,
     ) -> DiagnosisResponse:
         """
         Full pipeline for a single crop image.
@@ -103,6 +110,10 @@ class MultimodalPipeline:
             top3        : List of top-3 predictions
             is_healthy  : Whether plant is healthy
             low_conf    : Whether confidence is below threshold
+            include_explanation: compute a Grad-CAM heatmap (Section 15/51).
+                Opt-in and off by default -- it's a second forward+backward
+                pass on top of inference, and is meant for a "why this
+                result?" / expert-mode panel, not every farmer-facing request.
 
         Returns:
             DiagnosisResponse with all fields populated
@@ -146,8 +157,15 @@ class MultimodalPipeline:
 
             assessment = assess_prediction(confidence, margin, entropy, is_healthy)
             if assessment.status == DiagnosisStatus.UNKNOWN:
+                # Section 23: when a low margin between the top two classes is
+                # the ONLY problem (not also low confidence or high entropy),
+                # a targeted follow-up is more useful than the generic refusal.
+                if assessment.failed_checks == ["low_margin"]:
+                    message = build_low_margin_message(cnn_result["top5"])
+                else:
+                    message = UNKNOWN_MESSAGE
                 return self._refuse(
-                    UNKNOWN_MESSAGE, lang_code, t0,
+                    message, lang_code, t0,
                     image_quality_obj, top5_objs, confidence, margin, entropy,
                 )
 
@@ -179,6 +197,17 @@ class MultimodalPipeline:
         if gemini_explanation and lang_code != "en":
             gemini_explanation = from_english(gemini_explanation, lang_code)
 
+        #  Stage 7 (opt-in): Grad-CAM visual explanation (Section 15/51)
+        gradcam_image_base64 = None
+        if include_explanation:
+            try:
+                png_bytes, _ = generate_gradcam(image_bytes)
+                gradcam_image_base64 = base64.b64encode(png_bytes).decode("ascii")
+            except Exception as e:
+                # Transparency aid only -- never let it break a diagnosis
+                # that otherwise succeeded, same pattern as gemini_vision.py.
+                print(f"[GradCAM] Failed to generate ({e}) — omitting from response.")
+
         latency_ms = round((time.time() - t0) * 1000)
 
         return DiagnosisResponse(
@@ -201,6 +230,110 @@ class MultimodalPipeline:
             image_quality          = image_quality_obj,
             evidence_confidence    = evidence_score,
             evidence_status        = evidence_status,
+            gradcam_image_base64   = gradcam_image_base64,
+        )
+
+    def diagnose_multi(
+        self,
+        images    : List[bytes],
+        filenames : Optional[List[Optional[str]]] = None,
+        lang_code : str = "en",
+    ) -> MultiImageDiagnosisResponse:
+        """
+        Section 16 — diagnose from multiple photos of the same plant.
+
+        Each image is independently quality-gated, classified, and
+        OOD-gated (the exact same Stage 2 logic as diagnose(), not a
+        separate lighter check) before any aggregation happens. Only
+        images that produce a usable read vote on the outcome; if the
+        votes don't form a real majority, the result is "uncertain"
+        rather than an arbitrary pick (see backend/multi_image.py).
+
+        On a clear consensus, the full severity/RAG/treatment pipeline
+        runs ONCE for the consensus disease (not once per image) via
+        diagnose()'s pre-computed-result bypass path.
+        """
+        t0 = time.time()
+        filenames = filenames or [None] * len(images)
+
+        per_image: List[PerImageDiagnosis] = []
+        for img_bytes, filename in zip(images, filenames):
+            image   = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+            quality = check_image_quality(image)
+            if not quality.is_acceptable:
+                per_image.append(PerImageDiagnosis(
+                    filename=filename, disease_name="Unknown", confidence=0.0, status="unknown"
+                ))
+                continue
+
+            cnn_result = predict_disease(img_bytes)
+            assessment = assess_prediction(
+                cnn_result["confidence"], cnn_result["margin"], cnn_result["entropy"], cnn_result["is_healthy"]
+            )
+            per_image.append(PerImageDiagnosis(
+                filename     = filename,
+                disease_name = cnn_result["disease"],
+                confidence   = cnn_result["confidence"],
+                status       = assessment.status.value,
+            ))
+
+        agg = aggregate_diagnoses(per_image)
+        per_image_results = [
+            PerImageResult(filename=r.filename, disease_name=r.disease_name, confidence=r.confidence, status=r.status)
+            for r in agg.per_image
+        ]
+
+        if agg.is_uncertain:
+            text = from_english(UNCERTAIN_MULTI_IMAGE_MESSAGE, lang_code) if lang_code != "en" else UNCERTAIN_MULTI_IMAGE_MESSAGE
+            return MultiImageDiagnosisResponse(
+                disease_name          = "Unknown",
+                confidence            = 0.0,
+                severity              = SEVERITY_UNKNOWN,
+                top3                  = [],
+                is_healthy            = False,
+                treatment             = text,
+                sources               = [],
+                latency_ms            = round((time.time() - t0) * 1000),
+                lang_code             = lang_code,
+                low_confidence        = True,
+                status                = DiagnosisStatus.UNKNOWN.value,
+                per_image_results     = per_image_results,
+                agreement_ratio       = agg.agreement_ratio,
+                consistency           = agg.consistency,
+                valid_image_count     = agg.valid_image_count,
+                total_image_count     = agg.total_image_count,
+            )
+
+        # Consensus confidence is the mean of the votes that actually agreed
+        # with it -- a real statistic over the images that support this
+        # disease, not an average across disagreeing images (Section 16
+        # explicitly warns against blindly averaging).
+        matching = [r.confidence for r in agg.per_image if r.disease_name == agg.consensus_disease and r.status != "unknown"]
+        consensus_confidence = sum(matching) / len(matching)
+
+        # Run the full pipeline once for the consensus, using the first
+        # uploaded image as the representative photo for the Groq Vision
+        # explanation step (an arbitrary but simple, disclosed choice).
+        base = self.diagnose(
+            images[0],
+            lang_code    = lang_code,
+            disease_name = agg.consensus_disease,
+            confidence   = consensus_confidence,
+            is_healthy   = "healthy" in agg.consensus_disease.lower(),
+        )
+
+        # diagnose()'s own latency_ms only covers that single call -- override
+        # with the true end-to-end time including the per-image gating above.
+        base_fields = base.model_dump()
+        base_fields["latency_ms"] = round((time.time() - t0) * 1000)
+
+        return MultiImageDiagnosisResponse(
+            **base_fields,
+            per_image_results = per_image_results,
+            agreement_ratio   = agg.agreement_ratio,
+            consistency       = agg.consistency,
+            valid_image_count = agg.valid_image_count,
+            total_image_count = agg.total_image_count,
         )
 
 

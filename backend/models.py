@@ -74,10 +74,39 @@ class DiagnosisResponse(BaseModel):
     evidence_confidence    : Optional[float] = None   # sigmoid-normalized cross-encoder score (0-1)
     evidence_status        : Optional[str] = None     # "healthy" / "supported" / "insufficient_evidence" / "unsupported_claim"
 
+    # Phase 5 (Multimodal UX) addition — base64-encoded PNG Grad-CAM overlay
+    # (Section 15/51), only populated when the request opted in via
+    # include_explanation=True. This is a transparency/debugging aid, NOT
+    # proof the diagnosis is correct — never present it as such in the UI.
+    gradcam_image_base64   : Optional[str] = None
+
 
 class VoiceDiagnosisResponse(DiagnosisResponse):
     transcript          : str  # Whisper transcription of farmer voice
     transcript_language : str  # detected language code
+
+
+class PerImageResult(BaseModel):
+    """Phase 5 (Multimodal UX, Section 16) — one uploaded image's own, independent read."""
+    filename     : Optional[str] = None
+    disease_name : str
+    confidence   : float
+    status       : str   # "known_disease" / "healthy" / "unknown"
+
+
+class MultiImageDiagnosisResponse(DiagnosisResponse):
+    """
+    Result of /diagnose-multi. Extends DiagnosisResponse with the per-image
+    breakdown and how much the images agreed — see backend/multi_image.py.
+    Deliberately NOT a blind average of confidences: `consistency` and
+    `agreement_ratio` reflect a majority vote among images that each
+    independently passed the quality/OOD gate, not an averaged probability.
+    """
+    per_image_results : List[PerImageResult]
+    agreement_ratio    : float
+    consistency        : str   # "High" / "Moderate" / "Uncertain" / "No valid images"
+    valid_image_count  : int
+    total_image_count  : int
 
 
 class HealthResponse(BaseModel):

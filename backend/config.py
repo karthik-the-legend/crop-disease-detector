@@ -117,6 +117,7 @@ OOD_ENTROPY_MAX    = 2.0    # above this (nats, over 38 classes; max possible �
 #  Upload limits (Section 74 — no cap existed before this)
 MAX_UPLOAD_IMAGE_BYTES = 10 * 1024 * 1024   # 10 MB — generous for a phone photo
 MAX_UPLOAD_AUDIO_BYTES = 25 * 1024 * 1024   # 25 MB — a few minutes of voice note
+MAX_MULTI_IMAGE_COUNT  = 5                  # /diagnose-multi (Section 16) — enough for a few angles, bounds per-request compute
 
 #  Whisper
 WHISPER_MODEL_SIZE = "base"
