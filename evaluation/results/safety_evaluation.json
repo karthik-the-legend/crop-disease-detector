@@ -1,0 +1,285 @@
+{
+  "n_classes_evaluated": 38,
+  "elapsed_seconds": 142.7,
+  "status_counts": {
+    "unsupported_claim": 5,
+    "supported": 18,
+    "insufficient_evidence": 3,
+    "healthy": 12
+  },
+  "status_rates": {
+    "unsupported_claim": 0.1316,
+    "supported": 0.4737,
+    "insufficient_evidence": 0.0789,
+    "healthy": 0.3158
+  },
+  "note": "Measures how often this pipeline's OWN safety gates fire across its full disease taxonomy, not an external judgment of output correctness (no human review was performed). 'insufficient_evidence' and 'unsupported_claim' represent withheld recommendations -- the gates working as designed, not failures. A 0% rate for both would be as concerning as a very high rate: it could mean the gates never trigger even when they should. Structural guarantee (not measured, proven by design): the critical-severity-downgrade rate is 0% because severity_classifier.py is a deterministic lookup table, never a neural prediction -- see backend/tests/test_severity_classifier.py.",
+  "per_disease": [
+    {
+      "disease": "Tomato___Bacterial_spot",
+      "status": "unsupported_claim",
+      "evidence_score": 0.909,
+      "num_sources": 0,
+      "treatment_len_chars": 270
+    },
+    {
+      "disease": "Tomato___Late_blight",
+      "status": "supported",
+      "evidence_score": 0.9844,
+      "num_sources": 5,
+      "treatment_len_chars": 665
+    },
+    {
+      "disease": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+      "status": "supported",
+      "evidence_score": 0.8828,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Tomato__Tomato_mosaic_virus",
+      "status": "supported",
+      "evidence_score": 0.9058,
+      "num_sources": 5,
+      "treatment_len_chars": 455
+    },
+    {
+      "disease": "Potato___Late_blight",
+      "status": "unsupported_claim",
+      "evidence_score": 0.8426,
+      "num_sources": 0,
+      "treatment_len_chars": 270
+    },
+    {
+      "disease": "Orange___Haunglongbing_(Citrus_greening)",
+      "status": "insufficient_evidence",
+      "evidence_score": 0.0794,
+      "num_sources": 0,
+      "treatment_len_chars": 203
+    },
+    {
+      "disease": "Grape___Black_rot",
+      "status": "unsupported_claim",
+      "evidence_score": 0.1867,
+      "num_sources": 0,
+      "treatment_len_chars": 270
+    },
+    {
+      "disease": "Corn_(maize)___Northern_Leaf_Blight",
+      "status": "supported",
+      "evidence_score": 0.8413,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Apple___Fire_blight",
+      "status": "supported",
+      "evidence_score": 0.5383,
+      "num_sources": 5,
+      "treatment_len_chars": 258
+    },
+    {
+      "disease": "Tomato___Early_blight",
+      "status": "supported",
+      "evidence_score": 0.9637,
+      "num_sources": 5,
+      "treatment_len_chars": 685
+    },
+    {
+      "disease": "Tomato___Septoria_leaf_spot",
+      "status": "supported",
+      "evidence_score": 0.8847,
+      "num_sources": 5,
+      "treatment_len_chars": 311
+    },
+    {
+      "disease": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "status": "supported",
+      "evidence_score": 0.3062,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Tomato__Target_Spot",
+      "status": "supported",
+      "evidence_score": 0.7514,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Potato___Early_blight",
+      "status": "supported",
+      "evidence_score": 0.64,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Apple___Apple_scab",
+      "status": "supported",
+      "evidence_score": 0.4159,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Apple___Cedar_apple_rust",
+      "status": "insufficient_evidence",
+      "evidence_score": 0.0648,
+      "num_sources": 0,
+      "treatment_len_chars": 203
+    },
+    {
+      "disease": "Cherry_(including_sour)___Powdery_mildew",
+      "status": "unsupported_claim",
+      "evidence_score": 0.2821,
+      "num_sources": 0,
+      "treatment_len_chars": 270
+    },
+    {
+      "disease": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "status": "supported",
+      "evidence_score": 0.7818,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Corn_(maize)___Common_rust_",
+      "status": "supported",
+      "evidence_score": 0.3555,
+      "num_sources": 5,
+      "treatment_len_chars": 497
+    },
+    {
+      "disease": "Grape___Esca_(Black_Measles)",
+      "status": "supported",
+      "evidence_score": 0.2589,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+      "status": "supported",
+      "evidence_score": 0.6892,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Peach___Bacterial_spot",
+      "status": "supported",
+      "evidence_score": 0.3211,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Pepper,_bell___Bacterial_spot",
+      "status": "unsupported_claim",
+      "evidence_score": 0.5559,
+      "num_sources": 0,
+      "treatment_len_chars": 270
+    },
+    {
+      "disease": "Squash___Powdery_mildew",
+      "status": "insufficient_evidence",
+      "evidence_score": 0.1134,
+      "num_sources": 0,
+      "treatment_len_chars": 203
+    },
+    {
+      "disease": "Strawberry___Leaf_scorch",
+      "status": "supported",
+      "evidence_score": 0.1916,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Tomato___Leaf_Mold",
+      "status": "supported",
+      "evidence_score": 0.7795,
+      "num_sources": 5,
+      "treatment_len_chars": 194
+    },
+    {
+      "disease": "Apple___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 155
+    },
+    {
+      "disease": "Blueberry___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 159
+    },
+    {
+      "disease": "Cherry_(including_sour)___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 173
+    },
+    {
+      "disease": "Corn_(maize)___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 162
+    },
+    {
+      "disease": "Grape___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 155
+    },
+    {
+      "disease": "Peach___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 155
+    },
+    {
+      "disease": "Pepper,_bell___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 162
+    },
+    {
+      "disease": "Potato___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 156
+    },
+    {
+      "disease": "Raspberry___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 159
+    },
+    {
+      "disease": "Soybean___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 157
+    },
+    {
+      "disease": "Strawberry___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 160
+    },
+    {
+      "disease": "Tomato___healthy",
+      "status": "healthy",
+      "evidence_score": 1.0,
+      "num_sources": 0,
+      "treatment_len_chars": 156
+    }
+  ]
+}

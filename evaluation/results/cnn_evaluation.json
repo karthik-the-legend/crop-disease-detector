@@ -1,0 +1,136 @@
+{
+  "dataset": "PlantVillage test split (NOT a real-world/farmer-photo benchmark -- see Section 65 caveat in this script's docstring)",
+  "n_images": 10327,
+  "n_classes": 38,
+  "inference_time_seconds": 1747.5,
+  "ms_per_image": 169.21,
+  "top1_accuracy": 0.9979,
+  "top5_accuracy": 0.9999,
+  "macro_precision": 0.997,
+  "macro_recall": 0.9968,
+  "macro_f1": 0.9969,
+  "calibration": {
+    "ece": 0.001,
+    "bins": [
+      {
+        "range": [
+          0.3,
+          0.4
+        ],
+        "count": 1,
+        "mean_confidence": 0.3055,
+        "accuracy": 0.0
+      },
+      {
+        "range": [
+          0.4,
+          0.5
+        ],
+        "count": 2,
+        "mean_confidence": 0.4903,
+        "accuracy": 0.0
+      },
+      {
+        "range": [
+          0.5,
+          0.6
+        ],
+        "count": 11,
+        "mean_confidence": 0.5475,
+        "accuracy": 0.4545
+      },
+      {
+        "range": [
+          0.6,
+          0.7
+        ],
+        "count": 8,
+        "mean_confidence": 0.6217,
+        "accuracy": 0.75
+      },
+      {
+        "range": [
+          0.7,
+          0.8
+        ],
+        "count": 16,
+        "mean_confidence": 0.7566,
+        "accuracy": 0.75
+      },
+      {
+        "range": [
+          0.8,
+          0.9
+        ],
+        "count": 35,
+        "mean_confidence": 0.8559,
+        "accuracy": 0.9714
+      },
+      {
+        "range": [
+          0.9,
+          1.0
+        ],
+        "count": 10254,
+        "mean_confidence": 0.9991,
+        "accuracy": 0.9994
+      }
+    ]
+  },
+  "ood_gate_unknown_rate_on_in_distribution_data": 0.0012,
+  "ood_gate_note": "This is the rate at which the Phase 2 OOD/unknown gate refuses a diagnosis on images that ARE in-distribution (real PlantVillage test images with known labels). A non-trivial rate here means the gate is sometimes too strict on genuinely valid images -- this is the real cost of the safety-first design, measured rather than assumed.",
+  "worst_5_classes_by_f1": [
+    {
+      "class": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "f1": 0.9543,
+      "support": 100
+    },
+    {
+      "class": "Corn_(maize)___Northern_Leaf_Blight",
+      "f1": 0.9765,
+      "support": 189
+    },
+    {
+      "class": "Peach___healthy",
+      "f1": 0.9927,
+      "support": 68
+    },
+    {
+      "class": "Tomato___Late_blight",
+      "f1": 0.9931,
+      "support": 364
+    },
+    {
+      "class": "Tomato___Target_Spot",
+      "f1": 0.9944,
+      "support": 270
+    }
+  ],
+  "best_5_classes_by_f1": [
+    {
+      "class": "Strawberry___healthy",
+      "f1": 1.0,
+      "support": 88
+    },
+    {
+      "class": "Tomato___Bacterial_spot",
+      "f1": 1.0,
+      "support": 405
+    },
+    {
+      "class": "Tomato___Septoria_leaf_spot",
+      "f1": 1.0,
+      "support": 343
+    },
+    {
+      "class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "f1": 1.0,
+      "support": 1013
+    },
+    {
+      "class": "Tomato___Tomato_mosaic_virus",
+      "f1": 1.0,
+      "support": 72
+    }
+  ]
+}

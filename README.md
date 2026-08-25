@@ -80,14 +80,36 @@ Most of Section 78's Phase 6 is explicitly scoped in the upgrade plan itself as 
 - **Farm history — extension point only, not a working feature** (`backend/farm_history.py`, Section 57) — defines the intended record schema (crop, diagnoses, severities, treatment notes; explicitly *no* name/phone/GPS field exists on it — guarded by a test) and the consent notice that would need to be shown, but wires up no actual storage. Building real persistence without a real consent UI and retention/deletion policy would let the app silently start collecting farmer data with no way to honor a deletion request — worse than not having the feature.
 - **Knowledge graph (Section 73) — deliberately not built.** Section 73's stated purpose is "validate RAG outputs," which Phase 4's `treatment_facts.py` (pesticide/dosage claim verification) already does with a deterministic check. Building a graph database on top would be the "huge graph when a simple structured check suffices" the spec itself warns against, without more structured source data to justify it.
 
+## Evaluation (Phase 7)
+
+Scripts under `evaluation/` (run manually, not part of the pytest suite — they run real inference across the full test set and make real Groq calls): `evaluate_cnn.py`, `evaluate_rag.py`, `evaluate_safety.py`, `evaluate_latency.py`. Raw JSON reports are under `evaluation/results/`.
+
+**What this is not**: Section 65 of the upgrade plan asks for a real-world benchmark using actual Indian farmer photos, compared against PlantVillage performance. **There is no such dataset anywhere in this project** — collecting one is a data-collection effort, not a coding one, and nothing below should be read as a substitute for it. Every number here is an upper bound on real-world performance, not a real-world measurement.
+
+**CNN — PlantVillage test split, 10,327 images** (`evaluate_cnn.py`):
+- Top-1 accuracy **99.79%**, top-5 **99.99%**, macro F1 **0.997** — independently confirms the checkpoint's own claimed validation accuracy, now measured on the held-out test split specifically.
+- Weakest class: `Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot`, F1 0.954 (n=100) — the one class worth watching if accuracy ever seems to regress.
+- Expected Calibration Error: **0.001** — misleadingly good-looking. 99.3% of test predictions land in the 0.9–1.0 confidence bin, where accuracy is also ~99.9%, so the metric is dominated by the easy, already-near-perfect regime. It says nothing about calibration in the rare low-confidence bins (a combined 73 samples across 0.3–0.9) or, more importantly, under the real-world distribution shift the model has never been tested against. **Still not calibrated in any validated sense — this number does not change that.**
+- OOD/unknown-gate false-refusal rate on in-distribution data: **0.12%** (12/10,327) — the safety gate rarely misfires on clean, correctly-labeled images, which is the real cost of Phase 2's safety-first design, measured rather than assumed.
+
+**RAG retrieval — all 26 non-healthy disease classes** (`evaluate_rag.py`, keyword-proxy metrics, not labeled relevance judgments):
+- 23/26 (88%) clear the evidence threshold. The 3 that don't — `Orange___Haunglongbing_(Citrus_greening)`, `Apple___Cedar_apple_rust`, `Squash___Powdery_mildew` — correctly and safely return `insufficient_evidence` rather than a guess; this reflects genuinely thin coverage of those diseases across the 10 source PDFs, a real knowledge-base gap worth targeting if those crops matter to your users.
+- 65% of retrieved contexts contain the crop name as a literal substring — likely an **undercount of the proxy check itself**, not the retrieval: several PDFs say "Maize" where the check searched for "Corn," which the retrieval and reranking handled correctly (evidenced by high evidence scores on those same classes) but the naive keyword check didn't credit.
+
+**Safety-gate hit rates — all 38 classes** (`evaluate_safety.py`, ~38 real Groq calls): `supported` 47%, `healthy` 32%, `insufficient_evidence` 8%, **`unsupported_claim` 13%**.
+
+That 13% led to a real finding, not just a number: investigating one case (`Tomato___Bacterial_spot`) by repeating the identical query 4 times showed the LLM giving the **same correct dosage** every time ("Maneb 1.5 lb / BCS 4 lb per 100 gal," genuinely present in the source PDF's table), yet claim verification passed 3 times and failed once — **purely because the LLM happened to write "lbs" once instead of "lb," and only the plural was in the recognized-unit regex.** This was a false positive, not real hallucination-catching. **Fixed** (`DOSAGE_REGEX_PATTERN` in `config.py` now accepts singular and plural units alike; regression test added in `test_treatment_facts.py`). A second, deeper contributor is still open: that source PDF states the unit once as a table column header ("lbs/100 gal") rather than repeating it next to every value, so the *context-side* number extraction misses those figures entirely regardless of unit spelling — a structural limitation of "the unit must immediately follow the number" that a future fix should address (see Limitations).
+
+**Latency — per-stage, 8 samples, warm models, CPU** (`evaluate_latency.py`): image quality ~13ms, CNN inference ~690ms (p95 1533ms), RAG retrieval ~1.7s (p95 5.4s), Groq treatment call ~1.7s (p95 4.7s), translation ~2.5s (p95 14s). The wide gaps between mean and p95 are Groq API latency variance, not local compute — this machine's CPU inference itself is the smaller, more predictable share of total request time.
+
 ## Known limitations (honestly, not just what's on the roadmap)
 
-- Confidence is **not calibrated**. Temperature scaling against the validation set is a concrete next step, not yet done.
-- The 99.8% validation accuracy figure is on PlantVillage's own held-out split — **it has not been benchmarked against real-world farmer photos**, which differ substantially in lighting, background, and camera quality. Treat it as an upper bound, not a real-world guarantee.
+- Confidence is **not calibrated** in any validated sense. The measured 0.001 ECE (see Evaluation) is an artifact of the test set being 99.3% easy/high-confidence cases, not evidence of real calibration — temperature scaling against a held-out set is still a concrete, unstarted next step.
+- The verified 99.79% test-split accuracy (see Evaluation) is still on PlantVillage's own held-out split — **it has not been benchmarked against real-world farmer photos**, which differ substantially in lighting, background, and camera quality, and no such dataset exists in this project to run that benchmark against. Treat 99.79% as an upper bound, not a real-world guarantee.
 - The leaf/crop "presence" check is a colour heuristic, not a trained detector — it will miss some non-plant images and may occasionally flag a real, heavily-diseased leaf.
 - Groq's currently available models do not include a vision-capable one, so the "visual explanation" (XAI) feature has nothing to call right now and returns no explanation (it fails gracefully rather than crashing).
 - The evidence-score threshold (0.15) is spot-checked against 10 queries, not a labeled relevance benchmark — treat it as a reasonable starting point, not a validated cutoff.
-- Claim verification (`backend/treatment_facts.py`) only checks pesticide names and dosage numbers — the specific claims that are dangerous if wrong. It does not verify every agronomic sentence (e.g. cultural/IPM advice) against the source text; those remain prompt-instructed, not independently checked.
+- Claim verification (`backend/treatment_facts.py`) only checks pesticide names and dosage numbers — the specific claims that are dangerous if wrong. It does not verify every agronomic sentence (e.g. cultural/IPM advice) against the source text; those remain prompt-instructed, not independently checked. Evaluation also found it requires a number to be *immediately* followed by a recognized unit token — source tables that state a unit once as a column header (common in older/imperial-unit PDFs) aren't associated with their per-row values, so correct, real dosages can still be misflagged as unsupported. The singular/plural unit gap that caused this to be visibly non-deterministic is fixed; the header-association gap is not.
 - There is no full structured treatment knowledge base (crop/disease/active-ingredient/dosage/unit as queryable records across the whole corpus) — facts are extracted and verified on-demand per query, not pre-built at ingestion time.
 - Contradiction detection between disagreeing sources is not implemented — it needs structured, comparable fields (active ingredient, dosage) to detect a real conflict rather than a text diff, which is a natural extension once a full structured knowledge base exists.
 - Grad-CAM is not validated against expert-annotated lesion regions — one visual spot-check looked correct, but "looked correct once" is not the same as a systematic evaluation.
@@ -98,7 +120,7 @@ Most of Section 78's Phase 6 is explicitly scoped in the upgrade plan itself as 
 - Disease progression (Section 55) compares only disease label, rule-based severity, and CNN confidence over time — it has no way to verify the two diagnoses are actually of the same plant, and doesn't use image comparison at all (deliberately, per Section 55's own warning against claiming treatment effectiveness from visual similarity).
 - Field survey (Section 56) assumes each uploaded photo is a different, independently-sampled plant; it doesn't detect or correct for a farmer accidentally uploading multiple photos of the same plant into a field survey.
 - Farm history (Section 57) and the knowledge graph (Section 73) are intentionally not implemented as working features — see the Phase 6 section above for why.
-- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 76 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
+- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 83 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
 
 ## 🎯 Model Performance
  
@@ -177,6 +199,17 @@ Requires a `.env` file with `GROQ_API_KEY=...` (see `requirements.txt` for depen
 
 ```bash
 pytest backend/tests/ -v
+```
+
+### Running evaluation (Phase 7)
+
+Heavier, on-demand scripts — not part of the pytest suite. `evaluate_cnn.py` runs real inference over the full 10k-image test split (~15-30 min on CPU); `evaluate_rag.py` and `evaluate_safety.py` make real network/Groq calls.
+
+```bash
+python -m evaluation.evaluate_cnn      # accuracy, calibration, OOD-gate rate
+python -m evaluation.evaluate_rag      # retrieval evidence-threshold pass rate
+python -m evaluation.evaluate_safety   # safety-gate hit rates (makes ~38 Groq calls)
+python -m evaluation.evaluate_latency  # per-stage timing (makes real Groq calls)
 ```
 
 ### Training (Google Colab)

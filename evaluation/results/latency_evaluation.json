@@ -1,0 +1,43 @@
+{
+  "image_quality_ms": {
+    "mean_ms": 13.4,
+    "median_ms": 8.8,
+    "p95_ms": 42.7,
+    "min_ms": 8.3,
+    "max_ms": 42.7,
+    "n": 8
+  },
+  "cnn_inference_ms": {
+    "mean_ms": 689.9,
+    "median_ms": 578.1,
+    "p95_ms": 1533.3,
+    "min_ms": 234.0,
+    "max_ms": 1533.3,
+    "n": 8
+  },
+  "rag_retrieval_ms": {
+    "mean_ms": 1679.4,
+    "median_ms": 1054.2,
+    "p95_ms": 5359.1,
+    "min_ms": 757.4,
+    "max_ms": 5359.1,
+    "n": 8
+  },
+  "groq_treatment_ms": {
+    "mean_ms": 1654.8,
+    "median_ms": 1008.6,
+    "p95_ms": 4743.5,
+    "min_ms": 710.1,
+    "max_ms": 4743.5,
+    "n": 8
+  },
+  "translation_ms": {
+    "mean_ms": 2492.6,
+    "median_ms": 778.8,
+    "p95_ms": 14008.6,
+    "min_ms": 642.5,
+    "max_ms": 14008.6,
+    "n": 8
+  },
+  "note": "Measured on this machine's CPU, with a warm model already loaded (excludes ~1-time startup cost of loading CNN/embeddings/Whisper). Real end-to-end /diagnose latency also includes FastAPI/network overhead not captured here."
+}

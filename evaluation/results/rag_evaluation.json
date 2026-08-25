@@ -1,0 +1,337 @@
+{
+  "n_diseases_evaluated": 26,
+  "n_clearing_evidence_threshold": 23,
+  "pct_clearing_evidence_threshold": 0.8846,
+  "n_context_mentions_crop": 17,
+  "pct_context_mentions_crop": 0.6538,
+  "n_context_has_dosage": 26,
+  "pct_context_has_dosage": 1.0,
+  "note": "Proxy metrics only -- no labeled relevance judgments exist for this knowledge base. 'clears_evidence_threshold' is the real production gate; 'crop_match'/'dosage_found' are keyword heuristics, not verified relevance labels.",
+  "per_disease": [
+    {
+      "disease": "Tomato___Bacterial_spot",
+      "evidence_score": 0.909,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato___Late_blight",
+      "evidence_score": 0.9844,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato__Tomato_YellowLeaf__Curl_Virus",
+      "evidence_score": 0.8828,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato__Tomato_mosaic_virus",
+      "evidence_score": 0.9058,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Potato___Late_blight",
+      "evidence_score": 0.8426,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Orange___Haunglongbing_(Citrus_greening)",
+      "evidence_score": 0.0794,
+      "clears_evidence_threshold": false,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "06_icar_cereal_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Grape___Black_rot",
+      "evidence_score": 0.1867,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Corn_(maize)___Northern_Leaf_Blight",
+      "evidence_score": 0.8413,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "08_organic_pest_management.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Apple___Fire_blight",
+      "evidence_score": 0.5383,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "05_icar_fruit_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato___Early_blight",
+      "evidence_score": 0.9637,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato___Septoria_leaf_spot",
+      "evidence_score": 0.8847,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "evidence_score": 0.3062,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato__Target_Spot",
+      "evidence_score": 0.7514,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Potato___Early_blight",
+      "evidence_score": 0.64,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Apple___Apple_scab",
+      "evidence_score": 0.4159,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "05_icar_fruit_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Apple___Cedar_apple_rust",
+      "evidence_score": 0.0648,
+      "clears_evidence_threshold": false,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "05_icar_fruit_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Cherry_(including_sour)___Powdery_mildew",
+      "evidence_score": 0.2821,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "05_icar_fruit_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "evidence_score": 0.7818,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "07_icar_vegetable_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Corn_(maize)___Common_rust_",
+      "evidence_score": 0.3555,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "08_organic_pest_management.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Grape___Esca_(Black_Measles)",
+      "evidence_score": 0.2589,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+      "evidence_score": 0.6892,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "05_icar_fruit_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Peach___Bacterial_spot",
+      "evidence_score": 0.3211,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Pepper,_bell___Bacterial_spot",
+      "evidence_score": 0.5559,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Squash___Powdery_mildew",
+      "evidence_score": 0.1134,
+      "clears_evidence_threshold": false,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf",
+        "09_chemical_pesticide_guide.pdf"
+      ]
+    },
+    {
+      "disease": "Strawberry___Leaf_scorch",
+      "evidence_score": 0.1916,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": false,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "02_icar_potato_diseases.pdf",
+        "05_icar_fruit_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    },
+    {
+      "disease": "Tomato___Leaf_Mold",
+      "evidence_score": 0.7795,
+      "clears_evidence_threshold": true,
+      "context_mentions_crop": true,
+      "context_has_dosage_pattern": true,
+      "num_sources": 5,
+      "source_files": [
+        "01_icar_tomato_diseases.pdf",
+        "07_icar_vegetable_diseases.pdf"
+      ]
+    }
+  ]
+}

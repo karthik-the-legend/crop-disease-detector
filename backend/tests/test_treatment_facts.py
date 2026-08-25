@@ -64,3 +64,18 @@ def test_one_grounded_one_invented_pesticide_flags_only_the_invented_one():
     result = verify_claims(llm_output, CONTEXT)
     assert not result.is_supported
     assert result.unsupported_pesticides == ["Thiram"]
+
+
+def test_singular_and_plural_lb_unit_are_both_recognized_the_same_way():
+    # Phase 7 evaluation found this exact case as a false positive: a real,
+    # correct dosage ("4 lb"/"4 lbs") was flagged as unsupported purely
+    # because the LLM happened to write the singular "lb" one run and the
+    # plural "lbs" another, and only "lbs" was recognized by the regex --
+    # meaning identical, correct output passed or failed non-deterministically
+    # depending on wording alone, not on whether the number was grounded.
+    imperial_context = "Fungicide rates: Maneb, 1.5 lbs per 100 gal. BCS, 4 lbs per 100 gal."
+    singular = "Apply Maneb at 1.5 lb per 100 gal, or BCS at 4 lb per 100 gal."
+    plural   = "Apply Maneb at 1.5 lbs per 100 gal, or BCS at 4 lbs per 100 gal."
+
+    assert verify_claims(singular, imperial_context).is_supported
+    assert verify_claims(plural, imperial_context).is_supported

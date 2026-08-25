@@ -70,7 +70,7 @@ KNOWN_PESTICIDES = [
     "Streptocycline", "Kasugamycin", "Bordeaux Mixture",
     "Azoxystrobin", "Propineb", "Ridomil", "Chlorpyrifos",
 ]
-DOSAGE_REGEX_PATTERN = r'\d+\.?\d*\s*(%|g/l|ml/l|kg/ha|ml/ha|g/litre|ml/litre|ppm|lbs|gms?|g|ml|kg)'
+DOSAGE_REGEX_PATTERN = r'\d+\.?\d*\s*(%|g/l|ml/l|kg/ha|ml/ha|g/litre|ml/litre|ppm|lbs?|gms?|g|ml|kg)'
 
 #  LLM
 LLM_MODEL       = "openai/gpt-oss-120b"   # Groq model for text (llama-3.3-70b-versatile was retired)
