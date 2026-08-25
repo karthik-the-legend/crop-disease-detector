@@ -242,9 +242,18 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
         st.info(f"**Groq Vision observed:** {groq_exp}")
         st.divider()
 
-    # Treatment text
-    st.markdown("###  Treatment Advice")
-    st.markdown(treatment)
+    # Treatment text — Phase 3 (RAG Safety): distinguish a real, sourced
+    # recommendation from a refusal to guess when evidence was too weak.
+    evidence_status = result.get("evidence_status")
+    if evidence_status == "insufficient_evidence":
+        st.markdown("###  Treatment Advice")
+        st.warning(treatment)
+    else:
+        st.markdown("###  Treatment Advice")
+        st.markdown(treatment)
+        evidence_conf = result.get("evidence_confidence")
+        if evidence_conf is not None:
+            st.caption(f"Evidence confidence: {evidence_conf*100:.0f}%")
 
     # gTTS audio playback
     if auto_tts and treatment:
@@ -261,7 +270,8 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool):
         with st.expander(f" Sources ({len(sources)} verified passages)"):
             st.caption("Every recommendation is grounded in these verified documents.")
             for s in sources:
-                st.markdown(f"** {s['source']} — Page {s['page']+1}**")
+                org_tag = f" · {s['organization']}" if s.get("organization") else ""
+                st.markdown(f"** {s['source']} — Page {s['page']+1}{org_tag}**")
                 st.caption(str(s.get("content", ""))[:200] + "...")
 
     st.divider()

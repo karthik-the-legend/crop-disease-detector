@@ -167,9 +167,11 @@ class MultimodalPipeline:
         sev_result = classify_severity(disease_name)
 
         #  Stage 5: RAG Treatment Retrieval (always in English)
-        rag_result   = self._treatment.ask(disease_name, language="English")
-        treatment_en = rag_result["treatment"]
-        sources_raw  = rag_result["sources"]
+        rag_result       = self._treatment.ask(disease_name, language="English")
+        treatment_en     = rag_result["treatment"]
+        sources_raw      = rag_result["sources"]
+        evidence_score   = rag_result["evidence_score"]
+        evidence_status  = rag_result["status"]
 
         #  Stage 6: Translate to farmer's language
         treatment = from_english(treatment_en, lang_code) if lang_code != "en" else treatment_en
@@ -197,6 +199,8 @@ class MultimodalPipeline:
             entropy                = entropy,
             calibrated_confidence  = None,
             image_quality          = image_quality_obj,
+            evidence_confidence    = evidence_score,
+            evidence_status        = evidence_status,
         )
 
 

@@ -28,13 +28,36 @@ if not GROQ_API_KEY:
 # Change this line in config.py
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 
-#  RAG Chunking 
+#  RAG Chunking
 # 250 words (not 300 like Aarogya AI)
 # Agricultural PDFs are denser — pesticide dosages must stay
 # together in one chunk, not split across two
 CHUNK_SIZE      = 250
 CHUNK_OVERLAP   = 40
-TOP_K_RETRIEVAL = 3
+# Final passages returned/cited, after reranking (Phase 3). Raised from 3 to 5
+# after finding the general-purpose ms-marco cross-encoder (trained on natural-
+# language passage relevance) can rank flowing prose above terse tabular
+# dosage rows — even when the table row is the more useful passage. A live
+# check found the correct "Tomato Early Blight, Mancozeb 40%+Azoxystrobin 7%,
+# 600g+105g/500L" dosage row demoted from FAISS's #1 to reranked #4; keeping
+# 5 passages instead of 3 keeps it in context. See Phase 3 summary.
+TOP_K_RETRIEVAL = 5
+
+#  RAG Retrieval — Candidate + Rerank (Phase 3 — RAG Safety)
+# Retrieve a wide candidate pool from FAISS (cheap, coarse), then let a
+# cross-encoder (reranker.py) judge relevance jointly per (query, chunk)
+# pair and keep only TOP_K_RETRIEVAL of them (Section 27/29).
+RERANK_CANDIDATE_K = 15
+RERANKER_MODEL      = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+# Minimum sigmoid-normalized reranker score (0-1) a query's BEST passage
+# must clear before we let the LLM generate a treatment at all (Section 28).
+# Spot-checked (not a full labeled benchmark) against 10 real queries: genuine
+# disease-treatment queries scored 0.49-0.98, while out-of-scope queries
+# (car repair, smartphone cameras) and adjacent-but-irrelevant agricultural
+# queries (cattle vaccination, rice irrigation) scored 0.0001-0.02 — a wide,
+# clean gap. 0.15 sits in that gap. Revisit with a real labeled relevance
+# benchmark before trusting this at the edges (see Phase 3 summary).
+MIN_EVIDENCE_SCORE  = 0.15
 
 #  LLM
 LLM_MODEL       = "openai/gpt-oss-120b"   # Groq model for text (llama-3.3-70b-versatile was retired)

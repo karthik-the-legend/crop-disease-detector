@@ -19,6 +19,13 @@ class Source(BaseModel):
     page    : int   # 0-indexed page number
     content : str   # first 200 chars of chunk
 
+    # Phase 3 (RAG Safety) — derived from the filename only (see
+    # backend/source_metadata.py); organization is None when it can't be
+    # identified, never guessed.
+    organization : Optional[str] = None
+    source_tier  : Optional[int] = None
+    category     : Optional[str] = None
+
 
 class TopPrediction(BaseModel):
     disease    : str
@@ -55,6 +62,17 @@ class DiagnosisResponse(BaseModel):
     entropy                : Optional[float] = None
     calibrated_confidence  : Optional[float] = None  # always None until calibration is implemented — do not treat `confidence` as calibrated
     image_quality          : Optional[ImageQualityInfo] = None
+
+    # Phase 3 (RAG Safety) additions. `status` above is about the IMAGE/CNN
+    # diagnosis (known_disease/healthy/unknown); `evidence_status` is a
+    # separate, independent judgement about whether the TREATMENT text is
+    # actually grounded in retrieved sources. A disease can be confidently
+    # identified (status="known_disease", severity computed as normal) while
+    # evidence_status="insufficient_evidence" -- severity is deterministic
+    # and doesn't depend on whether we found sourced treatment guidance;
+    # only the treatment text and sources are withheld in that case.
+    evidence_confidence    : Optional[float] = None   # sigmoid-normalized cross-encoder score (0-1)
+    evidence_status        : Optional[str] = None     # "healthy" / "supported" / "insufficient_evidence"
 
 
 class VoiceDiagnosisResponse(DiagnosisResponse):

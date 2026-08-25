@@ -14,10 +14,20 @@ from backend.config import (
     EMBEDDING_MODEL,
     GROQ_API_KEY,
     TOP_K_RETRIEVAL,
+    RERANK_CANDIDATE_K,
+    MIN_EVIDENCE_SCORE,
     LLM_MODEL,
     LLM_TEMPERATURE,
     LLM_MAX_TOKENS,
     LLM_REASONING_EFFORT,
+)
+from backend.reranker import rerank
+from backend.source_metadata import classify_source
+
+INSUFFICIENT_EVIDENCE_MESSAGE = (
+    "I could not find sufficiently reliable agricultural guidance for this "
+    "diagnosis in the available sources. Please consult your local agriculture "
+    "officer or Krishi Vigyan Kendra (KVK) for treatment advice."
 )
 
 SYSTEM_PROMPT = """You are an agricultural expert assistant helping Indian farmers.
@@ -65,19 +75,48 @@ class TreatmentPipeline:
         self._groq = Groq(api_key=GROQ_API_KEY)
         print("[TreatmentPipeline] Ready.")
 
-    def _retrieve(self, query: str) -> tuple[str, list[dict]]:
-        """Run FAISS similarity search, return context string + source list."""
-        docs    = self._vectorstore.similarity_search(query, k=TOP_K_RETRIEVAL)
+    def _retrieve(self, query: str) -> tuple[str, list[dict], float]:
+        """
+        Candidate retrieval + reranking (Phase 3 — RAG Safety, Section 27/29).
+        FAISS returns a wide, coarse candidate pool; the cross-encoder
+        reranker then scores each candidate against the query jointly and
+        we keep only the top TOP_K_RETRIEVAL. Returns the best (highest)
+        reranked score too, so the caller can apply an evidence threshold
+        (Section 28) before ever asking the LLM to write anything.
+        """
+        candidates = self._vectorstore.similarity_search(query, k=RERANK_CANDIDATE_K)
+        if not candidates:
+            return "", [], 0.0
+
+        docs, scores, used_fallback = rerank(query, candidates, top_k=TOP_K_RETRIEVAL)
+        if used_fallback:
+            print("[TreatmentPipeline] Reranker unavailable — using FAISS candidate order as-is.")
+
         context = "\n\n".join(d.page_content for d in docs)
-        sources = [
-            {
-                "source" : d.metadata.get("source", "").split("/")[-1],
-                "page"   : d.metadata.get("page", 0),
-                "content": d.page_content[:200],
-            }
-            for d in docs
-        ]
-        return context, sources
+        sources = []
+        for d, score in zip(docs, scores):
+            filename = d.metadata.get("source", "").split("/")[-1]
+            meta = classify_source(filename)
+            sources.append({
+                "source"      : filename,
+                "page"        : d.metadata.get("page", 0),
+                "content"     : d.page_content[:200],
+                "organization": meta.organization,
+                "source_tier" : meta.source_tier,
+                "category"    : meta.category,
+            })
+
+        # Best-evidence score drives the threshold decision in ask(). When the
+        # reranker fell back (score is None for every candidate), treat
+        # evidence as "unknown, but not zero" — we still have a real FAISS
+        # match, we just can't quantify it the same way. Rather than block
+        # every request whenever the reranker fails to load, fall back to
+        # trusting FAISS's own top-1 candidate order (this only ever
+        # matters if the cross-encoder failed to load in the first place,
+        # which is itself logged above).
+        real_scores = [s for s in scores if s is not None]
+        best_score  = max(real_scores) if real_scores else 1.0
+        return context, sources, best_score
 
     def _call_groq(self, system: str, user: str) -> str:
         """Call Groq LLM and return response text."""
@@ -102,7 +141,10 @@ class TreatmentPipeline:
             language     : English / Hindi / Telugu / Tamil / Kannada
 
         Returns:
-            {"treatment": str, "sources": list}
+            {"treatment": str, "sources": list, "evidence_score": float, "status": str}
+            status is "healthy" / "supported" / "insufficient_evidence" — the
+            caller must not present "insufficient_evidence" treatment text as
+            a grounded recommendation (it already is the refusal message).
         """
         clean_name = (
             disease_name
@@ -112,22 +154,33 @@ class TreatmentPipeline:
         )
 
         if "healthy" in disease_name.lower():
-            treatment_en = (
+            treatment_en   = (
                 f"The {clean_name} appears healthy. No disease detected. "
                 "Maintain good farming practices: proper irrigation, "
                 "balanced fertilisation, and regular monitoring."
             )
-            sources = []
+            sources        = []
+            evidence_score = 1.0
+            status         = "healthy"
 
         else:
-            query      = (
+            query = (
                 f"{clean_name} fungicide pesticide treatment spray dosage "
                 f"mancozeb copper chlorothalonil ml litre hectare"
             )
-            context, sources = self._retrieve(query)
+            context, sources, evidence_score = self._retrieve(query)
 
-            user_msg     = f"Context:\n{context}\n\nDisease / Question:\n{query}"
-            treatment_en = self._call_groq(SYSTEM_PROMPT, user_msg)
+            # Evidence threshold (Section 28): if even the best-reranked
+            # passage doesn't clear the bar, don't hand it to the LLM at all
+            # -- there's nothing reliable to ground an answer in.
+            if evidence_score < MIN_EVIDENCE_SCORE:
+                treatment_en = INSUFFICIENT_EVIDENCE_MESSAGE
+                sources      = []
+                status       = "insufficient_evidence"
+            else:
+                user_msg     = f"Context:\n{context}\n\nDisease / Question:\n{query}"
+                treatment_en = self._call_groq(SYSTEM_PROMPT, user_msg)
+                status       = "supported"
 
         # Translate if needed
         lang_map  = {
@@ -137,7 +190,12 @@ class TreatmentPipeline:
         lang_code = lang_map.get(language, "en")
         treatment = self._translate(treatment_en, lang_code) if lang_code != "en" else treatment_en
 
-        return {"treatment": treatment, "sources": sources}
+        return {
+            "treatment"     : treatment,
+            "sources"       : sources,
+            "evidence_score": evidence_score,
+            "status"        : status,
+        }
 
     def _translate(self, text: str, lang_code: str) -> str:
         """Translate using Groq — no external API needed."""

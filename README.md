@@ -21,8 +21,13 @@ Farmer
                                              a neural model can never downgrade a
                                              hard-coded CRITICAL disease)
                                                         │
-                                        FAISS retrieval over 10 ICAR/FAO PDFs
-                                                        │
+                                FAISS candidate retrieval (15) ──► Cross-encoder rerank (top 5)
+                                                        │                     │
+                                                        │          Evidence-score threshold
+                                                        │          (refuses rather than guesses
+                                                        │           when nothing relevant enough
+                                                        │           was actually found)
+                                                        ▼
                                         Groq LLM (context-grounded treatment text)
                                                         │
                                         Translation (pesticide names/dosages protected)
@@ -43,14 +48,23 @@ The core product principle: **do not turn uncertainty into confidence.**
 - **Treatment stays evidence-grounded** — the LLM is instructed to answer only from retrieved ICAR/FAO passages and never invent a pesticide or dosage; healthy-plant cases never get pesticide advice at all.
 - **Upload limits** — 10MB image / 25MB audio caps to prevent unbounded uploads.
 
+### RAG safety (Phase 3)
+
+- **Candidate retrieval + reranking** (`backend/reranker.py`) — FAISS returns a wide candidate pool (15 chunks), which a cross-encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`) then scores jointly against the query, keeping only the top 5. If the reranker fails to load, retrieval falls back to FAISS's own order rather than crashing (logged when it happens).
+- **Evidence threshold** (Section 28) — the single best reranked passage must clear a minimum relevance score before the LLM is even asked to write a treatment. Spot-checked (not a full labeled benchmark) against 10 real queries: genuine disease-treatment queries scored 0.49–0.98, out-of-scope and adjacent-but-irrelevant agricultural queries scored 0.0001–0.02. Below threshold, the response is `evidence_status: "insufficient_evidence"` with a KVK referral — no LLM call is made at all.
+- **Source authority metadata** (`backend/source_metadata.py`) — each cited source is tagged with an organization (ICAR/FAO/unidentified) and authority tier, derived from the filename's own naming convention. No publication date is ever attached, since none exists anywhere in the pipeline — dates are `null`, never invented.
+- **A real, disclosed limitation found while testing this**: the general-purpose reranker is trained on natural-language passage relevance and can rank flowing academic prose *above* terse tabular dosage data — even when the table row is the actually-useful passage. A live check found the correct "Tomato Early Blight, Mancozeb 40%+Azoxystrobin 7%, 600g+105g/500L" dosage row demoted from FAISS's #1 candidate to reranked #4. Raising the kept passages from 3 to 5 keeps it in context for now; a domain-tuned reranker (or a hybrid FAISS-rank + rerank-score blend) would be a more durable fix.
+
 ## Known limitations (honestly, not just what's on the roadmap)
 
 - Confidence is **not calibrated**. Temperature scaling against the validation set is a concrete next step, not yet done.
 - The 99.8% validation accuracy figure is on PlantVillage's own held-out split — **it has not been benchmarked against real-world farmer photos**, which differ substantially in lighting, background, and camera quality. Treat it as an upper bound, not a real-world guarantee.
 - The leaf/crop "presence" check is a colour heuristic, not a trained detector — it will miss some non-plant images and may occasionally flag a real, heavily-diseased leaf.
 - Groq's currently available models do not include a vision-capable one, so the "visual explanation" (XAI) feature has nothing to call right now and returns no explanation (it fails gracefully rather than crashing).
-- RAG retrieval has no reranking or evidence-confidence threshold yet — a weak retrieval can still reach the LLM. Claim-level verification of the LLM's output against the retrieved text is not yet implemented. Both are the next planned phase.
-- There is a real, if still partial, automated test suite under `backend/tests/` (`pytest`) — most of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
+- The evidence-score threshold (0.15) is spot-checked against 10 queries, not a labeled relevance benchmark — treat it as a reasonable starting point, not a validated cutoff.
+- Claim-level verification of the LLM's output against the retrieved text is not yet implemented — the LLM is instructed not to invent a pesticide/dosage, but nothing yet checks its output token-for-token against the source passages. Planned for the treatment-safety phase.
+- Contradiction detection between disagreeing sources is not implemented — it needs structured, comparable fields (active ingredient, dosage) to detect a real conflict rather than a text diff, which is planned alongside the structured-treatment-facts phase.
+- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 24 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
 
 ## 🎯 Model Performance
  
