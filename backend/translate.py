@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import re
 from functools import lru_cache
 from groq import Groq
-from backend.config import GROQ_API_KEY, LLM_MODEL
+from backend.config import GROQ_API_KEY, LLM_MODEL, LLM_REASONING_EFFORT
 
 _client = Groq(api_key=GROQ_API_KEY)
 
@@ -76,10 +76,11 @@ def _cached_translate(text: str, lang_code: str) -> str:
     protected, placeholders = _protect_terms(text)
 
     resp = _client.chat.completions.create(
-        model      = LLM_MODEL,
-        temperature= 0.1,
-        max_tokens = 800,
-        messages   = [
+        model            = LLM_MODEL,
+        temperature      = 0.1,
+        max_tokens       = 800,
+        reasoning_effort = LLM_REASONING_EFFORT,
+        messages         = [
             {
                 "role"   : "system",
                 "content": (
@@ -143,10 +144,11 @@ def to_english(text: str, source_lang: str = "auto") -> str:
                 if source_lang != "auto" else "detecting the language automatically"
 
     resp = _client.chat.completions.create(
-        model      = LLM_MODEL,
-        temperature= 0.1,
-        max_tokens = 400,
-        messages   = [
+        model            = LLM_MODEL,
+        temperature      = 0.1,
+        max_tokens       = 400,
+        reasoning_effort = LLM_REASONING_EFFORT,
+        messages         = [
             {
                 "role"   : "system",
                 "content": (

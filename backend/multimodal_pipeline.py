@@ -16,6 +16,7 @@ from backend.treatment_pipeline import TreatmentPipeline
 from backend.translate import from_english
 from backend.models import DiagnosisResponse, TopPrediction, Source
 from backend.config import SUPPORTED_LANGUAGES
+from backend.predict import predict as predict_disease
 
 
 class MultimodalPipeline:
@@ -69,12 +70,18 @@ class MultimodalPipeline:
         t0       = time.time()
         language = SUPPORTED_LANGUAGES.get(lang_code, "English")
 
-        # Defaults for when CNN result is not passed in
-        disease_name = disease_name or "Tomato___healthy"
-        confidence   = confidence   or 0.99
-        top3_objs    = [TopPrediction(**p) for p in (top3 or [])]
-        is_healthy   = is_healthy   if is_healthy is not None else True
-        low_conf     = low_conf     if low_conf   is not None else False
+        # Stage 2: run the CNN when the caller hasn't already supplied a result
+        if disease_name is None:
+            cnn_result   = predict_disease(image_bytes)
+            disease_name = cnn_result["disease"]
+            confidence   = cnn_result["confidence"]
+            top3         = cnn_result["top3"]
+            is_healthy   = cnn_result["is_healthy"]
+            low_conf     = cnn_result["low_confidence"]
+
+        top3_objs = [TopPrediction(**p) for p in (top3 or [])]
+        is_healthy = is_healthy if is_healthy is not None else True
+        low_conf   = low_conf   if low_conf   is not None else False
 
         #  Stage 3: Groq Vision (only if confidence < 0.85) 
         gemini_explanation = explain_with_vision(

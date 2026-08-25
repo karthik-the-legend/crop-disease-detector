@@ -6,7 +6,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import FastEmbedEmbeddings
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from groq import Groq
 
 from backend.config import (
@@ -17,13 +17,14 @@ from backend.config import (
     LLM_MODEL,
     LLM_TEMPERATURE,
     LLM_MAX_TOKENS,
+    LLM_REASONING_EFFORT,
 )
 
 SYSTEM_PROMPT = """You are an agricultural expert assistant helping Indian farmers.
 You ONLY answer using information from the context provided.
 You NEVER recommend treatments not mentioned in the context.
 
-RULES (follow all 4 strictly):
+RULES (follow all 5 strictly):
 1. Answer ONLY from the provided context. If the context does not contain
    the answer, say "I do not have specific treatment information for this
    disease. Please consult your local ICAR Krishi Vigyan Kendra."
@@ -33,6 +34,7 @@ RULES (follow all 4 strictly):
    if it is mentioned in the context.
 4. End your response with:
    "Consult your local agriculture officer or KVK before applying any pesticide."
+5. Keep your response under 150 words.
 """
 
 
@@ -50,8 +52,10 @@ class TreatmentPipeline:
     def __init__(self):
         print("[TreatmentPipeline] Initialising...")
 
-        self._embeddings = FastEmbedEmbeddings(
-            model_name=EMBEDDING_MODEL
+        self._embeddings = HuggingFaceEmbeddings(
+            model_name    = EMBEDDING_MODEL,
+            model_kwargs  = {"device": "cpu"},
+            encode_kwargs = {"normalize_embeddings": True},
         )
         self._vectorstore = FAISS.load_local(
             str(VECTORSTORE_DIR),
@@ -78,10 +82,11 @@ class TreatmentPipeline:
     def _call_groq(self, system: str, user: str) -> str:
         """Call Groq LLM and return response text."""
         resp = self._groq.chat.completions.create(
-            model       = LLM_MODEL,
-            temperature = LLM_TEMPERATURE,
-            max_tokens  = LLM_MAX_TOKENS,
-            messages    = [
+            model            = LLM_MODEL,
+            temperature      = LLM_TEMPERATURE,
+            max_tokens       = LLM_MAX_TOKENS,
+            reasoning_effort = LLM_REASONING_EFFORT,
+            messages         = [
                 {"role": "system", "content": system},
                 {"role": "user",   "content": user},
             ],

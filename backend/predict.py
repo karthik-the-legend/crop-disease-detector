@@ -11,10 +11,10 @@ import torch.nn.functional as F
 from torchvision.models import resnet50
 from PIL import Image
 from backend.transforms import INFERENCE_TRANSFORM
+from backend.config import MODEL_PATH, CNN_CONFIDENCE_LOW
 
-MODEL_PATH     = Path("models/best_model.pth")
 DEVICE         = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-CONF_THRESHOLD = 0.40
+CONF_THRESHOLD = CNN_CONFIDENCE_LOW
 
 # ── Singleton ───────────────────────────────────────────────────
 _MODEL       = None

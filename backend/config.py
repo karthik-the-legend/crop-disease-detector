@@ -5,7 +5,6 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
 
 load_dotenv()
 
@@ -37,11 +36,16 @@ CHUNK_SIZE      = 250
 CHUNK_OVERLAP   = 40
 TOP_K_RETRIEVAL = 3
 
-#  LLM 
-LLM_MODEL       = "llama-3.3-70b-versatile"   # Best Groq model for text
+#  LLM
+LLM_MODEL       = "openai/gpt-oss-120b"   # Groq model for text (llama-3.3-70b-versatile was retired)
 VISION_MODEL    = "meta-llama/llama-4-scout-17b-16e-instruct"  # Groq vision model
 LLM_TEMPERATURE = 0.1   # near-zero: pesticide advice must be factual
-LLM_MAX_TOKENS  = 600
+LLM_MAX_TOKENS  = 900
+# gpt-oss-120b is a reasoning model — its hidden chain-of-thought counts against
+# max_tokens. Without capping effort, reasoning alone can consume the whole
+# budget and leave zero tokens for the actual answer (finish_reason "length",
+# empty content). "low" leaves enough headroom for the real response.
+LLM_REASONING_EFFORT = "low"
 
 #  CNN Confidence Thresholds 
 CNN_CONFIDENCE_HIGH = 0.85  # above this: trust CNN, skip vision check

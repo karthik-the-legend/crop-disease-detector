@@ -14,13 +14,16 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.multimodal_pipeline import MultimodalPipeline
 from backend.voice_handler import transcribe_bytes, load_whisper_model
+from backend.predict import load_model as load_cnn_model
 from backend.models import DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse
 from backend.config import CLASS_NAMES_PATH, AGRI_PDF_DIR
 
 
-#  Startup / Shutdown lifecycle 
+#  Startup / Shutdown lifecycle
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    print("[Startup] Loading CNN model...")
+    load_cnn_model()
     print("[Startup] Loading MultimodalPipeline...")
     app.state.pipeline = MultimodalPipeline()
     print("[Startup] Pre-loading Whisper model...")
