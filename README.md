@@ -35,7 +35,7 @@ Farmer
                                                   gTTS audio + farmer response
 ```
 
-FastAPI backend (`backend/`) + Streamlit frontend (`frontend/streamlit_app.py`). Endpoints: `/diagnose`, `/diagnose-multi`, `/diagnose-voice`, `/diseases`, `/sources`, `/health`.
+FastAPI backend (`backend/`) + Streamlit frontend (`frontend/streamlit_app.py`). Endpoints: `/diagnose`, `/diagnose-multi`, `/diagnose-field`, `/compare-progression`, `/diagnose-voice`, `/diseases`, `/sources`, `/health`.
 
 ## Safety design (Phase 2 of the ongoing upgrade)
 
@@ -69,6 +69,17 @@ The core product principle: **do not turn uncertainty into confidence.**
 - **Targeted follow-up on close calls** (`build_low_margin_message` in `backend/ood_detection.py`, Section 23) — when the CNN is torn between exactly two candidate diseases (and that's the *only* problem — not also low confidence or high entropy), the refusal names both candidates and asks a few generic clarifying questions (spread rate, position on the plant, growth stage) instead of a generic "try another photo." Deliberately generic, not tailored per disease-pair — see Limitations.
 - **Farmer/Expert mode split** (Section 53) — the Streamlit sidebar has an "Expert mode" toggle; off by default, so a farmer sees only the diagnosis/severity/treatment. When on, it requests Grad-CAM and shows a "why this result?" panel with margin/entropy/image-quality metrics and the heatmap.
 
+### Advanced agriculture (Phase 6)
+
+Most of Section 78's Phase 6 is explicitly scoped in the upgrade plan itself as "prepare an extension point," not a full build — there's no live weather API, no consent-based storage system, and no multi-day image archive anywhere in this project. This phase implements what's honestly buildable now and leaves the rest as clearly-labeled, documented interfaces rather than pretending they're wired up.
+
+- **Human-in-the-loop escalation** (`backend/escalation.py`, Section 71) — every response now carries `requires_escalation`/`escalation_reason` fields, computed centrally instead of left for each caller to regex-parse prose across 5 languages. Escalates on: unknown diagnosis, withheld treatment (insufficient evidence / unsupported claim), low CNN confidence, or **CRITICAL severity regardless of confidence** — a fast-spreading disease warrants a second opinion even when the model is sure. Verified live: a confident (100%) late-blight diagnosis still correctly flags `critical_severity`.
+- **Weather-aware spread risk** (`backend/weather_risk.py`, Section 26/72) — optional `temperature_c`/`humidity_pct`/`recent_rainfall_mm` query params on `/diagnose`. **No live weather API is called anywhere** — omit the params and `weather_risk` is simply `"insufficient_data"`, never guessed. When supplied, applies one general, well-established rule (warm + humid + wet conditions favor foliar fungal/bacterial spread), not disease-specific epidemiological thresholds this pipeline can't verify sourcing for. Viral diseases correctly return `"not_applicable"` (they're vector-borne, not weather-driven).
+- **Disease progression tracking** (`backend/progression.py`, `/compare-progression`, Section 55) — compares two prior diagnosis *summaries* (not raw images — Section 55 explicitly warns against claiming treatment effectiveness from visual similarity) and classifies improving/worsening/stable/uncertain. A same-severity confidence swing is deliberately treated as noise, not a verdict; every result carries an explicit "not a clinical assessment" caveat. The Streamlit UI lets you save a diagnosis as a session-local baseline and compare a later one against it — no server-side storage.
+- **Field-level survey** (`backend/field_survey.py`, `/diagnose-field`, Section 56) — upload a batch of photos across *possibly different* plants; returns a class-frequency breakdown (matches Section 56's own worked example: 25 photos → Healthy 17 / Early Blight 6 / Unknown 2), explicitly labeled a sample statistic, not a field-wide prevalence estimate. Distinct from `/diagnose-multi`, which assumes all photos are the *same* plant and votes toward one consensus.
+- **Farm history — extension point only, not a working feature** (`backend/farm_history.py`, Section 57) — defines the intended record schema (crop, diagnoses, severities, treatment notes; explicitly *no* name/phone/GPS field exists on it — guarded by a test) and the consent notice that would need to be shown, but wires up no actual storage. Building real persistence without a real consent UI and retention/deletion policy would let the app silently start collecting farmer data with no way to honor a deletion request — worse than not having the feature.
+- **Knowledge graph (Section 73) — deliberately not built.** Section 73's stated purpose is "validate RAG outputs," which Phase 4's `treatment_facts.py` (pesticide/dosage claim verification) already does with a deterministic check. Building a graph database on top would be the "huge graph when a simple structured check suffices" the spec itself warns against, without more structured source data to justify it.
+
 ## Known limitations (honestly, not just what's on the roadmap)
 
 - Confidence is **not calibrated**. Temperature scaling against the validation set is a concrete next step, not yet done.
@@ -83,7 +94,11 @@ The core product principle: **do not turn uncertainty into confidence.**
 - The low-margin follow-up questions (Section 23) are generic, not tailored to the specific pair of contending diseases — building genuinely differentiating questions per disease pair would need verified differentiation criteria this pipeline doesn't have sourced from anywhere.
 - Multi-image aggregation only votes on the CNN's disease label; it doesn't (yet) cross-check image quality, lighting consistency, or whether the photos are actually of the same plant.
 - Growth stage and location/region are not yet accepted as structured inputs — Sections 24/25 call for this, but nothing in the current retrieval or knowledge base can actually use them yet, and adding unused fields wouldn't provide real benefit.
-- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 44 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
+- Weather-risk (Section 26/72) is one general rule (warm+humid+wet favors fungal/bacterial spread), not a disease-specific epidemiological model — it hasn't been validated against real outbreak data, and disease-specific thresholds (e.g. exact humidity/duration needed for a particular pathogen) would need sourcing this pipeline doesn't have.
+- Disease progression (Section 55) compares only disease label, rule-based severity, and CNN confidence over time — it has no way to verify the two diagnoses are actually of the same plant, and doesn't use image comparison at all (deliberately, per Section 55's own warning against claiming treatment effectiveness from visual similarity).
+- Field survey (Section 56) assumes each uploaded photo is a different, independently-sampled plant; it doesn't detect or correct for a farmer accidentally uploading multiple photos of the same plant into a field survey.
+- Farm history (Section 57) and the knowledge graph (Section 73) are intentionally not implemented as working features — see the Phase 6 section above for why.
+- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 76 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
 
 ## 🎯 Model Performance
  

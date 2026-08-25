@@ -17,7 +17,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.multimodal_pipeline import MultimodalPipeline
 from backend.voice_handler import transcribe_bytes, load_whisper_model
 from backend.predict import load_model as load_cnn_model
-from backend.models import DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse, MultiImageDiagnosisResponse
+from backend.models import (
+    DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse, MultiImageDiagnosisResponse,
+    FieldSurveyResponse, ProgressionSnapshotRequest, ProgressionResponse,
+)
+from backend.progression import compare_progression, ProgressionSnapshot
 from backend.config import (
     CLASS_NAMES_PATH,
     AGRI_PDF_DIR,
@@ -25,6 +29,7 @@ from backend.config import (
     MAX_UPLOAD_AUDIO_BYTES,
     MAX_MULTI_IMAGE_COUNT,
 )
+from typing import Optional
 
 
 #  Startup / Shutdown lifecycle
@@ -65,6 +70,9 @@ async def diagnose_image(
     image    : UploadFile = File(...),
     lang_code: str        = Query("en", description="hi/te/ta/kn/en"),
     explain  : bool       = Query(False, description="Also compute a Grad-CAM visual explanation (slower; for an expert/debug 'why this result' panel, not routine farmer use)"),
+    temperature_c      : Optional[float] = Query(None, description="Section 26/72: optional weather reading you supply -- never fetched automatically"),
+    humidity_pct       : Optional[float] = Query(None, description="Section 26/72: optional weather reading you supply -- never fetched automatically"),
+    recent_rainfall_mm : Optional[float] = Query(None, description="Section 26/72: optional recent rainfall reading"),
 ):
     """Upload a crop leaf photo. Returns disease, severity, treatment in your language."""
     allowed = ["image/jpeg", "image/png", "image/jpg"]
@@ -79,7 +87,10 @@ async def diagnose_image(
             status_code=413,
             detail=f"Image exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
         )
-    return app.state.pipeline.diagnose(img_bytes, lang_code=lang_code, include_explanation=explain)
+    return app.state.pipeline.diagnose(
+        img_bytes, lang_code=lang_code, include_explanation=explain,
+        temperature_c=temperature_c, humidity_pct=humidity_pct, recent_rainfall_mm=recent_rainfall_mm,
+    )
 
 
 #  POST /diagnose-multi
@@ -120,6 +131,62 @@ async def diagnose_multi_image(
         filenames.append(image.filename)
 
     return app.state.pipeline.diagnose_multi(image_bytes_list, filenames=filenames, lang_code=lang_code)
+
+
+#  POST /diagnose-field
+@app.post("/diagnose-field", response_model=FieldSurveyResponse)
+async def diagnose_field_survey(
+    images : List[UploadFile] = File(...),
+):
+    """
+    Upload a batch of photos across a field (Section 56) -- unlike
+    /diagnose-multi, these may be DIFFERENT plants. Returns a class-
+    frequency breakdown of the batch, explicitly labeled as a sample
+    statistic, not a field-wide prevalence estimate. No treatment/RAG
+    call is made -- this is a survey, not a per-plant diagnosis.
+    """
+    if not images:
+        raise HTTPException(status_code=400, detail="At least one image is required.")
+
+    allowed = ["image/jpeg", "image/png", "image/jpg"]
+    image_bytes_list = []
+    filenames        = []
+    for image in images:
+        if image.content_type not in allowed:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported image type: {image.content_type}"
+            )
+        content = await image.read()
+        if len(content) > MAX_UPLOAD_IMAGE_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Image '{image.filename}' exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
+            )
+        image_bytes_list.append(content)
+        filenames.append(image.filename)
+
+    return app.state.pipeline.diagnose_field(image_bytes_list, filenames=filenames)
+
+
+#  POST /compare-progression
+@app.post("/compare-progression", response_model=ProgressionResponse)
+async def compare_progression_endpoint(
+    earlier : ProgressionSnapshotRequest,
+    later   : ProgressionSnapshotRequest,
+):
+    """
+    Compare two prior /diagnose results for the same plant over time
+    (Section 55) -- e.g. before and after treatment. Takes the two
+    diagnoses' own summaries (disease/severity/confidence), not raw
+    images; nothing is re-run through the CNN. See backend/progression.py
+    for why this compares structured outputs rather than image pixels.
+    """
+    result = compare_progression(
+        ProgressionSnapshot(**earlier.model_dump()),
+        ProgressionSnapshot(**later.model_dump()),
+    )
+    return ProgressionResponse(verdict=result.verdict.value, explanation=result.explanation, caveat=result.caveat)
 
 
 #  POST /diagnose-voice

@@ -20,7 +20,7 @@ from backend.treatment_pipeline import TreatmentPipeline
 from backend.translate import from_english
 from backend.models import (
     DiagnosisResponse, TopPrediction, Source, ImageQualityInfo,
-    MultiImageDiagnosisResponse, PerImageResult,
+    MultiImageDiagnosisResponse, PerImageResult, FieldSurveyResponse,
 )
 from backend.config import SUPPORTED_LANGUAGES, SEVERITY_UNKNOWN
 from backend.predict import predict as predict_disease
@@ -28,6 +28,9 @@ from backend.image_quality import check_image_quality, quality_failure_message
 from backend.ood_detection import assess_prediction, DiagnosisStatus, UNKNOWN_MESSAGE, build_low_margin_message
 from backend.gradcam import generate_gradcam
 from backend.multi_image import aggregate_diagnoses, PerImageDiagnosis, UNCERTAIN_MULTI_IMAGE_MESSAGE
+from backend.field_survey import summarize_field_survey
+from backend.escalation import decide_escalation
+from backend.weather_risk import assess_weather_risk
 
 
 class MultimodalPipeline:
@@ -58,6 +61,9 @@ class MultimodalPipeline:
         no reason to spend a Groq call on a case we're not going to answer.
         """
         text = from_english(message, lang_code) if lang_code != "en" else message
+        escalation = decide_escalation(
+            status=DiagnosisStatus.UNKNOWN.value, evidence_status=None, severity=SEVERITY_UNKNOWN, low_confidence=True
+        )
         return DiagnosisResponse(
             disease_name          = "Unknown",
             confidence            = confidence,
@@ -76,6 +82,8 @@ class MultimodalPipeline:
             entropy               = entropy,
             calibrated_confidence = None,
             image_quality         = image_quality,
+            requires_escalation   = escalation.requires_escalation,
+            escalation_reason     = escalation.reason,
         )
 
     def diagnose(
@@ -88,6 +96,9 @@ class MultimodalPipeline:
         is_healthy  : Optional[bool]  = None,
         low_conf    : Optional[bool]  = None,
         include_explanation: bool = False,
+        temperature_c      : Optional[float] = None,
+        humidity_pct       : Optional[float] = None,
+        recent_rainfall_mm : Optional[float] = None,
     ) -> DiagnosisResponse:
         """
         Full pipeline for a single crop image.
@@ -101,6 +112,7 @@ class MultimodalPipeline:
         Stage 4 : classify_severity -> MILD / MODERATE / CRITICAL
         Stage 5 : TreatmentPipeline retrieves treatment from FAISS + Groq
         Stage 6 : Translate treatment to target language
+        Stage 8 : weather-risk + escalation decision (Section 26/71/72)
 
         Args:
             image_bytes : Raw image bytes (JPEG/PNG)
@@ -109,6 +121,10 @@ class MultimodalPipeline:
             confidence  : CNN top-1 confidence (0.0-1.0)
             top3        : List of top-3 predictions
             is_healthy  : Whether plant is healthy
+            temperature_c, humidity_pct, recent_rainfall_mm: optional caller-
+                supplied weather readings (Section 26/72) -- never fetched
+                from a live weather service. Omit any of them and
+                weather_risk is simply not computed (not guessed).
             low_conf    : Whether confidence is below threshold
             include_explanation: compute a Grad-CAM heatmap (Section 15/51).
                 Opt-in and off by default -- it's a second forward+backward
@@ -208,6 +224,10 @@ class MultimodalPipeline:
                 # that otherwise succeeded, same pattern as gemini_vision.py.
                 print(f"[GradCAM] Failed to generate ({e}) — omitting from response.")
 
+        #  Stage 8: weather risk (only if weather was actually supplied) + escalation
+        weather_result = assess_weather_risk(disease_name, temperature_c, humidity_pct, recent_rainfall_mm)
+        escalation = decide_escalation(status, evidence_status, sev_result.level, low_conf)
+
         latency_ms = round((time.time() - t0) * 1000)
 
         return DiagnosisResponse(
@@ -231,7 +251,42 @@ class MultimodalPipeline:
             evidence_confidence    = evidence_score,
             evidence_status        = evidence_status,
             gradcam_image_base64   = gradcam_image_base64,
+            requires_escalation    = escalation.requires_escalation,
+            escalation_reason      = escalation.reason,
+            weather_risk           = weather_result.risk.value,
+            weather_risk_reason    = weather_result.reason,
         )
+
+    def _gate_images(self, images: List[bytes], filenames: Optional[List[Optional[str]]] = None) -> List[PerImageDiagnosis]:
+        """
+        Run the Stage 2 quality/CNN/OOD gate independently on each image.
+        Shared by diagnose_multi() (Section 16 — same-plant consensus) and
+        diagnose_field() (Section 56 — cross-plant frequency survey), which
+        differ only in how they AGGREGATE these per-image results, not in
+        how each image is individually gated.
+        """
+        filenames = filenames or [None] * len(images)
+        per_image: List[PerImageDiagnosis] = []
+        for img_bytes, filename in zip(images, filenames):
+            image   = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+            quality = check_image_quality(image)
+            if not quality.is_acceptable:
+                per_image.append(PerImageDiagnosis(
+                    filename=filename, disease_name="Unknown", confidence=0.0, status="unknown"
+                ))
+                continue
+
+            cnn_result = predict_disease(img_bytes)
+            assessment = assess_prediction(
+                cnn_result["confidence"], cnn_result["margin"], cnn_result["entropy"], cnn_result["is_healthy"]
+            )
+            per_image.append(PerImageDiagnosis(
+                filename     = filename,
+                disease_name = cnn_result["disease"],
+                confidence   = cnn_result["confidence"],
+                status       = assessment.status.value,
+            ))
+        return per_image
 
     def diagnose_multi(
         self,
@@ -254,29 +309,7 @@ class MultimodalPipeline:
         diagnose()'s pre-computed-result bypass path.
         """
         t0 = time.time()
-        filenames = filenames or [None] * len(images)
-
-        per_image: List[PerImageDiagnosis] = []
-        for img_bytes, filename in zip(images, filenames):
-            image   = Image.open(io.BytesIO(img_bytes)).convert("RGB")
-            quality = check_image_quality(image)
-            if not quality.is_acceptable:
-                per_image.append(PerImageDiagnosis(
-                    filename=filename, disease_name="Unknown", confidence=0.0, status="unknown"
-                ))
-                continue
-
-            cnn_result = predict_disease(img_bytes)
-            assessment = assess_prediction(
-                cnn_result["confidence"], cnn_result["margin"], cnn_result["entropy"], cnn_result["is_healthy"]
-            )
-            per_image.append(PerImageDiagnosis(
-                filename     = filename,
-                disease_name = cnn_result["disease"],
-                confidence   = cnn_result["confidence"],
-                status       = assessment.status.value,
-            ))
-
+        per_image = self._gate_images(images, filenames)
         agg = aggregate_diagnoses(per_image)
         per_image_results = [
             PerImageResult(filename=r.filename, disease_name=r.disease_name, confidence=r.confidence, status=r.status)
@@ -285,6 +318,9 @@ class MultimodalPipeline:
 
         if agg.is_uncertain:
             text = from_english(UNCERTAIN_MULTI_IMAGE_MESSAGE, lang_code) if lang_code != "en" else UNCERTAIN_MULTI_IMAGE_MESSAGE
+            escalation = decide_escalation(
+                status=DiagnosisStatus.UNKNOWN.value, evidence_status=None, severity=SEVERITY_UNKNOWN, low_confidence=True
+            )
             return MultiImageDiagnosisResponse(
                 disease_name          = "Unknown",
                 confidence            = 0.0,
@@ -302,6 +338,8 @@ class MultimodalPipeline:
                 consistency           = agg.consistency,
                 valid_image_count     = agg.valid_image_count,
                 total_image_count     = agg.total_image_count,
+                requires_escalation   = escalation.requires_escalation,
+                escalation_reason     = escalation.reason,
             )
 
         # Consensus confidence is the mean of the votes that actually agreed
@@ -334,6 +372,35 @@ class MultimodalPipeline:
             consistency       = agg.consistency,
             valid_image_count = agg.valid_image_count,
             total_image_count = agg.total_image_count,
+        )
+
+    def diagnose_field(
+        self,
+        images    : List[bytes],
+        filenames : Optional[List[Optional[str]]] = None,
+    ) -> FieldSurveyResponse:
+        """
+        Section 56 — survey a batch of photos across POSSIBLY DIFFERENT
+        plants in a field and report a class-frequency breakdown, not a
+        single consensus diagnosis (contrast with diagnose_multi(), which
+        assumes all photos are the same plant). No treatment/RAG call is
+        made here -- this is a sampling summary, not a per-plant diagnosis;
+        a farmer who wants treatment for a specific plant should use
+        /diagnose or /diagnose-multi on that plant's own photos.
+        """
+        per_image = self._gate_images(images, filenames)
+        summary   = summarize_field_survey(per_image)
+        return FieldSurveyResponse(
+            total_images         = summary.total_images,
+            valid_image_count    = summary.valid_image_count,
+            unknown_image_count  = summary.unknown_image_count,
+            class_counts         = summary.class_counts,
+            affected_image_ratio = summary.affected_image_ratio,
+            caveat                = summary.caveat,
+            per_image_results     = [
+                PerImageResult(filename=r.filename, disease_name=r.disease_name, confidence=r.confidence, status=r.status)
+                for r in summary.per_image
+            ],
         )
 
 

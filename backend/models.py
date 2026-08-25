@@ -80,6 +80,18 @@ class DiagnosisResponse(BaseModel):
     # proof the diagnosis is correct — never present it as such in the UI.
     gradcam_image_base64   : Optional[str] = None
 
+    # Phase 6 (Advanced Agriculture) additions.
+    # Section 71 — machine-readable human-in-the-loop signal (see
+    # backend/escalation.py) instead of leaving callers to regex-parse
+    # prose across 5 languages to decide whether to flag a case.
+    requires_escalation    : bool = False
+    escalation_reason      : Optional[str] = None
+    # Section 26/72 — only populated when the request supplied weather
+    # readings (temperature_c & humidity_pct query params); never calls a
+    # live weather service. See backend/weather_risk.py.
+    weather_risk           : Optional[str] = None   # "low"/"moderate"/"high"/"not_applicable"/"insufficient_data"
+    weather_risk_reason    : Optional[str] = None
+
 
 class VoiceDiagnosisResponse(DiagnosisResponse):
     transcript          : str  # Whisper transcription of farmer voice
@@ -107,6 +119,32 @@ class MultiImageDiagnosisResponse(DiagnosisResponse):
     consistency        : str   # "High" / "Moderate" / "Uncertain" / "No valid images"
     valid_image_count  : int
     total_image_count  : int
+
+
+class ProgressionSnapshotRequest(BaseModel):
+    """One prior diagnosis to compare — see backend/progression.py (Section 55)."""
+    disease_name : str
+    severity     : str
+    confidence   : float
+    is_healthy   : bool
+    date         : Optional[str] = None
+
+
+class ProgressionResponse(BaseModel):
+    verdict     : str   # "improving" / "worsening" / "stable" / "uncertain"
+    explanation : str
+    caveat      : str
+
+
+class FieldSurveyResponse(BaseModel):
+    """Result of /diagnose-field — see backend/field_survey.py (Section 56)."""
+    total_images         : int
+    valid_image_count    : int
+    unknown_image_count  : int
+    class_counts         : dict
+    affected_image_ratio : float
+    caveat               : str
+    per_image_results    : List[PerImageResult]
 
 
 class HealthResponse(BaseModel):

@@ -83,10 +83,14 @@ SEVERITY_STYLES = {
 
 
 #  Helpers
-def diagnose_image(img_bytes: bytes, lang_code: str, explain: bool = False) -> dict:
+def diagnose_image(img_bytes: bytes, lang_code: str, explain: bool = False, weather: dict = None) -> dict:
     try:
+        params = {"lang_code": lang_code, "explain": str(explain).lower()}
+        if weather:
+            params.update({k: v for k, v in weather.items() if v is not None})
         r = requests.post(
-            f"{API_BASE}/diagnose?lang_code={lang_code}&explain={str(explain).lower()}",
+            f"{API_BASE}/diagnose",
+            params  = params,
             files   = {"image": ("upload.jpg", img_bytes, "image/jpeg")},
             timeout = 90,
         )
@@ -112,6 +116,33 @@ def diagnose_multi(images: list, lang_code: str) -> dict:
     except requests.exceptions.ConnectionError:
         st.error("Cannot connect to backend. Run: uvicorn backend.main:app --port 8001")
         return {}
+    except Exception as e:
+        st.error(f"Error: {e}")
+        return {}
+
+
+def diagnose_field(images: list) -> dict:
+    try:
+        r = requests.post(
+            f"{API_BASE}/diagnose-field",
+            files   = [("images", (f.name, f.getvalue(), "image/jpeg")) for f in images],
+            timeout = 180,
+        )
+        r.raise_for_status()
+        return r.json()
+    except requests.exceptions.ConnectionError:
+        st.error("Cannot connect to backend. Run: uvicorn backend.main:app --port 8001")
+        return {}
+    except Exception as e:
+        st.error(f"Error: {e}")
+        return {}
+
+
+def compare_progression_api(earlier: dict, later: dict) -> dict:
+    try:
+        r = requests.post(f"{API_BASE}/compare-progression", json={"earlier": earlier, "later": later}, timeout=30)
+        r.raise_for_status()
+        return r.json()
     except Exception as e:
         st.error(f"Error: {e}")
         return {}
@@ -257,10 +288,31 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool, 
     if low_conf:
         st.warning(" Low confidence — retake photo in better lighting.")
 
+    # Phase 6 (Section 71): explicit human-in-the-loop signal. Most refusal
+    # cases already say "consult your KVK" in the treatment text itself; this
+    # specifically surfaces the one case that otherwise looks like a normal,
+    # confident result -- a CRITICAL disease, which warrants a second opinion
+    # regardless of how sure the model was.
+    if result.get("requires_escalation") and result.get("escalation_reason") == "critical_severity":
+        st.error(" This is a CRITICAL-severity disease — consider a second opinion from your local agriculture officer or KVK even though the model is confident.")
+
     # Confidence
     st.markdown(f"**CNN Confidence: {conf*100:.1f}%**")
     st.progress(float(conf))
     st.caption(f" {latency}ms | Language: {lang_name}")
+
+    # Phase 6 (Section 26/72): only shown when the request supplied weather
+    # readings and a risk band was actually computed.
+    weather_risk = result.get("weather_risk")
+    if weather_risk in ("low", "moderate", "high"):
+        risk_color = {"low": "#28a745", "moderate": "#ffc107", "high": "#dc3545"}[weather_risk]
+        st.markdown(
+            f'<span style="background:{risk_color}22;color:{risk_color};border:1px solid {risk_color}55;'
+            f'padding:4px 12px;border-radius:100px;font-size:0.8rem;font-weight:700;">'
+            f' Spread risk (weather): {weather_risk.upper()}</span>',
+            unsafe_allow_html=True,
+        )
+        st.caption(result.get("weather_risk_reason", ""))
 
     # Top-3 chart
     if low_conf and top3:
@@ -371,6 +423,13 @@ with st.sidebar:
     )
 
     st.markdown("---")
+    with st.expander(" Weather (optional)"):
+        st.caption("You enter these yourself — nothing is fetched automatically. Leave blank to skip spread-risk estimation.")
+        w_temp = st.number_input("Temperature (°C)", min_value=-10.0, max_value=55.0, value=None, step=1.0)
+        w_humidity = st.number_input("Humidity (%)", min_value=0.0, max_value=100.0, value=None, step=1.0)
+        w_rain = st.number_input("Recent rainfall (mm)", min_value=0.0, max_value=500.0, value=None, step=1.0)
+
+    st.markdown("---")
     if check_backend():
         st.success(" Backend: Online")
     else:
@@ -413,9 +472,46 @@ if uploaded:
         st.image(uploaded, caption="Uploaded Leaf", use_container_width=True)
         st.caption(f"File: {uploaded.name} | Size: {len(uploaded.getvalue())//1024}KB")
     with col_result:
+        weather = {"temperature_c": w_temp, "humidity_pct": w_humidity, "recent_rainfall_mm": w_rain}
         with st.spinner(" Analysing — this may take 5-10 seconds..."):
-            result = diagnose_image(uploaded.getvalue(), lang_code, explain=expert_mode)
+            result = diagnose_image(uploaded.getvalue(), lang_code, explain=expert_mode, weather=weather)
         render_result(result, selected_lang, lang_code, auto_tts, expert_mode=expert_mode)
+
+        # Phase 6 (Section 55): track progression over time by comparing
+        # this diagnosis to one saved earlier -- no images are stored
+        # server-side, just the diagnosis summary, in this session only.
+        if result and result.get("status") in ("known_disease", "healthy"):
+            st.markdown("---")
+            col_save, col_compare = st.columns(2)
+            with col_save:
+                if st.button(" Save as baseline for progress tracking"):
+                    st.session_state["progression_baseline"] = {
+                        "disease_name": result["disease_name"],
+                        "severity"    : result["severity"],
+                        "confidence"  : result["confidence"],
+                        "is_healthy"  : result["is_healthy"],
+                    }
+                    st.success("Saved. Upload a later photo and click 'Compare' to see the trend.")
+            baseline = st.session_state.get("progression_baseline")
+            with col_compare:
+                if baseline and st.button(" Compare with saved baseline"):
+                    later = {
+                        "disease_name": result["disease_name"],
+                        "severity"    : result["severity"],
+                        "confidence"  : result["confidence"],
+                        "is_healthy"  : result["is_healthy"],
+                    }
+                    prog = compare_progression_api(baseline, later)
+                    if prog:
+                        verdict_color = {"improving": "#28a745", "worsening": "#dc3545", "stable": "#ffc107"}.get(prog["verdict"], "#888")
+                        st.markdown(
+                            f'<span style="background:{verdict_color}22;color:{verdict_color};'
+                            f'border:1px solid {verdict_color}55;padding:4px 12px;border-radius:100px;'
+                            f'font-size:0.85rem;font-weight:700;">{prog["verdict"].upper()}</span>',
+                            unsafe_allow_html=True,
+                        )
+                        st.write(prog["explanation"])
+                        st.caption(prog["caveat"])
 else:
     st.info(
         " Upload a crop leaf photo above to get started.\n\n"
@@ -445,6 +541,37 @@ if multi_uploaded and len(multi_uploaded) >= 2:
         render_result(multi_result, selected_lang, lang_code, auto_tts, expert_mode=expert_mode)
 elif multi_uploaded and len(multi_uploaded) == 1:
     st.caption(" Add at least one more photo, or use the single-photo uploader above.")
+
+#  Section 1c: Field survey (Section 56)
+st.markdown("---")
+st.markdown("###  Or Survey Several Plants Across Your Field")
+st.caption("Unlike the option above, these can be DIFFERENT plants — you'll get a breakdown, not one diagnosis. This is a sample statistic, not treatment advice for any single plant.")
+field_uploaded = st.file_uploader(
+    "Upload photos from around your field",
+    type                = ["jpg", "jpeg", "png"],
+    accept_multiple_files = True,
+    key                 = "field_upload",
+)
+
+if field_uploaded:
+    if st.button(f" Survey {len(field_uploaded)} Photos", type="secondary"):
+        with st.spinner(f" Analysing {len(field_uploaded)} photos..."):
+            survey = diagnose_field(field_uploaded)
+        if survey:
+            st.markdown(
+                f"**{survey['valid_image_count']}/{survey['total_images']} photos usable** "
+                f"({survey['unknown_image_count']} could not be diagnosed)"
+            )
+            if survey["class_counts"]:
+                names  = [n.replace("___", " — ").replace("_", " ") for n in survey["class_counts"].keys()]
+                counts = list(survey["class_counts"].values())
+                df = pd.DataFrame({"Condition": names, "Count": counts})
+                fig = px.bar(df, x="Count", y="Condition", orientation="h", title="Photos per condition")
+                fig.update_layout(height=250, margin=dict(l=0, r=20, t=40, b=0),
+                                   plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)", font_color="#ffffff")
+                st.plotly_chart(fig, use_container_width=True)
+                st.metric("Affected-photo ratio", f"{survey['affected_image_ratio']*100:.0f}%")
+            st.caption(survey["caveat"])
 
 #  Section 2: Voice + Image
 st.markdown("---")
