@@ -433,9 +433,14 @@ with st.sidebar:
 
     st.markdown("---")
     if check_backend():
-        st.success(" Backend: Online")
+        st.success(f" Backend: Online ({API_BASE})")
     else:
-        st.error(" Backend: Offline\nRun: uvicorn backend.main:app --port 8001")
+        hint = (
+            "Run: uvicorn backend.main:app --port 8001"
+            if API_BASE.startswith("http://localhost")
+            else "Check the Render dashboard logs -- it may still be starting, asleep (free tier), or crashed."
+        )
+        st.error(f" Backend: Offline\nTried: {API_BASE}\n{hint}")
 
     st.markdown("---")
     st.warning(
