@@ -22,7 +22,13 @@ groq>=0.11.0
 
 # ── Translation + Voice ─────────────────────────────────
 deep-translator==1.11.4
-openai-whisper==20231117
+# Unpinned from ==20231117: that release's setup.py does `import
+# pkg_resources` at build time, which fails in a fresh pip build-isolation
+# environment where a newer setuptools doesn't guarantee pkg_resources is
+# bundled -- a known packaging issue with that specific old release, fixed
+# in later ones. whisper.load_model()/.transcribe() usage here is stable
+# across versions.
+openai-whisper>=20231117
 gtts==2.5.1
 requests==2.31.0
 
