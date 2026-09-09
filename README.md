@@ -55,6 +55,16 @@ The core product principle: **do not turn uncertainty into confidence.**
 - **Source authority metadata** (`backend/source_metadata.py`) — each cited source is tagged with an organization (ICAR/FAO/unidentified) and authority tier, derived from the filename's own naming convention. No publication date is ever attached, since none exists anywhere in the pipeline — dates are `null`, never invented.
 - **A real, disclosed limitation found while testing this**: the general-purpose reranker is trained on natural-language passage relevance and can rank flowing academic prose *above* terse tabular dosage data — even when the table row is the actually-useful passage. A live check found the correct "Tomato Early Blight, Mancozeb 40%+Azoxystrobin 7%, 600g+105g/500L" dosage row demoted from FAISS's #1 candidate to reranked #4. Raising the kept passages from 3 to 5 keeps it in context for now; a domain-tuned reranker (or a hybrid FAISS-rank + rerank-score blend) would be a more durable fix.
 
+### Wrong-disease retrieval filter
+
+A diagnosis of **Tomato Early blight** was returning treatment text written for **Tomato Late blight**. The reranker scores "tomato fungicide dosage" prose highly regardless of which tomato disease it discusses, and this knowledge base holds far more late-blight material — so the top-ranked passage for an early-blight query was purely late blight, and the LLM (correctly answering from the context it was handed) produced late-blight advice.
+
+`backend/disease_relevance.py` derives each disease's **same-crop sibling diseases from the model's own class list** — no hand-maintained table that can drift — and drops passages that name a sibling while never naming the diagnosed disease. Filtering runs over the full reranked list *before* the top-K slice, so it pulls better passages up rather than just shrinking the context. A passage naming both (a combined "Early blight & Late blight" dosage row) counts as on-target, since it genuinely covers the diagnosis.
+
+The LLM prompt now also states the diagnosed disease plainly instead of leaving it buried in the keyword-stuffed retrieval query, and is told to say so rather than substitute another disease's treatment when the context doesn't cover the diagnosis.
+
+**Known residual limitation:** a passage discussing a sibling disease *without naming it* — a results table inside a late-blight paper that only says "fungicide yield increase" — is undetectable this way and is kept as neutral. This narrows the failure; it does not eliminate it.
+
 ### Treatment safety (Phase 4)
 
 - **Claim verification** (`backend/treatment_facts.py`) — after the LLM writes a treatment recommendation, the system independently re-parses both the LLM's output and the retrieved context for pesticide names and dosage numbers, and requires every pesticide/dosage the LLM claimed to actually appear in the context. This is a deterministic text check, not another LLM call asking "was that grounded?" — self-report is not verification. If a claim isn't backed by the context, the treatment text is withheld (`evidence_status: "unsupported_claim"`) and a KVK referral is shown instead, never a possibly-fabricated recommendation.
@@ -120,7 +130,11 @@ That 13% led to a real finding, not just a number: investigating one case (`Toma
 - Disease progression (Section 55) compares only disease label, rule-based severity, and CNN confidence over time — it has no way to verify the two diagnoses are actually of the same plant, and doesn't use image comparison at all (deliberately, per Section 55's own warning against claiming treatment effectiveness from visual similarity).
 - Field survey (Section 56) assumes each uploaded photo is a different, independently-sampled plant; it doesn't detect or correct for a farmer accidentally uploading multiple photos of the same plant into a field survey.
 - Farm history (Section 57) and the knowledge graph (Section 73) are intentionally not implemented as working features — see the Phase 6 section above for why.
-- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 83 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
+- The wrong-disease retrieval filter only detects siblings that are **named** in a passage; sibling content that never states its own disease name still passes through as neutral (see the section above).
+- `Tomato___Bacterial_spot` still returns `unsupported_claim`: its source is an imperial-units table whose dosages sit in a column header ("Fungicide and lbs/100 gal") rather than beside each number, so claim verification can't tie the LLM's (correct) figures back to the text. It fails safe — a refusal, not a wrong dose — but it is a false negative, not a real hallucination.
+- Four diseases return `insufficient_evidence` (Citrus greening, Apple black rot, Cedar apple rust, Squash powdery mildew) — genuine knowledge-base coverage gaps, correctly refusing rather than guessing.
+- `Apple___Black_rot`'s MODERATE severity is recorded to make the previous accidental default explicit; the classification itself has not been reviewed by an agronomist and is not sourced from the ICAR/FAO documents.
+- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 108 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
 
 ## 🎯 Model Performance
  

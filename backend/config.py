@@ -93,6 +93,12 @@ LLM_MAX_TOKENS  = 900
 # empty content). "low" leaves enough headroom for the real response.
 LLM_REASONING_EFFORT = "low"
 
+# Groq's free tier caps tokens-per-minute; a 429 used to surface to the farmer
+# as an HTTP 500. Retry briefly (honouring the wait Groq states) before giving
+# up, then fail safe with a message rather than a crash.
+GROQ_MAX_RETRIES      = 3
+GROQ_RETRY_BASE_SECONDS = 2.0
+
 #  CNN Confidence Thresholds
 CNN_CONFIDENCE_HIGH = 0.85  # above this: trust CNN, skip vision check
 CNN_CONFIDENCE_LOW  = 0.40  # below this: warn user about low confidence
@@ -154,17 +160,30 @@ SEVERITY_UNKNOWN  = "unknown"   # image quality/OOD gate refused a diagnosis —
 DISEASE_SEVERITY_MAP = {
     "Tomato___Bacterial_spot"                           : SEVERITY_CRITICAL,
     "Tomato___Late_blight"                              : SEVERITY_CRITICAL,
-    "Tomato__Tomato_YellowLeaf__Curl_Virus"             : SEVERITY_CRITICAL,
-    "Tomato__Tomato_mosaic_virus"                       : SEVERITY_CRITICAL,
+    # These two keys previously used "__" and a different spelling
+    # ("Tomato__Tomato_YellowLeaf__Curl_Virus") than the class names the model
+    # actually predicts, so the lookup never matched and BOTH silently fell
+    # through to the MODERATE default -- a real critical-severity downgrade,
+    # exactly what this rule-based table exists to prevent. Keys now match
+    # data/class_names.json verbatim; a test enforces that going forward.
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus"            : SEVERITY_CRITICAL,
+    "Tomato___Tomato_mosaic_virus"                      : SEVERITY_CRITICAL,
     "Potato___Late_blight"                              : SEVERITY_CRITICAL,
     "Orange___Haunglongbing_(Citrus_greening)"          : SEVERITY_CRITICAL,
     "Grape___Black_rot"                                 : SEVERITY_CRITICAL,
     "Corn_(maize)___Northern_Leaf_Blight"               : SEVERITY_CRITICAL,
-    "Apple___Fire_blight"                               : SEVERITY_CRITICAL,
+    # "Apple___Fire_blight" was listed here but is NOT one of the 38 classes
+    # this model can predict, so the entry was dead. The real, unmapped Apple
+    # class is Black_rot; it is recorded as MODERATE, which is the severity it
+    # already received in practice via the default, so this makes existing
+    # behaviour explicit rather than changing it. Flagged for agronomist
+    # review -- this particular assignment is not one this codebase can
+    # source from the ICAR/FAO documents it has.
+    "Apple___Black_rot"                                 : SEVERITY_MODERATE,
     "Tomato___Early_blight"                             : SEVERITY_MODERATE,
     "Tomato___Septoria_leaf_spot"                       : SEVERITY_MODERATE,
     "Tomato___Spider_mites Two-spotted_spider_mite"     : SEVERITY_MODERATE,
-    "Tomato__Target_Spot"                               : SEVERITY_MODERATE,
+    "Tomato___Target_Spot"                              : SEVERITY_MODERATE,   # was "Tomato__Target_Spot" -- never matched
     "Potato___Early_blight"                             : SEVERITY_MODERATE,
     "Apple___Apple_scab"                                : SEVERITY_MODERATE,
     "Apple___Cedar_apple_rust"                          : SEVERITY_MODERATE,

@@ -6,8 +6,34 @@
 # suite covering all 38 classes exhaustively, not just a sample.
 # Run: pytest backend/tests/test_severity_classifier.py -v
 # ================================================================
+import io
+import json
+from pathlib import Path
+
 from backend.severity_classifier import classify_severity
-from backend.config import DISEASE_SEVERITY_MAP, SEVERITY_CRITICAL, SEVERITY_MODERATE, SEVERITY_MILD
+from backend.config import DISEASE_SEVERITY_MAP, SEVERITY_CRITICAL, SEVERITY_MODERATE, SEVERITY_MILD, CLASS_NAMES_PATH
+
+
+def _real_class_names():
+    return json.load(io.open(CLASS_NAMES_PATH, encoding="utf-8"))
+
+
+# ── key-integrity guards ────────────────────────────────────────
+# These exist because four map keys were once misspelled relative to the
+# model's real class names ("Tomato__Tomato_YellowLeaf__Curl_Virus" vs
+# "Tomato___Tomato_Yellow_Leaf_Curl_Virus"). The lookup silently missed and
+# fell through to the MODERATE default, downgrading two CRITICAL diseases --
+# the precise failure this rule-based table is supposed to make impossible.
+
+def test_every_predictable_class_has_an_explicit_severity():
+    missing = [c for c in _real_class_names() if c not in DISEASE_SEVERITY_MAP]
+    assert not missing, f"classes the model can predict but that have no explicit severity: {missing}"
+
+
+def test_severity_map_has_no_dead_keys():
+    real = set(_real_class_names())
+    dead = [k for k in DISEASE_SEVERITY_MAP if k not in real]
+    assert not dead, f"severity map keys matching no real class (they never apply): {dead}"
 
 
 def test_every_disease_in_the_severity_map_classifies_without_error():
