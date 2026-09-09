@@ -23,10 +23,10 @@ import re
 from dataclasses import dataclass, field
 from typing import List
 
-from backend.config import KNOWN_PESTICIDES, DOSAGE_REGEX_PATTERN
+from backend.config import KNOWN_PESTICIDES, DOSAGE_REGEX_PATTERN, BARE_NUMBER_REGEX_PATTERN
 
 _DOSAGE_RE = re.compile(DOSAGE_REGEX_PATTERN, re.IGNORECASE)
-_NUMBER_RE = re.compile(r'\d+\.?\d*')
+_NUMBER_RE = re.compile(BARE_NUMBER_REGEX_PATTERN)
 
 
 @dataclass
@@ -60,6 +60,31 @@ def _dosage_numbers(text: str) -> List[str]:
     return numbers
 
 
+def _all_numbers(text: str) -> List[str]:
+    """
+    Every numeric token in the text, unit-attached or not.
+
+    Used ONLY to decide whether a number the LLM stated is present in the
+    source at all. Agricultural PDFs routinely put the unit in a table's
+    column header ("Fungicide and lbs/100 gals") and then list bare values
+    ("Maneb, 1.5"), so a dosage can be plainly present in the source yet
+    invisible to the unit-anchored extractor above.
+    """
+    return _NUMBER_RE.findall(text)
+
+
+def _numeric_key(value: str):
+    """
+    Normalise a numeric token for comparison, so "3" and "3.0" -- or "600"
+    and "600.00" -- are recognised as the same figure rather than treated
+    as a fabricated one.
+    """
+    try:
+        return round(float(value), 6)
+    except ValueError:
+        return value
+
+
 def verify_claims(llm_output: str, context: str) -> ClaimVerificationResult:
     """
     Check every pesticide name and dosage number the LLM's treatment text
@@ -70,14 +95,38 @@ def verify_claims(llm_output: str, context: str) -> ClaimVerificationResult:
     number not in the context. Caller (treatment_pipeline.ask()) must
     withhold the treatment text rather than show it when this fails --
     see Section 42: "never silently show unsupported treatment information."
+
+    Asymmetry, and why it is deliberate:
+      * What counts as a CLAIM is strict -- only numbers the LLM attaches to
+        a dosage unit ("175 g", "0.5%"). A page number or a year it happens
+        to mention is not a dosage claim.
+      * What counts as PRESENT IN THE SOURCE is broad -- any numeric token
+        anywhere in the retrieved context, unit-attached or not.
+
+    That asymmetry fixes a real false positive: Tomato bacterial spot's
+    source is a table whose unit lives in the column header ("Fungicide and
+    lbs/100 gals") above bare values ("Maneb, 1.5"). The dosages were plainly
+    in the source, but the unit-anchored extractor could not see them, so a
+    correct answer was rejected and the farmer got a refusal instead of real
+    advice.
+
+    The safety question this check exists to answer is "did the model invent
+    a number that is nowhere in the source?" -- and a figure printed in a
+    table cell is not invented. The cost is a genuine, accepted weakening: a
+    fabricated dose that coincidentally equals some unrelated number in the
+    context (a page number, a yield percentage) will now pass. Catching that
+    would need dosages parsed into structured records tied to their units,
+    which is the structured-treatment-knowledge-base work still listed as
+    unimplemented in the README.
     """
     claimed_pesticides = set(_pesticides_mentioned(llm_output))
     context_pesticides  = set(_pesticides_mentioned(context))
     unsupported_pesticides = sorted(claimed_pesticides - context_pesticides)
 
-    claimed_numbers = set(_dosage_numbers(llm_output))
-    context_numbers = set(_dosage_numbers(context))
-    unsupported_dosages = sorted(claimed_numbers - context_numbers)
+    context_numbers = {_numeric_key(n) for n in _all_numbers(context)}
+    unsupported_dosages = sorted(
+        {n for n in _dosage_numbers(llm_output) if _numeric_key(n) not in context_numbers}
+    )
 
     return ClaimVerificationResult(
         is_supported            = not (unsupported_pesticides or unsupported_dosages),

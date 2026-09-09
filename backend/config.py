@@ -80,7 +80,21 @@ KNOWN_PESTICIDES = [
     "Streptocycline", "Kasugamycin", "Bordeaux Mixture",
     "Azoxystrobin", "Propineb", "Ridomil", "Chlorpyrifos",
 ]
-DOSAGE_REGEX_PATTERN = r'\d+\.?\d*\s*(%|g/l|ml/l|kg/ha|ml/ha|g/litre|ml/litre|ppm|lbs?|gms?|g|ml|kg)'
+# Units are listed LONGEST-FIRST and guarded by a "not followed by a letter"
+# lookahead. Both matter: with the old short-first order, "3.0 g/litre" matched
+# only the prefix "g/l", and worse, "100 gal" matched the bare "g" of "gal" and
+# was read as a 100-gram dose. Alternation returns the first match, so a longer
+# unit has to be tried before a shorter one that prefixes it.
+DOSAGE_REGEX_PATTERN = (
+    r'\d+\.?\d*\s*(?:g/litre|ml/litre|kg/ha|ml/ha|g/l|ml/l|ppm|lbs?|gms?|kg|g|ml|%)(?![A-Za-z])'
+)
+
+# A bare number, with no unit attached. Needed because agricultural PDFs put
+# the unit in a table's COLUMN HEADER ("Fungicide and lbs/100 gals") and then
+# list bare values ("Maneb, 1.5"). See treatment_facts.py for how this is used
+# -- it widens what counts as "present in the source", never what counts as a
+# dosage claim.
+BARE_NUMBER_REGEX_PATTERN = r'\d+\.?\d*'
 
 #  LLM
 LLM_MODEL       = "openai/gpt-oss-120b"   # Groq model for text (llama-3.3-70b-versatile was retired)

@@ -1,15 +1,13 @@
 {
   "n_classes_evaluated": 38,
-  "elapsed_seconds": 98.9,
+  "elapsed_seconds": 65.3,
   "status_counts": {
-    "unsupported_claim": 1,
-    "supported": 21,
+    "supported": 22,
     "insufficient_evidence": 4,
     "healthy": 12
   },
   "status_rates": {
-    "unsupported_claim": 0.0263,
-    "supported": 0.5526,
+    "supported": 0.5789,
     "insufficient_evidence": 0.1053,
     "healthy": 0.3158
   },
@@ -17,17 +15,17 @@
   "per_disease": [
     {
       "disease": "Tomato___Bacterial_spot",
-      "status": "unsupported_claim",
+      "status": "supported",
       "evidence_score": 0.909,
-      "num_sources": 0,
-      "treatment_len_chars": 270
+      "num_sources": 5,
+      "treatment_len_chars": 554
     },
     {
       "disease": "Tomato___Late_blight",
       "status": "supported",
       "evidence_score": 0.9844,
       "num_sources": 5,
-      "treatment_len_chars": 464
+      "treatment_len_chars": 653
     },
     {
       "disease": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
@@ -48,7 +46,7 @@
       "status": "supported",
       "evidence_score": 0.8426,
       "num_sources": 5,
-      "treatment_len_chars": 498
+      "treatment_len_chars": 845
     },
     {
       "disease": "Orange___Haunglongbing_(Citrus_greening)",
@@ -83,7 +81,7 @@
       "status": "supported",
       "evidence_score": 0.7966,
       "num_sources": 5,
-      "treatment_len_chars": 656
+      "treatment_len_chars": 678
     },
     {
       "disease": "Tomato___Septoria_leaf_spot",
@@ -118,7 +116,7 @@
       "status": "supported",
       "evidence_score": 0.4159,
       "num_sources": 5,
-      "treatment_len_chars": 776
+      "treatment_len_chars": 860
     },
     {
       "disease": "Apple___Cedar_apple_rust",
