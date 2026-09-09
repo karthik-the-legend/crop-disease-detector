@@ -52,17 +52,25 @@ st.markdown("""
 
 def _get_api_base() -> str:
     """
-    Resolve the backend URL: Streamlit Cloud secret (API_BASE in
-    .streamlit/secrets.toml, set via the app's dashboard) takes priority,
-    then an environment variable of the same name (for Docker/Render-style
-    deploys), falling back to localhost for local development.
+    Resolve the backend URL: an API_BASE environment variable wins (local
+    dev / Docker / Render-style deploys), then a Streamlit Cloud secret of
+    the same name, falling back to localhost.
+
+    Env is checked FIRST deliberately: merely probing st.secrets when no
+    secrets.toml exists makes Streamlit surface a "No secrets files found"
+    notice in the app itself. Checking env first means that probe only
+    happens where a secrets file actually exists (Streamlit Cloud), so the
+    notice never reaches the UI.
     """
+    from_env = os.environ.get("API_BASE")
+    if from_env:
+        return from_env
     try:
         if "API_BASE" in st.secrets:
             return st.secrets["API_BASE"]
     except Exception:
-        pass   # no secrets.toml present (e.g. local dev) -- not an error
-    return os.environ.get("API_BASE", "http://localhost:8001")
+        pass   # no secrets.toml present -- not an error
+    return "http://localhost:8001"
 
 
 API_BASE = _get_api_base()
@@ -351,7 +359,7 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool, 
         with st.spinner(" Generating audio..."):
             audio_bytes = text_to_speech(treatment, lang_code)
         if audio_bytes:
-            st.markdown("** Listen to treatment advice:**")
+            st.markdown("**Listen to treatment advice:**")
             st.audio(audio_bytes, format="audio/mp3", start_time=0)
         else:
             st.caption(" Audio unavailable — check internet connection")
@@ -362,7 +370,7 @@ def render_result(result: dict, lang_name: str, lang_code: str, auto_tts: bool, 
             st.caption("Every recommendation is grounded in these verified documents.")
             for s in sources:
                 org_tag = f" · {s['organization']}" if s.get("organization") else ""
-                st.markdown(f"** {s['source']} — Page {s['page']+1}{org_tag}**")
+                st.markdown(f"**{s['source']} — Page {s['page']+1}{org_tag}**")
                 st.caption(str(s.get("content", ""))[:200] + "...")
 
     # Expert mode — Section 51/53: technical details behind an expandable
@@ -587,7 +595,7 @@ st.caption("Whisper auto-detects your language — no need to select manually")
 
 col_v1, col_v2 = st.columns(2)
 with col_v1:
-    st.markdown("** Crop leaf photo**")
+    st.markdown("**Crop leaf photo**")
     voice_image = st.file_uploader(
         "Crop leaf photo",
         type             = ["jpg", "jpeg", "png"],
@@ -595,7 +603,7 @@ with col_v1:
         label_visibility = "collapsed",
     )
 with col_v2:
-    st.markdown("** Voice note (any Indian language)**")
+    st.markdown("**Voice note (any Indian language)**")
     voice_audio = st.file_uploader(
         "Voice note",
         type             = ["mp3", "wav", "ogg", "m4a"],
