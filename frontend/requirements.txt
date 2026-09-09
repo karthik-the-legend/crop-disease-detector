@@ -4,7 +4,9 @@
 # loads the CNN or RAG models itself, and installing those on Streamlit
 # Cloud would be slow/wasteful and risks the free tier's build/memory limits.
 # The root requirements.txt is for the FastAPI backend, not this app.
-streamlit>=1.35.0
+# >=1.41.0: st.image needs `use_container_width` (added after 1.35.0);
+# on older versions every image render in this app raises a TypeError.
+streamlit>=1.41.0
 requests>=2.31.0
 plotly>=5.21.0
 pandas>=2.0.0
