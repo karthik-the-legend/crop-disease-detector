@@ -1,16 +1,25 @@
 # Render Blueprint for the FastAPI backend.
-# Deploy: Render dashboard -> New -> Blueprint -> select this repo.
-# You still need to set the GROQ_API_KEY secret yourself in the Render
-# dashboard after the first deploy (never committed to git).
+# Deploy: Render dashboard -> New -> Blueprint -> select this repo, then set
+# the GROQ_API_KEY secret in the service's Environment tab (never committed).
 #
-# NOTE on sizing: this service loads ResNet-50 (torch), a sentence-transformer
-# embedding model, a cross-encoder reranker, and Whisper simultaneously --
-# Render's free plan (512MB RAM) is very likely NOT enough for this stack and
-# the service may fail to start or get OOM-killed. Budget for at least the
-# "Standard" plan (2GB RAM) and change `plan: free` below accordingly.
-# The free plan also spins down after 15 min idle and has ephemeral disk, so
-# the 271MB model checkpoint re-downloads from Google Drive on every cold
-# start -- expect the first request after idling to take a couple of minutes.
+# ── Why startup is fast now ──────────────────────────────────────────────
+# uvicorn does not bind $PORT until FastAPI's lifespan startup finishes. This
+# app previously downloaded a 271MB checkpoint and loaded four models inside
+# that block, so on a cold host the port appeared minutes late, Render logged
+# "no open ports detected", killed the container, and restarted it -- a loop
+# that never served a request. backend/main.py now loads models on first use
+# instead, so the port binds immediately. The first /diagnose is slow; every
+# later one is normal. Set EAGER_LOAD_MODELS=1 to restore pre-loading on a
+# host where boot time doesn't matter.
+#
+# ── Memory ───────────────────────────────────────────────────────────────
+# Once warm this process holds torch + ResNet-50 + a sentence-transformer +
+# a cross-encoder, and Whisper too if /diagnose-voice is used. That does not
+# fit in the free plan's 512MB: expect the container to be OOM-killed on or
+# shortly after the first diagnosis even though it now boots cleanly. Use a
+# plan with >=2GB (change `plan:` below) for the app to actually stay up.
+# Free tier also sleeps after 15 min idle on ephemeral disk, so the 271MB
+# checkpoint re-downloads on every cold start.
 services:
   - type: web
     name: crop-disease-backend
@@ -24,3 +33,7 @@ services:
         value: 3.11.9
       - key: GROQ_API_KEY
         sync: false
+      # Uncomment to pre-load models during startup instead of on first use.
+      # Only do this on a host without a boot-time limit.
+      # - key: EAGER_LOAD_MODELS
+      #   value: "1"

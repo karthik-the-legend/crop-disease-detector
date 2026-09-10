@@ -7,6 +7,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import json
+import threading
 from contextlib import asynccontextmanager
 
 from typing import List
@@ -32,16 +33,58 @@ from backend.config import (
 from typing import Optional
 
 
+#  Model loading
+#
+# Models are loaded LAZILY, on the first request that needs them, rather than
+# during startup. uvicorn does not bind the port until the lifespan startup
+# block finishes, and this app's startup can take many minutes on a cold host:
+# it downloads a 271MB CNN checkpoint, pulls two HuggingFace models
+# (embeddings + reranker) and Whisper, then loads all of them. Hosts that
+# expect a port within a short window (Render among them) treat that as a
+# failed boot and kill the container -- producing a restart loop that never
+# gets far enough to serve anything.
+#
+# Loading on demand means the port binds immediately and the host sees a
+# healthy service, at the cost of a slower first request. EAGER_LOAD_MODELS=1
+# restores the old pre-loading behaviour where startup time doesn't matter.
+_pipeline = None
+_pipeline_lock = threading.Lock()
+
+
+def get_pipeline() -> MultimodalPipeline:
+    """
+    Return the shared MultimodalPipeline, building it on first use.
+
+    Double-checked locking: FastAPI runs sync endpoints in a thread pool, so
+    two concurrent first-requests could otherwise each construct a pipeline
+    and load a second copy of every model into memory.
+    """
+    global _pipeline
+    if _pipeline is None:
+        with _pipeline_lock:
+            if _pipeline is None:
+                print("[Models] Loading pipeline on first use (CNN + FAISS + embeddings)...")
+                load_cnn_model()
+                _pipeline = MultimodalPipeline()
+                print("[Models] Pipeline ready.")
+    return _pipeline
+
+
+def models_loaded() -> bool:
+    """Whether the heavy models are resident. Never triggers a load."""
+    return _pipeline is not None
+
+
 #  Startup / Shutdown lifecycle
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("[Startup] Loading CNN model...")
-    load_cnn_model()
-    print("[Startup] Loading MultimodalPipeline...")
-    app.state.pipeline = MultimodalPipeline()
-    print("[Startup] Pre-loading Whisper model...")
-    load_whisper_model()
-    print("[Startup] All models loaded. Server ready.")
+    if os.getenv("EAGER_LOAD_MODELS", "").strip() in ("1", "true", "True"):
+        print("[Startup] EAGER_LOAD_MODELS set — loading everything before serving...")
+        get_pipeline()
+        load_whisper_model()
+        print("[Startup] All models loaded.")
+    else:
+        print("[Startup] Ready. Models will load on first use.")
     yield
     print("[Shutdown] Goodbye.")
 
@@ -87,7 +130,7 @@ async def diagnose_image(
             status_code=413,
             detail=f"Image exceeds the {MAX_UPLOAD_IMAGE_BYTES // (1024*1024)}MB upload limit."
         )
-    return app.state.pipeline.diagnose(
+    return get_pipeline().diagnose(
         img_bytes, lang_code=lang_code, include_explanation=explain,
         temperature_c=temperature_c, humidity_pct=humidity_pct, recent_rainfall_mm=recent_rainfall_mm,
     )
@@ -130,7 +173,7 @@ async def diagnose_multi_image(
         image_bytes_list.append(content)
         filenames.append(image.filename)
 
-    return app.state.pipeline.diagnose_multi(image_bytes_list, filenames=filenames, lang_code=lang_code)
+    return get_pipeline().diagnose_multi(image_bytes_list, filenames=filenames, lang_code=lang_code)
 
 
 #  POST /diagnose-field
@@ -166,7 +209,7 @@ async def diagnose_field_survey(
         image_bytes_list.append(content)
         filenames.append(image.filename)
 
-    return app.state.pipeline.diagnose_field(image_bytes_list, filenames=filenames)
+    return get_pipeline().diagnose_field(image_bytes_list, filenames=filenames)
 
 
 #  POST /compare-progression
@@ -228,7 +271,7 @@ async def diagnose_with_voice(
     lang_code       = transcript_data["lang_code"]
 
     # Run diagnosis in detected language
-    base_result = app.state.pipeline.diagnose(img_bytes, lang_code=lang_code)
+    base_result = get_pipeline().diagnose(img_bytes, lang_code=lang_code)
 
     return VoiceDiagnosisResponse(
         **base_result.model_dump(),
@@ -252,14 +295,26 @@ async def list_diseases():
     return {"diseases": names, "count": len(names)}
 
 
-#  GET /health 
+#  GET /health
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
-    """Frontend calls this on startup to confirm server is ready."""
+    """
+    Liveness check for the frontend and for the host's health probe.
+
+    Deliberately cheap: it reports whether models are resident but never
+    loads them. A health probe that triggered a multi-minute model load
+    would time out and get the container killed -- the very failure the
+    lazy loading above exists to avoid.
+
+    cnn_loaded was previously hard-coded True regardless of reality; it now
+    reflects actual state, so "ok" with cnn_loaded=false legitimately means
+    "serving, models not warmed yet".
+    """
+    loaded = models_loaded()
     return HealthResponse(
         status     = "ok",
-        cnn_loaded = True,
-        rag_loaded = hasattr(app.state, "pipeline"),
+        cnn_loaded = loaded,
+        rag_loaded = loaded,
     )
 
 
