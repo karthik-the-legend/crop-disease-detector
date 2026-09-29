@@ -46,7 +46,11 @@ def load_model():
     if _MODEL is None:
         _ensure_model_downloaded()
         print("[Predictor] Loading best_model.pth...")
-        checkpoint   = torch.load(MODEL_PATH, map_location=DEVICE)
+        # mmap=True maps the file instead of reading all of it into RAM. The
+        # training checkpoint also carries ~170MB of optimizer/scheduler state
+        # the API never touches; reading it onto the heap was a large share of
+        # Render's 512MB free-plan budget. Mapped, only the weights are paged in.
+        checkpoint   = torch.load(MODEL_PATH, map_location=DEVICE, mmap=True)
         _CLASS_NAMES = checkpoint["class_names"]
 
         model = resnet50()
@@ -59,6 +63,7 @@ def load_model():
         model.eval()
         _MODEL = model
         print(f"[Predictor] Loaded. Classes: {len(_CLASS_NAMES)}, Val Acc: {checkpoint['val_acc']:.3f}")
+        del checkpoint   # weights are copied into the model; drop the mapping
     return _MODEL, _CLASS_NAMES
 
 def predict(image_input: Union[str, Path, bytes], top_k: int = 5) -> dict:

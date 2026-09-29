@@ -12,20 +12,31 @@
 # later one is normal. Set EAGER_LOAD_MODELS=1 to restore pre-loading on a
 # host where boot time doesn't matter.
 #
-# ── Memory ───────────────────────────────────────────────────────────────
-# Once warm this process holds torch + ResNet-50 + a sentence-transformer +
-# a cross-encoder, and Whisper too if /diagnose-voice is used. That does not
-# fit in the free plan's 512MB: expect the container to be OOM-killed on or
-# shortly after the first diagnosis even though it now boots cleanly. Use a
-# plan with >=2GB (change `plan:` below) for the app to actually stay up.
-# Free tier also sleeps after 15 min idle on ephemeral disk, so the 271MB
-# checkpoint re-downloads on every cold start.
+# ── Build ────────────────────────────────────────────────────────────────
+# torch comes from PyTorch's CPU-only index: the default PyPI wheel drags in
+# ~3GB of CUDA libraries this GPU-less host can never use. Every model is then
+# downloaded at build time (backend/prefetch_models.py) into XDG_CACHE_HOME,
+# which lives inside the project directory -- the part of a build Render keeps
+# for runtime -- so a cold start never waits on Google Drive or HuggingFace.
+#
+# ── Memory: needs the Standard plan (2GB) ────────────────────────────────
+# Measured in a local container with Render's limits (2026-09-29):
+#   idle, after imports only (torch, torchvision, transformers...) ~285MB
+#   after the first photo diagnosis                                ~540MB
+# The free and Starter plans cap at 512MB, so a diagnosis gets the process
+# OOM-killed there (seen live: HTTP 502, then 503 while it restarts). No
+# configuration fixes that; it would take replacing torch with a lighter
+# runtime. Standard (2GB, 1 CPU) runs photo, Grad-CAM and voice diagnosis
+# with room to spare, and paid instances don't sleep when idle.
 services:
   - type: web
     name: crop-disease-backend
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: >-
+      pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu &&
+      pip install -r requirements.txt &&
+      python -m backend.prefetch_models
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -33,6 +44,19 @@ services:
         value: 3.11.9
       - key: GROQ_API_KEY
         sync: false
+      # Model caches inside the project dir so the build's downloads survive
+      # to runtime (Render keeps /opt/render/project/src from the build).
+      - key: XDG_CACHE_HOME
+        value: /opt/render/project/src/.cache
+      # One CPU: extra BLAS/tokenizer threads only add per-thread memory.
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      # glibc's default of one malloc arena per thread inflates resident
+      # memory under uvicorn's thread pool; two is plenty.
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       # Uncomment to pre-load models during startup instead of on first use.
       # Only do this on a host without a boot-time limit.
       # - key: EAGER_LOAD_MODELS

@@ -28,6 +28,10 @@ deep-translator==1.11.4
 # in later ones. whisper.load_model()/.transcribe() usage here is stable
 # across versions.
 openai-whisper>=20231117
+# Decodes voice notes for Whisper (voice_handler.load_audio). Whisper's own
+# loader needs an `ffmpeg` executable on PATH, which pip can't provide; PyAV's
+# wheel bundles the ffmpeg libraries.
+av>=12.0.0
 gtts==2.5.1
 requests==2.31.0
 

@@ -134,7 +134,7 @@ That 13% led to a real finding, not just a number: investigating one case (`Toma
 - Claim verification is deliberately **asymmetric**, and the loose half is a real, accepted tradeoff. What counts as a *claim* is strict (only numbers the LLM attaches to a dosage unit); what counts as *present in the source* is broad (any numeric token in the retrieved context, unit-attached or not). The broad half exists because agricultural PDFs put units in table column headers ("Fungicide and lbs/100 gals") above bare values ("Maneb, 1.5") — without it, correct answers grounded in exactly those tables were rejected and the farmer got a refusal instead of real advice. **The cost:** a fabricated dose that coincidentally equals some unrelated number in the context (a page number, a yield percentage) will now pass verification. Closing that properly requires dosages parsed into structured records tied to their units — the structured-treatment-knowledge-base work listed below as unimplemented.
 - Four diseases return `insufficient_evidence` (Citrus greening, Apple black rot, Cedar apple rust, Squash powdery mildew) — genuine knowledge-base coverage gaps, correctly refusing rather than guessing.
 - `Apple___Black_rot`'s MODERATE severity is recorded to make the previous accidental default explicit; the classification itself has not been reviewed by an agronomist and is not sourced from the ICAR/FAO documents.
-- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 114 tests) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
+- There is a real, growing automated test suite under `backend/tests/` (`pytest`, 120 tests; the 3 Grad-CAM tests skip unless `data/processed/test/` exists locally) — most of the rest of the codebase still relies on manually-run smoke scripts (`test_*.py` at the repo root), not real assertions.
 
 ## 🎯 Model Performance
  
@@ -177,13 +177,14 @@ ResNet-50 (Pretrained on ImageNet)
 ```
 crop-disease-detector/
 ├── backend/                # FastAPI app + ML/RAG pipeline
-│   ├── main.py              # 5 endpoints, model lifecycle
+│   ├── main.py              # 8 endpoints, model lifecycle
 │   ├── multimodal_pipeline.py  # orchestrates CNN -> severity -> RAG -> translation
 │   ├── predict.py            # ResNet-50 inference
 │   ├── image_quality.py      # Phase 2: pre-CNN photo quality gate
 │   ├── ood_detection.py      # Phase 2: confidence/OOD "unknown" gate
 │   ├── severity_classifier.py, treatment_pipeline.py, translate.py, voice_handler.py
-│   └── tests/                # pytest suite (currently covers image_quality/ood_detection)
+│   ├── prefetch_models.py    # build-time model download (render.yaml)
+│   └── tests/                # pytest suite
 ├── frontend/
 │   └── streamlit_app.py     # farmer-facing UI
 ├── data/
@@ -214,6 +215,12 @@ Requires a `.env` file with `GROQ_API_KEY=...` (see `requirements.txt` for depen
 ```bash
 pytest backend/tests/ -v
 ```
+
+### Deployment (Render)
+
+`render.yaml` deploys the backend as a Render Blueprint: CPU-only PyTorch, every model downloaded at build time (`backend/prefetch_models.py`), `GROQ_API_KEY` set in the dashboard. **It needs the Standard plan (2GB).** Measured under Render's limits, the process holds ~285MB after imports alone and ~540MB after the first photo diagnosis (~950MB once Whisper has loaded for voice), so on the 512MB free/Starter plans the first diagnosis gets it OOM-killed. The frontend reads the backend URL from `API_BASE` (env var or Streamlit secret).
+
+`data/processed/` (the PlantVillage split) is no longer tracked in git. To recreate it, download PlantVillage from Kaggle into `data/raw/` and run `python backend/prepare_data.py`; it's only needed for training and `evaluation/evaluate_cnn.py`.
 
 ### Running evaluation (Phase 7)
 

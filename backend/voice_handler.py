@@ -12,6 +12,8 @@ from typing import Optional
 
 import warnings
 warnings.filterwarnings("ignore", category=FutureWarning)
+import av
+import numpy as np
 import whisper
 
 from backend.config import WHISPER_MODEL_SIZE
@@ -52,6 +54,26 @@ def load_whisper_model() -> whisper.Whisper:
     return _whisper_model
 
 
+def load_audio(audio_path: str) -> np.ndarray:
+    """
+    Decode any audio file to the 16kHz mono float32 samples Whisper expects.
+
+    Whisper's own loader shells out to an `ffmpeg` executable, which pip never
+    installs -- on a host without one, every /diagnose-voice request failed
+    with FileNotFoundError: 'ffmpeg'. PyAV ships the ffmpeg libraries inside
+    its wheel, so decoding works wherever `pip install` does.
+    """
+    resampler = av.AudioResampler(format="flt", layout="mono", rate=whisper.audio.SAMPLE_RATE)
+    chunks    = []
+    with av.open(audio_path) as container:
+        for frame in container.decode(audio=0):
+            chunks.extend(f.to_ndarray() for f in resampler.resample(frame))
+    chunks.extend(f.to_ndarray() for f in resampler.resample(None))   # flush buffered samples
+    if not chunks:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(chunks, axis=1).ravel()
+
+
 def transcribe(audio_path: str) -> dict:
     """
     Transcribe an audio file from disk.
@@ -67,7 +89,7 @@ def transcribe(audio_path: str) -> dict:
         }
     """
     model  = load_whisper_model()
-    result = model.transcribe(audio_path, fp16=False)
+    result = model.transcribe(load_audio(audio_path), fp16=False)
 
     lang_full = result.get("language", "english").lower()
     lang_code = LANG_CODE_MAP.get(lang_full, "en")
