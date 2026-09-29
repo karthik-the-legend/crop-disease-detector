@@ -8,7 +8,19 @@ models/*.pth
 # never commit these even if a local secrets.toml is created for testing.
 .streamlit/secrets.toml
 
-# Data (too large for GitHub)
+# Kaggle API credential (used by prepare_data.py to fetch PlantVillage).
+# It was committed once by mistake -- rotate the key if this file ever leaks.
+kaggle.json
+
+# Downloaded model caches (render.yaml points XDG_CACHE_HOME here)
+.cache/
+
+# Claude Code local config
+.claude/
+
+# Data (too large for GitHub). data/processed/ was committed before this
+# rule existed; ignoring a path doesn't untrack it, so it was removed from
+# the index separately (the files stay on disk).
 data/processed/
 data/raw/
 plantvillage_raw/
