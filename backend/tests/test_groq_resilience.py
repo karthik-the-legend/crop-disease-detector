@@ -111,3 +111,49 @@ def test_translation_failure_falls_back_to_english_rather_than_losing_the_answer
 def test_llm_unavailable_message_tells_the_farmer_what_to_do():
     assert "try again" in LLM_UNAVAILABLE_MESSAGE.lower()
     assert "kvk" in LLM_UNAVAILABLE_MESSAGE.lower() or "agriculture officer" in LLM_UNAVAILABLE_MESSAGE.lower()
+
+
+def test_from_english_falls_back_to_english_when_groq_fails(monkeypatch):
+    """
+    multimodal_pipeline translates via translate.from_english(), which had no
+    fallback: a Groq failure there turned every Hindi/Telugu/Tamil/Kannada
+    diagnosis into an HTTP 500 (seen live with a bad key on Render).
+    """
+    import backend.translate as translate
+
+    def _boom(text, lang_code):
+        raise RuntimeError("groq down")
+    monkeypatch.setattr(translate, "_cached_translate", _boom)
+
+    text = "Apply Mancozeb 2g/litre. Consult your local agriculture officer."
+    assert translate.from_english(text, "hi") == text
+    assert f"hi::{text}" not in translate._translation_cache   # a failure is never cached
+
+
+def test_voice_diagnosis_survives_a_transcription_failure(monkeypatch):
+    from fastapi.testclient import TestClient
+    import backend.main as main
+    from backend.models import DiagnosisResponse
+
+    def _boom(audio_bytes, ext):
+        raise RuntimeError("groq down")
+
+    seen = {}
+    class _Pipeline:
+        def diagnose(self, image_bytes, lang_code="en"):
+            seen["lang_code"] = lang_code
+            return DiagnosisResponse(
+                disease_name="Tomato___Late_blight", confidence=0.99, severity="critical",
+                top3=[], is_healthy=False, treatment="t", sources=[], latency_ms=1, lang_code=lang_code,
+            )
+
+    monkeypatch.setattr(main, "transcribe_bytes", _boom)
+    monkeypatch.setattr(main, "get_pipeline", lambda: _Pipeline())
+    response = TestClient(main.app).post(
+        "/diagnose-voice",
+        files={"image": ("leaf.jpg", b"img", "image/jpeg"), "audio": ("note.wav", b"wav", "audio/wav")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["disease_name"] == "Tomato___Late_blight" and body["transcript"] == ""
+    assert seen["lang_code"] == "en"

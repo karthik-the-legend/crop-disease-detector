@@ -268,8 +268,14 @@ async def diagnose_with_voice(
         )
     ext = "." + audio.filename.split(".")[-1]
 
-    # Transcribe voice  detect language
-    transcript_data = transcribe_bytes(audio_bytes, ext)
+    # Transcribe voice  detect language. A transcription failure (Groq down or
+    # rate-limited, undecodable audio) degrades to an English diagnosis of the
+    # photo with an empty transcript rather than failing the whole request.
+    try:
+        transcript_data = transcribe_bytes(audio_bytes, ext)
+    except Exception as e:
+        print(f"[Voice] Transcription failed ({type(e).__name__}: {e}); diagnosing the photo in English.")
+        transcript_data = {"text": "", "language": "unknown", "lang_code": "en"}
     lang_code       = transcript_data["lang_code"]
 
     # Run diagnosis in detected language

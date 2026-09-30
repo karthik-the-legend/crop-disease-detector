@@ -113,7 +113,16 @@ def from_english(text: str, lang_code: str) -> str:
     if cache_key in _translation_cache:
         return _translation_cache[cache_key]
 
-    result                        = _cached_translate(text, lang_code)
+    try:
+        result = _cached_translate(text, lang_code)
+    except Exception as e:
+        # Section 60: a Groq failure (rate limit, outage, bad key) must degrade,
+        # not crash -- it used to turn every non-English diagnosis into an HTTP
+        # 500, losing the diagnosis and severity along with the translation.
+        # The farmer gets the English text instead; not cached, so the next
+        # request tries again.
+        print(f"[Translate] Translation to {lang_code} failed ({type(e).__name__}: {e}); returning English.")
+        return text
     _translation_cache[cache_key] = result
     return result
 
