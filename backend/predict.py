@@ -2,23 +2,82 @@
 # backend\predict.py
 # Loads trained ResNet-50, predicts disease from any crop image
 # Singleton pattern: model loaded once at startup, reused
+#
+# Two interchangeable backends behind the same load_model()/predict():
+#   torch (default)          -- the training checkpoint, via PyTorch
+#   ONNX Runtime             -- with LIGHTWEIGHT_SERVING=1 (see config.py);
+#                               the same weights exported by prefetch_models.py
+# Pre- and post-processing are shared numpy code, so both backends see
+# identical inputs and report identically. torch is only imported when the
+# torch backend is actually used -- the ONNX path must never load it.
 # ================================================================
-import io, json, glob
+import io, json, glob, os
 from pathlib import Path
 from typing import Union
-import torch
-import torch.nn.functional as F
-from torchvision.models import resnet50
-from PIL import Image
-from backend.transforms import INFERENCE_TRANSFORM
-from backend.config import MODEL_PATH, MODEL_DOWNLOAD_URL, CNN_CONFIDENCE_LOW
 
-DEVICE         = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+import numpy as np
+from PIL import Image
+
+from backend.config import (
+    MODEL_PATH, MODEL_DOWNLOAD_URL, CNN_CONFIDENCE_LOW,
+    LIGHTWEIGHT_SERVING, ONNX_MODEL_PATH,
+)
+
 CONF_THRESHOLD = CNN_CONFIDENCE_LOW
+
+# ONNX export contract (written by prefetch_models.export_onnx):
+#   input  "input"  [N, 3, 224, 224] float32
+#   output "logits" [N, num_classes]
+#   output "cams"   [N, num_classes, 7, 7]   class activation maps (gradcam.py)
+#   metadata "class_names" (JSON list), "val_acc"
+ONNX_INPUT, ONNX_LOGITS, ONNX_CAMS = "input", "logits", "cams"
+
+# ImageNet normalisation -- the same constants as transforms.INFERENCE_TRANSFORM
+_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+_STD  = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 # ── Singleton ───────────────────────────────────────────────────
 _MODEL       = None
 _CLASS_NAMES = None
+
+
+def _torch_device():
+    import torch
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def __getattr__(name):
+    # `from backend.predict import DEVICE` (gradcam.py, evaluation/) keeps
+    # working without this module importing torch when it's imported.
+    if name == "DEVICE":
+        return _torch_device()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def preprocess(img: Image.Image) -> np.ndarray:
+    """
+    Resize(256x256) -> CenterCrop(224) -> ToTensor -> Normalize, as a
+    [1, 3, 224, 224] float32 array.
+
+    Numerically identical to transforms.INFERENCE_TRANSFORM (torchvision
+    resizes a PIL image with PIL's own bilinear filter; a test pins the
+    equality) but needs no torch, so the ONNX backend never loads it.
+    """
+    img = img.convert("RGB").resize((256, 256), Image.BILINEAR).crop((16, 16, 240, 240))
+    arr = (np.asarray(img, dtype=np.float32) / 255.0 - _MEAN) / _STD
+    return np.ascontiguousarray(arr.transpose(2, 0, 1)[None], dtype=np.float32)
+
+
+def build_torch_model(num_classes: int):
+    """The fine-tuned ResNet-50 architecture (weights not loaded)."""
+    import torch
+    from torchvision.models import resnet50
+    model = resnet50()
+    model.fc = torch.nn.Sequential(
+        torch.nn.Dropout(0.3),
+        torch.nn.Linear(2048, num_classes),
+    )
+    return model
 
 
 def _ensure_model_downloaded():
@@ -41,30 +100,68 @@ def _ensure_model_downloaded():
     print("[Predictor] Model downloaded successfully.")
 
 
+def _load_torch():
+    import torch
+    _ensure_model_downloaded()
+    print("[Predictor] Loading best_model.pth...")
+    # mmap=True maps the file instead of reading all of it into RAM. The
+    # training checkpoint also carries ~170MB of optimizer/scheduler state
+    # the API never touches; mapped, only the weights are paged in.
+    checkpoint  = torch.load(MODEL_PATH, map_location=_torch_device(), mmap=True)
+    class_names = checkpoint["class_names"]
+    model = build_torch_model(len(class_names))
+    model.load_state_dict(checkpoint["model_state"])
+    model.to(_torch_device())
+    model.eval()
+    print(f"[Predictor] Loaded. Classes: {len(class_names)}, Val Acc: {checkpoint['val_acc']:.3f}")
+    del checkpoint   # weights are copied into the model; drop the mapping
+    return model, class_names
+
+
+def _load_onnx():
+    import onnxruntime as ort
+    if not ONNX_MODEL_PATH.exists():
+        raise RuntimeError(
+            f"{ONNX_MODEL_PATH} is missing -- LIGHTWEIGHT_SERVING needs the ONNX export. "
+            "Run: python -m backend.prefetch_models"
+        )
+    print("[Predictor] Loading best_model.onnx...")
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = int(os.getenv("OMP_NUM_THREADS", "0") or 0)   # 0 = ORT's default
+    opts.inter_op_num_threads = 1
+    # The arena keeps freed activation buffers for reuse; on a 512MB host the
+    # memory matters more than the allocation speed.
+    opts.enable_cpu_mem_arena = False
+    # prefetch_models.py saves this file already optimized. Optimizing again
+    # at load keeps a second copy of the weights: measured ~240MB resident
+    # instead of ~95MB for this model.
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    session = ort.InferenceSession(str(ONNX_MODEL_PATH), opts, providers=["CPUExecutionProvider"])
+    meta        = session.get_modelmeta().custom_metadata_map
+    class_names = json.loads(meta["class_names"])
+    print(f"[Predictor] Loaded ONNX model. Classes: {len(class_names)}, Val Acc: {float(meta['val_acc']):.3f}")
+    return session, class_names
+
+
 def load_model():
+    """
+    (model, class_names). `model` is a torch ResNet-50, or an ONNX Runtime
+    session when LIGHTWEIGHT_SERVING is set.
+    """
     global _MODEL, _CLASS_NAMES
     if _MODEL is None:
-        _ensure_model_downloaded()
-        print("[Predictor] Loading best_model.pth...")
-        # mmap=True maps the file instead of reading all of it into RAM. The
-        # training checkpoint also carries ~170MB of optimizer/scheduler state
-        # the API never touches; reading it onto the heap was a large share of
-        # Render's 512MB free-plan budget. Mapped, only the weights are paged in.
-        checkpoint   = torch.load(MODEL_PATH, map_location=DEVICE, mmap=True)
-        _CLASS_NAMES = checkpoint["class_names"]
-
-        model = resnet50()
-        model.fc = torch.nn.Sequential(
-            torch.nn.Dropout(0.3),
-            torch.nn.Linear(2048, len(_CLASS_NAMES))
-        )
-        model.load_state_dict(checkpoint["model_state"])
-        model.to(DEVICE)
-        model.eval()
-        _MODEL = model
-        print(f"[Predictor] Loaded. Classes: {len(_CLASS_NAMES)}, Val Acc: {checkpoint['val_acc']:.3f}")
-        del checkpoint   # weights are copied into the model; drop the mapping
+        _MODEL, _CLASS_NAMES = _load_onnx() if LIGHTWEIGHT_SERVING else _load_torch()
     return _MODEL, _CLASS_NAMES
+
+
+def _logits(model, batch: np.ndarray) -> np.ndarray:
+    """Raw class scores for a [1, 3, 224, 224] batch, as a 1-D float32 array."""
+    if LIGHTWEIGHT_SERVING:
+        return model.run([ONNX_LOGITS], {ONNX_INPUT: batch})[0][0]
+    import torch
+    with torch.no_grad():
+        return model(torch.from_numpy(batch).to(_torch_device()))[0].float().cpu().numpy()
+
 
 def predict(image_input: Union[str, Path, bytes], top_k: int = 5) -> dict:
     """
@@ -85,21 +182,20 @@ def predict(image_input: Union[str, Path, bytes], top_k: int = 5) -> dict:
     else:
         img = Image.open(image_input).convert("RGB")
 
-    tensor = INFERENCE_TRANSFORM(img).unsqueeze(0).to(DEVICE)
+    logits = _logits(model, preprocess(img)).astype(np.float32)
+    exp    = np.exp(logits - logits.max())
+    probs  = exp / exp.sum()
 
-    with torch.no_grad():
-        logits              = model(tensor)
-        probs               = F.softmax(logits, dim=1)[0]
-        top_probs, top_idxs = torch.topk(probs, k=top_k)
-        sorted_probs, _     = torch.sort(probs, descending=True)
-        margin              = (sorted_probs[0] - sorted_probs[1]).item()
-        # entropy over the FULL 38-class distribution, in nats (natural log),
-        # matching config.OOD_ENTROPY_MAX's ln(38) reference point
-        entropy             = -(probs * torch.log(probs.clamp_min(1e-12))).sum().item()
+    order        = np.argsort(-probs, kind="stable")
+    sorted_probs = probs[order]
+    margin       = float(sorted_probs[0] - sorted_probs[1])
+    # entropy over the FULL 38-class distribution, in nats (natural log),
+    # matching config.OOD_ENTROPY_MAX's ln(38) reference point
+    entropy      = float(-(probs * np.log(np.clip(probs, 1e-12, None))).sum())
 
     top5 = [
-        {"disease": class_names[i.item()], "confidence": round(p.item(), 4)}
-        for p, i in zip(top_probs, top_idxs)
+        {"disease": class_names[int(i)], "confidence": round(float(probs[i]), 4)}
+        for i in order[:top_k]
     ]
     best = top5[0]
 

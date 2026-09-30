@@ -3,6 +3,10 @@
 # of this. **/ makes it match at any depth.
 models/*.pth
 **/models/*.pth
+# ONNX export + its build-time hand-off files (backend/prefetch_models.py)
+**/models/*.onnx
+**/models/*.onnx.data
+**/models/*.npz
 
 # Streamlit secrets (API_BASE, and anything else set via the dashboard) --
 # never commit these even if a local secrets.toml is created for testing.

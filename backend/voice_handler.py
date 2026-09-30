@@ -12,13 +12,16 @@ from typing import Optional
 
 import warnings
 warnings.filterwarnings("ignore", category=FutureWarning)
-import av
 import numpy as np
-import whisper
 
-from backend.config import WHISPER_MODEL_SIZE
+from backend.config import WHISPER_MODEL_SIZE, LIGHTWEIGHT_SERVING, GROQ_API_KEY, GROQ_WHISPER_MODEL
 
-#  Singleton 
+# whisper (and torch with it) and PyAV are imported where they're used: the
+# lightweight server transcribes through Groq and must never load torch.
+
+SAMPLE_RATE = 16000   # whisper.audio.SAMPLE_RATE
+
+#  Singleton
 _whisper_model = None
 
 LANG_CODE_MAP = {
@@ -35,7 +38,7 @@ LANG_CODE_MAP = {
 }
 
 
-def load_whisper_model() -> whisper.Whisper:
+def load_whisper_model():
     """
     Load Whisper model as singleton — only loads once.
     Second call returns immediately with cached model.
@@ -47,6 +50,7 @@ def load_whisper_model() -> whisper.Whisper:
     if _whisper_model is not None:
         return _whisper_model
 
+    import whisper
     print(f"[Whisper] Loading '{WHISPER_MODEL_SIZE}' model...")
     t0             = time.time()
     _whisper_model = whisper.load_model(WHISPER_MODEL_SIZE)
@@ -63,7 +67,8 @@ def load_audio(audio_path: str) -> np.ndarray:
     with FileNotFoundError: 'ffmpeg'. PyAV ships the ffmpeg libraries inside
     its wheel, so decoding works wherever `pip install` does.
     """
-    resampler = av.AudioResampler(format="flt", layout="mono", rate=whisper.audio.SAMPLE_RATE)
+    import av
+    resampler = av.AudioResampler(format="flt", layout="mono", rate=SAMPLE_RATE)
     chunks    = []
     with av.open(audio_path) as container:
         for frame in container.decode(audio=0):
@@ -72,6 +77,26 @@ def load_audio(audio_path: str) -> np.ndarray:
     if not chunks:
         return np.zeros(0, dtype=np.float32)
     return np.concatenate(chunks, axis=1).ravel()
+
+
+def _transcribe_with_groq(audio_path: str) -> dict:
+    """
+    Transcribe with Groq's hosted Whisper, for the lightweight server: a local
+    Whisper needs torch plus ~300MB of weights, more than a 512MB host has
+    left. Groq's API decodes the audio itself (mp3/wav/ogg/m4a/webm/flac), so
+    no local decoding either. Returns whisper.transcribe()'s shape: "text"
+    and "language" -- Groq reports a language name ("english"), local Whisper
+    a code ("en"); LANG_CODE_MAP accepts both.
+    """
+    from groq import Groq
+    with open(audio_path, "rb") as f:
+        audio = f.read()
+    response = Groq(api_key=GROQ_API_KEY).audio.transcriptions.create(
+        file            = (os.path.basename(audio_path), audio),
+        model           = GROQ_WHISPER_MODEL,
+        response_format = "verbose_json",
+    )
+    return {"text": response.text, "language": getattr(response, "language", None)}
 
 
 def transcribe(audio_path: str) -> dict:
@@ -88,10 +113,13 @@ def transcribe(audio_path: str) -> dict:
             "lang_code": str — 2-letter code e.g. "hi"
         }
     """
-    model  = load_whisper_model()
-    result = model.transcribe(load_audio(audio_path), fp16=False)
+    if LIGHTWEIGHT_SERVING:
+        result = _transcribe_with_groq(audio_path)
+    else:
+        model  = load_whisper_model()
+        result = model.transcribe(load_audio(audio_path), fp16=False)
 
-    lang_full = result.get("language", "english").lower()
+    lang_full = (result.get("language") or "english").lower()
     lang_code = LANG_CODE_MAP.get(lang_full, "en")
 
     return {

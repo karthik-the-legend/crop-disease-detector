@@ -152,6 +152,8 @@ class HealthResponse(BaseModel):
     cnn_loaded : bool
     rag_loaded : bool
     version    : str = "1.0.0"
+    # "lightweight" (ONNX, torch-free -- config.LIGHTWEIGHT_SERVING) or "full"
+    serving_mode: str = "full"
 
 
 class ErrorResponse(BaseModel):

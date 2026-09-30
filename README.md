@@ -183,7 +183,8 @@ crop-disease-detector/
 │   ├── image_quality.py      # Phase 2: pre-CNN photo quality gate
 │   ├── ood_detection.py      # Phase 2: confidence/OOD "unknown" gate
 │   ├── severity_classifier.py, treatment_pipeline.py, translate.py, voice_handler.py
-│   ├── prefetch_models.py    # build-time model download (render.yaml)
+│   ├── prefetch_models.py    # build-time model download + ONNX export (render.yaml)
+│   ├── retrieval_cache.py    # per-disease retrieval, precomputed (LIGHTWEIGHT_SERVING)
 │   └── tests/                # pytest suite
 ├── frontend/
 │   └── streamlit_app.py     # farmer-facing UI
@@ -191,7 +192,7 @@ crop-disease-detector/
 │   ├── agri_pdfs/           # 10 ICAR/FAO source documents
 │   ├── processed/{train,val,test}/
 │   └── class_names.json
-├── vectorstore/             # FAISS index built from data/agri_pdfs
+├── vectorstore/             # FAISS index built from data/agri_pdfs + retrieval_cache.json
 ├── models/best_model.pth
 ├── logs/{training_log.json, training_curves.png}
 └── README.md
@@ -218,7 +219,16 @@ pytest backend/tests/ -v
 
 ### Deployment (Render)
 
-`render.yaml` deploys the backend as a Render Blueprint: CPU-only PyTorch, every model downloaded at build time (`backend/prefetch_models.py`), `GROQ_API_KEY` set in the dashboard. **It needs the Standard plan (2GB).** Measured under Render's limits, the process holds ~285MB after imports alone and ~540MB after the first photo diagnosis (~950MB once Whisper has loaded for voice), so on the 512MB free/Starter plans the first diagnosis gets it OOM-killed. The frontend reads the backend URL from `API_BASE` (env var or Streamlit secret).
+`render.yaml` is a Render Blueprint for two free-plan services: the FastAPI backend and the Streamlit frontend (`API_BASE` points it at the backend; `GROQ_API_KEY` is set in the dashboard).
+
+The full PyTorch stack can't run in the free plan's 512MB: imports alone hold ~285MB and one photo diagnosis reached ~540MB (~950MB once Whisper loads for voice), so the first diagnosis got the process OOM-killed. The backend therefore runs with **`LIGHTWEIGHT_SERVING=1`**, which never imports torch:
+
+- **CNN on ONNX Runtime.** At build time `backend/prefetch_models.py` downloads the checkpoint, writes the ResNet-50 as an ONNX graph, and installs it only if it reproduces torchvision's outputs on a fixed input (max logit difference ~1e-5). `test_lightweight_serving.py` also checks ONNX vs torch agreement wherever both models exist.
+- **Grad-CAM from the same graph.** For this architecture Grad-CAM on layer4 equals CAM exactly (see `backend/gradcam.py`), which the ONNX model outputs directly — no autograd needed.
+- **Precomputed retrieval.** The retrieval query depends only on the diagnosed class, so `vectorstore/retrieval_cache.json` stores each disease's retrieval result from the real embeddings + reranker + off-target filter. It carries a fingerprint of the index, settings and retrieval code; a stale file is ignored and `test_retrieval_cache.py` fails until you rebuild it with `python -m backend.retrieval_cache`.
+- **Voice via Groq's hosted Whisper** (`whisper-large-v3-turbo`) instead of a local model.
+
+Measured in a container with the free plan's limits (512MB, 0.1 CPU): ~50MB idle, ~185MB peak across photo, Hindi/Telugu, Grad-CAM and voice diagnoses; ~6.5s for the first diagnosis after a start, ~2–5s after. The build also fits in 512MB (largest step ~250MB). Free services sleep after 15 idle minutes and take a minute or two to wake, so open the app shortly before a demo. Without `LIGHTWEIGHT_SERVING` (local development, or a host with ≥2GB) everything runs on the original PyTorch stack.
 
 `data/processed/` (the PlantVillage split) is no longer tracked in git. To recreate it, download PlantVillage from Kaggle into `data/raw/` and run `python backend/prepare_data.py`; it's only needed for training and `evaluation/evaluate_cnn.py`.
 

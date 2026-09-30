@@ -29,6 +29,23 @@ MODEL_DOWNLOAD_URL = os.getenv(
     "https://drive.google.com/uc?id=1uTMU4NsYLAO2vhqqLR6u7rQ2KZ66pgXk",
 )
 
+#  Lightweight serving (Render free plan, 512MB)
+# `import torch` + torchvision + transformers alone hold ~380MB, so the full
+# stack can't serve a single diagnosis in 512MB. With LIGHTWEIGHT_SERVING=1
+# the API never imports torch:
+#   - the CNN runs on ONNX Runtime (ONNX_MODEL_PATH, exported from the same
+#     checkpoint at build time by prefetch_models.py -- identical outputs)
+#   - Grad-CAM comes from the same ONNX model's layer4 output (exactly CAM,
+#     which equals Grad-CAM for this architecture; see gradcam.py)
+#   - treatment retrieval is read from RETRIEVAL_CACHE_PATH, precomputed per
+#     disease with the full embeddings + reranker (see retrieval_cache.py)
+#   - voice is transcribed by Groq's hosted Whisper instead of a local model
+# Off by default: local development and bigger hosts run the torch stack.
+LIGHTWEIGHT_SERVING = os.getenv("LIGHTWEIGHT_SERVING", "").strip() in ("1", "true", "True")
+ONNX_MODEL_PATH      = BASE_DIR / "models" / "best_model.onnx"
+RETRIEVAL_CACHE_PATH = VECTORSTORE_DIR / "retrieval_cache.json"
+GROQ_WHISPER_MODEL   = "whisper-large-v3-turbo"
+
 #  API Keys 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 if not GROQ_API_KEY:

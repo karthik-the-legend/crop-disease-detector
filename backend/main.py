@@ -29,6 +29,7 @@ from backend.config import (
     MAX_UPLOAD_IMAGE_BYTES,
     MAX_UPLOAD_AUDIO_BYTES,
     MAX_MULTI_IMAGE_COUNT,
+    LIGHTWEIGHT_SERVING,
 )
 from typing import Optional
 
@@ -81,7 +82,8 @@ async def lifespan(app: FastAPI):
     if os.getenv("EAGER_LOAD_MODELS", "").strip() in ("1", "true", "True"):
         print("[Startup] EAGER_LOAD_MODELS set — loading everything before serving...")
         get_pipeline()
-        load_whisper_model()
+        if not LIGHTWEIGHT_SERVING:   # lightweight: voice goes to Groq, no local Whisper
+            load_whisper_model()
         print("[Startup] All models loaded.")
     else:
         print("[Startup] Ready. Models will load on first use.")
@@ -312,9 +314,10 @@ async def health_check():
     """
     loaded = models_loaded()
     return HealthResponse(
-        status     = "ok",
-        cnn_loaded = loaded,
-        rag_loaded = loaded,
+        status       = "ok",
+        cnn_loaded   = loaded,
+        rag_loaded   = loaded,
+        serving_mode = "lightweight" if LIGHTWEIGHT_SERVING else "full",
     )
 
 

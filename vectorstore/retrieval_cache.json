@@ -1,0 +1,1171 @@
+{
+ "fingerprint": "d9c2f6ac46f5043e1e18f1119ce359fdd30550c1e577443839a217da5ff332cc",
+ "entries": {
+  "Apple___Apple_scab": {
+   "query": "Apple Apple scab treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "14 \nHexaconazole 5% EC \nApple Scab 0.0025% 0.05% \n(50ml/100lt) \nAs required 30 \nRice Blast \nSheath blight \n50gm \n \n1000  ml  500 40 \n \nGroundnut Tikka leaf spot 75gm 1500  ml 500 30 \nMango Powdery mildew 0.005% \n(5g/100  lit) \n0.1% \n(100ml/100 lt)\n\n13 \n \nGrapes Powdery mildew 30-60 \ngm \n1.5-3.0 L 500-750 \ndepending \nupon crop \ncanopy \n14 \n \nHexaconazole 5% EC \nApple Scab 0.0025% 0.05% \n(50 ml/100 lt) \nAs \nrequired \n30 \nRice Blast \nSheath blight \n50 gm \n \n1000  m l  500  40\n\n10 \n \n \nDifenoconazole 25% EC \nApple Scab 0.004% \nor 4 g/100 \nlt. water \n0.015% or \n15 ml/100 lt. \nwater \nAs required \ndepending \nupon  \nthe size  of  \nthe plant and \nplant \nprotection \nequipment \nused \n14 \nGroundnut Leaf Spot \nRust \n0.025% \nor\n\n12 \n \n \nFenarimol 12%EC \nApple Scab 0.005% (5 g/ \n100  lts of \nwater) \n0.04 %  \n(40 ml/ 100 lts \nof water) \n10 lts./ \ntree \n30 \nChillies Powdery mildew 0.005%  \n(5 g/100 lts \nof water) \n0.04%  \n(40 ml/100 \nlts of water) \nAs required \ndepending on\n\nDithianon  75% WP  \nApple Scab 1350 gm 1800 gms 2400 L      14-21 \n \nDodine 65% WP \nApple Scab 0.05% 0.075% 10 21 \nEdiphenphos 50% EC \nPaddy Blast 250-300 500-600   750-1000 21 \nBrown leaf spot 250-300 500-600  750-1000  21",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 9,
+     "content": "14 \nHexaconazole 5% EC \nApple Scab 0.0025% 0.05% \n(50ml/100lt) \nAs required 30 \nRice Blast \nSheath blight \n50gm \n \n1000  ml  500 40 \n \nGroundnut Tikka leaf spot 75gm 1500  ml 500 30 \nMango Powdery mil",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 12,
+     "content": "13 \n \nGrapes Powdery mildew 30-60 \ngm \n1.5-3.0 L 500-750 \ndepending \nupon crop \ncanopy \n14 \n \nHexaconazole 5% EC \nApple Scab 0.0025% 0.05% \n(50 ml/100 lt) \nAs \nrequired \n30 \nRice Blast \nSheath blight ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 9,
+     "content": "10 \n \n \nDifenoconazole 25% EC \nApple Scab 0.004% \nor 4 g/100 \nlt. water \n0.015% or \n15 ml/100 lt. \nwater \nAs required \ndepending \nupon  \nthe size  of  \nthe plant and \nplant \nprotection \nequipment \nuse",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 11,
+     "content": "12 \n \n \nFenarimol 12%EC \nApple Scab 0.005% (5 g/ \n100  lts of \nwater) \n0.04 %  \n(40 ml/ 100 lts \nof water) \n10 lts./ \ntree \n30 \nChillies Powdery mildew 0.005%  \n(5 g/100 lts \nof water) \n0.04%  \n(40 ml",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 10,
+     "content": "Dithianon  75% WP  \nApple Scab 1350 gm 1800 gms 2400 L      14-21 \n \nDodine 65% WP \nApple Scab 0.05% 0.075% 10 21 \nEdiphenphos 50% EC \nPaddy Blast 250-300 500-600   750-1000 21 \nBrown leaf spot 250-30",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    }
+   ],
+   "evidence_score": 0.4158716707096734
+  },
+  "Apple___Black_rot": {
+   "query": "Apple Black rot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "T4 Metalaxyl 8% + Mancozeb 64% WP 2.5 g \nT5 Control (Water only) -- \n \nTable-2 Effect of fungicides for control of Purple blotch disease of onion during 2020-21 and 2021-22 under natural condition  \nTreatments Fungicides Dose  \n(per litre of water)\n\n43 \n \nCombination fungicides \n \nCrop Common \nname of the \ndisease \nDosage \nper ha \n(a.i.) \nDosage/ha \n(Formulation) \nDilution Waiting \nperiod \n \nCaptan 70% + Hexaconazole 5% WP \n \nChillies Fruit rot \n(Anthracnose) \n375-750 \ngm\n\nPooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81\n\nFungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPercent disease control\nFungicides\n0\n2\n4\n6\n8\n10\n12\n\n33 \n \nAzoxystrobin 12.5 % + Tebuconazole 12.5 % SC \nChilli Powdery mildew & \nfruit rot \n0.1+0.1 (0.2) 0.800 500 5 \nBenalaxyl 8% + Mancozeb 65% WP \nCucumber Downy mildew 200+1625      2500         500 5 \n \nBoscalid25.2%+Pyraclostrobin12.8%WG",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "T4 Metalaxyl 8% + Mancozeb 64% WP 2.5 g \nT5 Control (Water only) -- \n \nTable-2 Effect of fungicides for control of Purple blotch disease of onion during 2020-21 and 2021-22 under natural condition  \nT",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 42,
+     "content": "43 \n \nCombination fungicides \n \nCrop Common \nname of the \ndisease \nDosage \nper ha \n(a.i.) \nDosage/ha \n(Formulation) \nDilution Waiting \nperiod \n \nCaptan 70% + Hexaconazole 5% WP \n \nChillies Fruit rot \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPer",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 32,
+     "content": "33 \n \nAzoxystrobin 12.5 % + Tebuconazole 12.5 % SC \nChilli Powdery mildew & \nfruit rot \n0.1+0.1 (0.2) 0.800 500 5 \nBenalaxyl 8% + Mancozeb 65% WP \nCucumber Downy mildew 200+1625      2500         500 ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    }
+   ],
+   "evidence_score": 0.13166542144026616
+  },
+  "Apple___Cedar_apple_rust": {
+   "query": "Apple Cedar apple rust treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81\n\nFungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPercent disease control\nFungicides\n0\n2\n4\n6\n8\n10\n12\n\n(soil \ndrench) \n30 \nApple Powdery mildew \nWhite root rot \n- 0.005% \n0.2% \n10 lit/tree \n5-10 \ninjection \n2 gm/tree \n- \nPotato Early blight - 0.005% 750 30 \n \nAzoxystrobin 23% SC \n \nGrapes Downy mildew \nPowdery mildew \n125 gm 500 ml 500 - 750 7\n\nchemical fungicide showed statistically similar results with ecofriendly botanical \ntreatment. The severity of the disease during the milking stage resulted in poor wheat\n\n40 \n \nmanagement can provide similar results for controlling wheat blast disease like \nchemical fungicides which are harmful for environment.  Yoon et. al. (2013) reported",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPer",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 1,
+     "content": "(soil \ndrench) \n30 \nApple Powdery mildew \nWhite root rot \n- 0.005% \n0.2% \n10 lit/tree \n5-10 \ninjection \n2 gm/tree \n- \nPotato Early blight - 0.005% 750 30 \n \nAzoxystrobin 23% SC \n \nGrapes Downy mildew ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "06_icar_cereal_diseases.pdf",
+     "page": 50,
+     "content": "chemical fungicide showed statistically similar results with ecofriendly botanical \ntreatment. The severity of the disease during the milking stage resulted in poor wheat",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "cereal diseases"
+    },
+    {
+     "source": "06_icar_cereal_diseases.pdf",
+     "page": 54,
+     "content": "40 \n \nmanagement can provide similar results for controlling wheat blast disease like \nchemical fungicides which are harmful for environment.  Yoon et. al. (2013) reported",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "cereal diseases"
+    }
+   ],
+   "evidence_score": 0.05393418000409171
+  },
+  "Cherry_(including_sour)___Powdery_mildew": {
+   "query": "Cherry (including sour) Powdery mildew treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "seed \n0 About3 \nMonths \nCopper Sulphate 47.15% + Mancozeb 30% WDG \nGrape Anthracnose,  \nPowdery Mildew \n& Downy mildew  \n2357.5+1500 5000 750-\n1000 \nDepen\nding \non \ncrop \ncanopy \n10 \nCymoxanil8%+ Mancozeb64%WP\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\n33 \n \nAzoxystrobin 12.5 % + Tebuconazole 12.5 % SC \nChilli Powdery mildew & \nfruit rot \n0.1+0.1 (0.2) 0.800 500 5 \nBenalaxyl 8% + Mancozeb 65% WP \nCucumber Downy mildew 200+1625      2500         500 5 \n \nBoscalid25.2%+Pyraclostrobin12.8%WG\n\n13 \n \nGrapes Powdery mildew 30-60 \ngm \n1.5-3.0 L 500-750 \ndepending \nupon crop \ncanopy \n14 \n \nHexaconazole 5% EC \nApple Scab 0.0025% 0.05% \n(50 ml/100 lt) \nAs \nrequired \n30 \nRice Blast \nSheath blight \n50 gm \n \n1000  m l  500  40\n\nPooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 34,
+     "content": "seed \n0 About3 \nMonths \nCopper Sulphate 47.15% + Mancozeb 30% WDG \nGrape Anthracnose,  \nPowdery Mildew \n& Downy mildew  \n2357.5+1500 5000 750-\n1000 \nDepen\nding \non \ncrop \ncanopy \n10 \nCymoxanil8%+ Manc",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 32,
+     "content": "33 \n \nAzoxystrobin 12.5 % + Tebuconazole 12.5 % SC \nChilli Powdery mildew & \nfruit rot \n0.1+0.1 (0.2) 0.800 500 5 \nBenalaxyl 8% + Mancozeb 65% WP \nCucumber Downy mildew 200+1625      2500         500 ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 12,
+     "content": "13 \n \nGrapes Powdery mildew 30-60 \ngm \n1.5-3.0 L 500-750 \ndepending \nupon crop \ncanopy \n14 \n \nHexaconazole 5% EC \nApple Scab 0.0025% 0.05% \n(50 ml/100 lt) \nAs \nrequired \n30 \nRice Blast \nSheath blight ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    }
+   ],
+   "evidence_score": 0.2821124546676949
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+   "query": "Corn (maize) Cercospora leaf spot Gray leaf spot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Black gram Cercospora leaf \nspot \n150+75    300          500 19 \nApple  Premature leaf \nfall, powdery \nmildew \n0.03% 0.04%(40g/10\n0 lit water) \nSpray fluid as \nrequired \ndepending on size \nof tree \n30\n\nSoybean \nControl of \nCercospora leaf \nspot \n137.25 750 500 27 \nCumin  Alternaria blight  137.25    750    500 22 \nPomegranate Fruit spot \ndisease  900-1050 1500-1750      500 67 \nBanana Sigatoka leaf \nspot disease 900-1050 1500-1750      500 85\n\nTable 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nfungicides applied separately and combined with BCS or copper-\nzinc chromate (CZC). \nFungicide and \nlbs/100 gals \nBacterial spot \nNo. lesions on \n25 seedlings \n101/23/62 \nGray leaf spot. No. \nlesions/20 leaflets \n1/21/63 1/30/63\n\nbacterial spot were less effective for control of gray leaf spot \nthan the carbamate alone (Tables 1 and 5). It is interesting \nthat the fungicidal effectiveness of mancozeb was reduced \nto a greater degree than maneb by the presence of copper,",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 41,
+     "content": "Black gram Cercospora leaf \nspot \n150+75    300          500 19 \nApple  Premature leaf \nfall, powdery \nmildew \n0.03% 0.04%(40g/10\n0 lit water) \nSpray fluid as \nrequired \ndepending on size \nof tree \n30",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 40,
+     "content": "Soybean \nControl of \nCercospora leaf \nspot \n137.25 750 500 27 \nCumin  Alternaria blight  137.25    750    500 22 \nPomegranate Fruit spot \ndisease  900-1050 1500-1750      500 67 \nBanana Sigatoka leaf ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "fungicides applied separately and combined with BCS or copper-\nzinc chromate (CZC). \nFungicide and \nlbs/100 gals \nBacterial spot \nNo. lesions on \n25 seedlings \n101/23/62 \nGray leaf spot. No. \nlesions/",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "bacterial spot were less effective for control of gray leaf spot \nthan the carbamate alone (Tables 1 and 5). It is interesting \nthat the fungicidal effectiveness of mancozeb was reduced \nto a greater ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.7818483856797626
+  },
+  "Corn_(maize)___Common_rust_": {
+   "query": "Corn (maize) Common rust  treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "equipment used \n10 \nMancozeb 75% WG \nTomato Early Blight 750gm 1000gm 500Lit 5-6 \nMancozeb75%WP \nWheat Brown& \nblack rust \n1.125-1.5 \nkg \n1.5-2kg 750Lt - \nBlight 1.125-1.5 \nkg \n1.5-2kg 750Lt - \nMaize Leaf blight 1.125-1.5 \nkg \n1.5-2kg 750Lt -\n\nMildew 0.26      1 500 50 \nMaize \nDowny mildew, \nTurcicum leaf \nblight, Rust \n0.26      1 500 52 \nAzoxystrobin 18.2% w/w + Difenoconazole 11.4% w/w SC \nChilli Anthracnose & \nPowdery Mildew \n0.03% or 0.3 g/L 0.1% or 1 ml / \nLiter water 500 5\n\nmildew \n1.344 \n(0.144+1.2) \n3.0 500 3 \nAzoxystrobin 18.2% w/w + Cyproconazole 7.3% w/w SC \nWheat Rust, Powdery \nMildew 0.26 1 500 50 \nMaize \nDowny mildew, \nTurcicum leaf \nblight, Rust \n0.26 1 500 52 \nAmetoctradin + Dimethomorph 20.27% w/w SC\n\nProperly spaced maize cropFigure 13\n© FAO/Fanjan Combrink\n16\nIntegrated pest management\nTraining guide for facilitators\n\nMaize Leaf blight \n137.25 \n \n \n \n750      500 48",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 13,
+     "content": "equipment used \n10 \nMancozeb 75% WG \nTomato Early Blight 750gm 1000gm 500Lit 5-6 \nMancozeb75%WP \nWheat Brown& \nblack rust \n1.125-1.5 \nkg \n1.5-2kg 750Lt - \nBlight 1.125-1.5 \nkg \n1.5-2kg 750Lt - \nMaize ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 30,
+     "content": "Mildew 0.26      1 500 50 \nMaize \nDowny mildew, \nTurcicum leaf \nblight, Rust \n0.26      1 500 52 \nAzoxystrobin 18.2% w/w + Difenoconazole 11.4% w/w SC \nChilli Anthracnose & \nPowdery Mildew \n0.03% or 0",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 30,
+     "content": "mildew \n1.344 \n(0.144+1.2) \n3.0 500 3 \nAzoxystrobin 18.2% w/w + Cyproconazole 7.3% w/w SC \nWheat Rust, Powdery \nMildew 0.26 1 500 50 \nMaize \nDowny mildew, \nTurcicum leaf \nblight, Rust \n0.26 1 500 52 \n",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "08_organic_pest_management.pdf",
+     "page": 25,
+     "content": "Properly spaced maize cropFigure 13\n© FAO/Fanjan Combrink\n16\nIntegrated pest management\nTraining guide for facilitators",
+     "organization": null,
+     "source_tier": 3,
+     "category": "organic pest management"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 40,
+     "content": "Maize Leaf blight \n137.25 \n \n \n \n750      500 48",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    }
+   ],
+   "evidence_score": 0.3555169001915972
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+   "query": "Corn (maize) Northern Leaf Blight treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Maize Leaf blight \n137.25 \n \n \n \n750      500 48\n\nApplication of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant disease management by chemical fungicide.\n\nProperly spaced maize cropFigure 13\n© FAO/Fanjan Combrink\n16\nIntegrated pest management\nTraining guide for facilitators\n\nFigure 6 Approaches used in integrated \npest management practices\nSource: Meissle, M., Romeis, J., & Bigler, F . \n2011. Bt maize and integrated pest management - a \nEuropean perspective. Pest Management Science,\n\nRidomil and mancozeb were tested for the management of late blight on three potato cultivars at two locations  as a field e xperiment \nand in vitro sensitivity test of P. infestans isolates to metalaxyl as laboratory experiment.",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 40,
+     "content": "Maize Leaf blight \n137.25 \n \n \n \n750      500 48",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant dise",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "08_organic_pest_management.pdf",
+     "page": 25,
+     "content": "Properly spaced maize cropFigure 13\n© FAO/Fanjan Combrink\n16\nIntegrated pest management\nTraining guide for facilitators",
+     "organization": null,
+     "source_tier": 3,
+     "category": "organic pest management"
+    },
+    {
+     "source": "08_organic_pest_management.pdf",
+     "page": 22,
+     "content": "Figure 6 Approaches used in integrated \npest management practices\nSource: Meissle, M., Romeis, J., & Bigler, F . \n2011. Bt maize and integrated pest management - a \nEuropean perspective. Pest Manageme",
+     "organization": null,
+     "source_tier": 3,
+     "category": "organic pest management"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 1,
+     "content": "Ridomil and mancozeb were tested for the management of late blight on three potato cultivars at two locations  as a field e xperiment \nand in vitro sensitivity test of P. infestans isolates to metalax",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    }
+   ],
+   "evidence_score": 0.8412554061235347
+  },
+  "Grape___Black_rot": {
+   "query": "Grape Black rot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "seed \n0 About3 \nMonths \nCopper Sulphate 47.15% + Mancozeb 30% WDG \nGrape Anthracnose,  \nPowdery Mildew \n& Downy mildew  \n2357.5+1500 5000 750-\n1000 \nDepen\nding \non \ncrop \ncanopy \n10 \nCymoxanil8%+ Mancozeb64%WP\n\nT4 Metalaxyl 8% + Mancozeb 64% WP 2.5 g \nT5 Control (Water only) -- \n \nTable-2 Effect of fungicides for control of Purple blotch disease of onion during 2020-21 and 2021-22 under natural condition  \nTreatments Fungicides Dose  \n(per litre of water)\n\nApplication of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant disease management by chemical fungicide.\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\nPooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 34,
+     "content": "seed \n0 About3 \nMonths \nCopper Sulphate 47.15% + Mancozeb 30% WDG \nGrape Anthracnose,  \nPowdery Mildew \n& Downy mildew  \n2357.5+1500 5000 750-\n1000 \nDepen\nding \non \ncrop \ncanopy \n10 \nCymoxanil8%+ Manc",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "T4 Metalaxyl 8% + Mancozeb 64% WP 2.5 g \nT5 Control (Water only) -- \n \nTable-2 Effect of fungicides for control of Purple blotch disease of onion during 2020-21 and 2021-22 under natural condition  \nT",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant dise",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    }
+   ],
+   "evidence_score": 0.18669881115622855
+  },
+  "Grape___Esca_(Black_Measles)": {
+   "query": "Grape Esca (Black Measles) treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\nseed \n0 About3 \nMonths \nCopper Sulphate 47.15% + Mancozeb 30% WDG \nGrape Anthracnose,  \nPowdery Mildew \n& Downy mildew  \n2357.5+1500 5000 750-\n1000 \nDepen\nding \non \ncrop \ncanopy \n10 \nCymoxanil8%+ Mancozeb64%WP\n\nT4 Metalaxyl 8% + Mancozeb 64% WP 2.5 g \nT5 Control (Water only) -- \n \nTable-2 Effect of fungicides for control of Purple blotch disease of onion during 2020-21 and 2021-22 under natural condition  \nTreatments Fungicides Dose  \n(per litre of water)\n\nFungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPercent disease control\nFungicides\n0\n2\n4\n6\n8\n10\n12\n\nPooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+   "sources": [
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 34,
+     "content": "seed \n0 About3 \nMonths \nCopper Sulphate 47.15% + Mancozeb 30% WDG \nGrape Anthracnose,  \nPowdery Mildew \n& Downy mildew  \n2357.5+1500 5000 750-\n1000 \nDepen\nding \non \ncrop \ncanopy \n10 \nCymoxanil8%+ Manc",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "T4 Metalaxyl 8% + Mancozeb 64% WP 2.5 g \nT5 Control (Water only) -- \n \nTable-2 Effect of fungicides for control of Purple blotch disease of onion during 2020-21 and 2021-22 under natural condition  \nT",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPer",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    }
+   ],
+   "evidence_score": 0.2589034317564665
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+   "query": "Grape Leaf blight (Isariopsis Leaf Spot) treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Grapes Anthracnose, \nBacterial leaf spot   375     750    400 – 1000  37  days  \nMancozeb 63% + Carbendazim 12% WS \nGroundnut Tikka leaf spot, \ncollar rot, dry root \nrot \n1.88 2.5         ----  ----      \nMancozeb 40% +  Azoxystrobin 7% OS\n\nTea Blister \nBlight \n- It  is  fungal \ndisease  and \ncan be \ncontrolled \nby  spraying \n40 gms with \n350  to  420 \ngms  copper \noxychloride \n(50% Wettable \npower) in 67  \nliters  of water \nper hectare \n \nwith air blast \nsprayer, \ncovering two\n\nSoybean \nControl of \nCercospora leaf \nspot \n137.25 750 500 27 \nCumin  Alternaria blight  137.25    750    500 22 \nPomegranate Fruit spot \ndisease  900-1050 1500-1750      500 67 \nBanana Sigatoka leaf \nspot disease 900-1050 1500-1750      500 85\n\nGrape Downy   Mildew 900-1050 1500-1750 750 34 \n      \n \nTebuconazole 50% + Trifloxystrobin 25% WG \n \nRice Sheath blight,  \nLeaf and Neck \nBlast, Glume \ndiscoloration  \n(dirty panicle) \n \n100 + 50 \n \n200 \n \n \n375-500 \n \n21 days\n\nTable 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 37,
+     "content": "Grapes Anthracnose, \nBacterial leaf spot   375     750    400 – 1000  37  days  \nMancozeb 63% + Carbendazim 12% WS \nGroundnut Tikka leaf spot, \ncollar rot, dry root \nrot \n1.88 2.5         ----  ----  ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 26,
+     "content": "Tea Blister \nBlight \n- It  is  fungal \ndisease  and \ncan be \ncontrolled \nby  spraying \n40 gms with \n350  to  420 \ngms  copper \noxychloride \n(50% Wettable \npower) in 67  \nliters  of water \nper hectare ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 40,
+     "content": "Soybean \nControl of \nCercospora leaf \nspot \n137.25 750 500 27 \nCumin  Alternaria blight  137.25    750    500 22 \nPomegranate Fruit spot \ndisease  900-1050 1500-1750      500 67 \nBanana Sigatoka leaf ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 45,
+     "content": "Grape Downy   Mildew 900-1050 1500-1750 750 34 \n      \n \nTebuconazole 50% + Trifloxystrobin 25% WG \n \nRice Sheath blight,  \nLeaf and Neck \nBlast, Glume \ndiscoloration  \n(dirty panicle) \n \n100 + 50 \n \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.6892181816378443
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+   "query": "Orange Haunglongbing (Citrus greening) treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant disease management by chemical fungicide.\n\nPooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81\n\nchemical fungicide showed statistically similar results with ecofriendly botanical \ntreatment. The severity of the disease during the milking stage resulted in poor wheat\n\n3.2.7.       Layout 29 \n 3.2.8.       Treatments 29 \n 3.2.9.       Preparation of Eco-friendly fungicide (Botanicals) 29 \n 3.2.10.     Preparation of fungicides 31 \n 3.2.11.     Application of fertilizers and manures 31\n\nSignificant differences were observed among the cultivars with different fungicide schedules in terms of AUDPC. Late blight severity",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant dise",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "06_icar_cereal_diseases.pdf",
+     "page": 50,
+     "content": "chemical fungicide showed statistically similar results with ecofriendly botanical \ntreatment. The severity of the disease during the milking stage resulted in poor wheat",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "cereal diseases"
+    },
+    {
+     "source": "06_icar_cereal_diseases.pdf",
+     "page": 8,
+     "content": "3.2.7.       Layout 29 \n 3.2.8.       Treatments 29 \n 3.2.9.       Preparation of Eco-friendly fungicide (Botanicals) 29 \n 3.2.10.     Preparation of fungicides 31 \n 3.2.11.     Application of fertili",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "cereal diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 3,
+     "content": "Significant differences were observed among the cultivars with different fungicide schedules in terms of AUDPC. Late blight severity",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    }
+   ],
+   "evidence_score": 0.07942360510967798
+  },
+  "Peach___Bacterial_spot": {
+   "query": "Peach Bacterial spot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "2.0 b \n2.0 b \n2.3 b \n3.3 c \n3.8 c \nTable 4. Control of bacterial spot in tomato plantbeds with BCS and \ncopper-zinc chromate (CZC) in combinations with maneb and \nmancozeb. \nFungicide and lbs/100 gal \nBCS, 4 + maneb, 1.5 \n\" \" + maneb + ZnSO4\n\nTable 2. Control of bacterial spot in tomato plantbeds with certain \nfungicides alone and in combination with BCS. \nFungicide and Bacterial spot ratings2 \nlbs/100 gals \nManeb, 1.5 \nMancozeb, 1.5 \nAnilazene, 1.5 \nBCS, 4 \nManeb, 1.5 + BCS, 4\n\nbacterial spot were less effective for control of gray leaf spot \nthan the carbamate alone (Tables 1 and 5). It is interesting \nthat the fungicidal effectiveness of mancozeb was reduced \nto a greater degree than maneb by the presence of copper,\n\nand Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPATIBILITY FOR CONTROL OF FUNGUS DISEASES1\n\nmaneb or mancozeb were significantly more effective for \ncontrol of bacterial spot (Xanthomonas campestris pv. vesica \ntoria (Doidge) Young et a I.) of tomato than BCS by itself. \nCombinations of BCS with anilazene or captafol were no",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "2.0 b \n2.0 b \n2.3 b \n3.3 c \n3.8 c \nTable 4. Control of bacterial spot in tomato plantbeds with BCS and \ncopper-zinc chromate (CZC) in combinations with maneb and \nmancozeb. \nFungicide and lbs/100 gal ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "Table 2. Control of bacterial spot in tomato plantbeds with certain \nfungicides alone and in combination with BCS. \nFungicide and Bacterial spot ratings2 \nlbs/100 gals \nManeb, 1.5 \nMancozeb, 1.5 \nAnil",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "bacterial spot were less effective for control of gray leaf spot \nthan the carbamate alone (Tables 1 and 5). It is interesting \nthat the fungicidal effectiveness of mancozeb was reduced \nto a greater ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "and Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPA",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "maneb or mancozeb were significantly more effective for \ncontrol of bacterial spot (Xanthomonas campestris pv. vesica \ntoria (Doidge) Young et a I.) of tomato than BCS by itself. \nCombinations of BCS ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.3210701802636112
+  },
+  "Pepper,_bell___Bacterial_spot": {
+   "query": "Pepper, bell Bacterial spot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "2.0 b \n2.0 b \n2.3 b \n3.3 c \n3.8 c \nTable 4. Control of bacterial spot in tomato plantbeds with BCS and \ncopper-zinc chromate (CZC) in combinations with maneb and \nmancozeb. \nFungicide and lbs/100 gal \nBCS, 4 + maneb, 1.5 \n\" \" + maneb + ZnSO4\n\nTable 2. Control of bacterial spot in tomato plantbeds with certain \nfungicides alone and in combination with BCS. \nFungicide and Bacterial spot ratings2 \nlbs/100 gals \nManeb, 1.5 \nMancozeb, 1.5 \nAnilazene, 1.5 \nBCS, 4 \nManeb, 1.5 + BCS, 4\n\nand Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPATIBILITY FOR CONTROL OF FUNGUS DISEASES1\n\nditions, fungus diseases could develop to a damaging level. \nAlthough CEB combinations are more effective than \ncopper fungicides alone, and are the best available controls \nfor bacterial spot, it should be emphasized that such com\n\nbacterial spot were less effective for control of gray leaf spot \nthan the carbamate alone (Tables 1 and 5). It is interesting \nthat the fungicidal effectiveness of mancozeb was reduced \nto a greater degree than maneb by the presence of copper,",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "2.0 b \n2.0 b \n2.3 b \n3.3 c \n3.8 c \nTable 4. Control of bacterial spot in tomato plantbeds with BCS and \ncopper-zinc chromate (CZC) in combinations with maneb and \nmancozeb. \nFungicide and lbs/100 gal ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "Table 2. Control of bacterial spot in tomato plantbeds with certain \nfungicides alone and in combination with BCS. \nFungicide and Bacterial spot ratings2 \nlbs/100 gals \nManeb, 1.5 \nMancozeb, 1.5 \nAnil",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "and Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPA",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "ditions, fungus diseases could develop to a damaging level. \nAlthough CEB combinations are more effective than \ncopper fungicides alone, and are the best available controls \nfor bacterial spot, it sho",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "bacterial spot were less effective for control of gray leaf spot \nthan the carbamate alone (Tables 1 and 5). It is interesting \nthat the fungicidal effectiveness of mancozeb was reduced \nto a greater ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.5559075620740793
+  },
+  "Potato___Early_blight": {
+   "query": "Potato Early blight treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Mancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late blight 0.17%or \n1700 gm \n0.25% \nor \n2500gm \n500-1000\n\nBekele Kassa and Hailu Beyene, 2001. Efficacy and economics of fungicide spray in the control of lat e blight of potato in Eth iopia\n\nTable 3: Effect of fungicide spray schedules over mean percent value of tuber blight number on potato cultivars during 2010 main \ncropping season at Haramaya and Hirna \n \nPotato cultivar Fungicide \nschedule \nNBT at \nHaramaya \nNBT at Hirna\n\nTable 5: Partial budget analysis of fungicide spray schedules on three potato cultivars at Haramaya during 2010 main cropping season \nPC TRT MY \n(kg /ha) \nPSP \n(B/kg) \nSR \n(B/ha)  \nTIC \n(B/ha) \nMC \n(B/ha) \nNP \n(B/ha) \nMB \n(B/ha ) \nMRR \n(%) \nCB\n\nTable 2: Effect of fungicide schedule on tuber yield and relative yield loss of three potato cultivars during 2010 main cropping season \nat Haramaya and Hirna \n \nPotato cultivar Fungicide \nschedule \nYield at \nHaramaya (t/ha) \nYield at Hirna",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 37,
+     "content": "Mancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late bligh",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 8,
+     "content": "Bekele Kassa and Hailu Beyene, 2001. Efficacy and economics of fungicide spray in the control of lat e blight of potato in Eth iopia",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 4,
+     "content": "Table 3: Effect of fungicide spray schedules over mean percent value of tuber blight number on potato cultivars during 2010 main \ncropping season at Haramaya and Hirna \n \nPotato cultivar Fungicide \nsc",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 6,
+     "content": "Table 5: Partial budget analysis of fungicide spray schedules on three potato cultivars at Haramaya during 2010 main cropping season \nPC TRT MY \n(kg /ha) \nPSP \n(B/kg) \nSR \n(B/ha)  \nTIC \n(B/ha) \nMC \n(B",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "Table 2: Effect of fungicide schedule on tuber yield and relative yield loss of three potato cultivars during 2010 main cropping season \nat Haramaya and Hirna \n \nPotato cultivar Fungicide \nschedule \nY",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    }
+   ],
+   "evidence_score": 0.6181590736607012
+  },
+  "Potato___Late_blight": {
+   "query": "Potato Late blight treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant disease management by chemical fungicide.\n\nFenamidone 10% + Mancozeb 50% found to be highly effective in managing late \nblight of potato with least perce nt disease severity of 16.67 and highest yield of \n28.42 t/ha. Whereas, the control treatment recorded 100% disease severity with\n\ntheir spray schedules for late blight management and tuber yield of potato cultivars, t o test the in vitro sensitivity of P. infestans \nisolates to metalaxyl and to determine the economics of fungicide application. \n \nMaterials and Methods\n\nRidomil and mancozeb were tested for the management of late blight on three potato cultivars at two locations  as a field e xperiment \nand in vitro sensitivity test of P. infestans isolates to metalaxyl as laboratory experiment.\n\nMancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late blight 0.17%or \n1700 gm \n0.25% \nor \n2500gm \n500-1000",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant dise",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "Fenamidone 10% + Mancozeb 50% found to be highly effective in managing late \nblight of potato with least perce nt disease severity of 16.67 and highest yield of \n28.42 t/ha. Whereas, the control treat",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 1,
+     "content": "their spray schedules for late blight management and tuber yield of potato cultivars, t o test the in vitro sensitivity of P. infestans \nisolates to metalaxyl and to determine the economics of fungici",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 1,
+     "content": "Ridomil and mancozeb were tested for the management of late blight on three potato cultivars at two locations  as a field e xperiment \nand in vitro sensitivity test of P. infestans isolates to metalax",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 37,
+     "content": "Mancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late bligh",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    }
+   ],
+   "evidence_score": 0.8426319887012468
+  },
+  "Squash___Powdery_mildew": {
+   "query": "Squash Powdery mildew treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\n33 \n \nAzoxystrobin 12.5 % + Tebuconazole 12.5 % SC \nChilli Powdery mildew & \nfruit rot \n0.1+0.1 (0.2) 0.800 500 5 \nBenalaxyl 8% + Mancozeb 65% WP \nCucumber Downy mildew 200+1625      2500         500 5 \n \nBoscalid25.2%+Pyraclostrobin12.8%WG\n\nPooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81\n\nand Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPATIBILITY FOR CONTROL OF FUNGUS DISEASES1\n\nTable 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5",
+   "sources": [
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 32,
+     "content": "33 \n \nAzoxystrobin 12.5 % + Tebuconazole 12.5 % SC \nChilli Powdery mildew & \nfruit rot \n0.1+0.1 (0.2) 0.800 500 5 \nBenalaxyl 8% + Mancozeb 65% WP \nCucumber Downy mildew 200+1625      2500         500 ",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "and Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPA",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.11342567427018663
+  },
+  "Strawberry___Leaf_scorch": {
+   "query": "Strawberry Leaf scorch treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\nTea Blister \nBlight \n- It  is  fungal \ndisease  and \ncan be \ncontrolled \nby  spraying \n40 gms with \n350  to  420 \ngms  copper \noxychloride \n(50% Wettable \npower) in 67  \nliters  of water \nper hectare \n \nwith air blast \nsprayer, \ncovering two\n\nFungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPercent disease control\nFungicides\n0\n2\n4\n6\n8\n10\n12\n\nTable 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Pooled analysis of 2020-21 and 2021-22 \nTreatments Fungicides Dose (per litre of water) Fruits Yield (t/ ha) Yield increase over control (%) \nT1 Iprovalicarb 5.5% + Propineb 61.25% WP 2 g 9.65 65.81",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "05_icar_fruit_diseases.pdf",
+     "page": 26,
+     "content": "Tea Blister \nBlight \n- It  is  fungal \ndisease  and \ncan be \ncontrolled \nby  spraying \n40 gms with \n350  to  420 \ngms  copper \noxychloride \n(50% Wettable \npower) in 67  \nliters  of water \nper hectare ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "fruit diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fungicides\n0\n10\n20\n30\n40\n50\n60\n70\n80\nIprovalicarb 5.5% +\nPropineb 61.25% WP\nFamoxadone 16.6%\n+ Cymoxanil 22.1%\nSC\nCymoxanil 8% +\nMancozeb 64% WP\nMetalaxyl 8% +\nMancozeb 64% WP\nControl (Water only)\nPer",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.19157465627449097
+  },
+  "Tomato___Bacterial_spot": {
+   "query": "Tomato Bacterial spot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "2.0 b \n2.0 b \n2.3 b \n3.3 c \n3.8 c \nTable 4. Control of bacterial spot in tomato plantbeds with BCS and \ncopper-zinc chromate (CZC) in combinations with maneb and \nmancozeb. \nFungicide and lbs/100 gal \nBCS, 4 + maneb, 1.5 \n\" \" + maneb + ZnSO4\n\nTable 2. Control of bacterial spot in tomato plantbeds with certain \nfungicides alone and in combination with BCS. \nFungicide and Bacterial spot ratings2 \nlbs/100 gals \nManeb, 1.5 \nMancozeb, 1.5 \nAnilazene, 1.5 \nBCS, 4 \nManeb, 1.5 + BCS, 4\n\nand Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPATIBILITY FOR CONTROL OF FUNGUS DISEASES1\n\nany fungicides. \nTable 1. Control of bacterial spot and gray leaf spot of tomatoes with \nmaneb, mancozeb and combinations with BCS. \nTable 3. Control of bacterial spot in tomato plantbeds with certain\n\nmaneb or mancozeb were significantly more effective for \ncontrol of bacterial spot (Xanthomonas campestris pv. vesica \ntoria (Doidge) Young et a I.) of tomato than BCS by itself. \nCombinations of BCS with anilazene or captafol were no",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "2.0 b \n2.0 b \n2.3 b \n3.3 c \n3.8 c \nTable 4. Control of bacterial spot in tomato plantbeds with BCS and \ncopper-zinc chromate (CZC) in combinations with maneb and \nmancozeb. \nFungicide and lbs/100 gal ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "Table 2. Control of bacterial spot in tomato plantbeds with certain \nfungicides alone and in combination with BCS. \nFungicide and Bacterial spot ratings2 \nlbs/100 gals \nManeb, 1.5 \nMancozeb, 1.5 \nAnil",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "and Consumer Serv., Div. Plant Ind. Bull. 11, p. 175. \nProc. Fla. State Hort. Soc. 94:154-156. 1981. \nMIXTURES OF COPPER AND MANEB OR MANCOZEB FOR \nCONTROL OF BACTERIAL SPOT OF TOMATO AND THEIR \nCOMPA",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 1,
+     "content": "any fungicides. \nTable 1. Control of bacterial spot and gray leaf spot of tomatoes with \nmaneb, mancozeb and combinations with BCS. \nTable 3. Control of bacterial spot in tomato plantbeds with certain",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "maneb or mancozeb were significantly more effective for \ncontrol of bacterial spot (Xanthomonas campestris pv. vesica \ntoria (Doidge) Young et a I.) of tomato than BCS by itself. \nCombinations of BCS ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.9090461737169862
+  },
+  "Tomato___Early_blight": {
+   "query": "Tomato Early blight treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Mancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late blight 0.17%or \n1700 gm \n0.25% \nor \n2500gm \n500-1000\n\n14 \n \nMancozeb35%SC \nTomato Early blight& \nLate blight \n0.175% \nor175 \ngm/100 \nLt. water \n0.5%or500 \ngm/100lt. \nwater \n500Lt \nWater or \nas r equired \ndepending up on \ncrop stage and \nequipment used \n10 \nMancozeb 75% WG\n\nFig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nTable 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nexperiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as needed to maintain optimum con",
+   "sources": [
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 37,
+     "content": "Mancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late bligh",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 13,
+     "content": "14 \n \nMancozeb35%SC \nTomato Early blight& \nLate blight \n0.175% \nor175 \ngm/100 \nLt. water \n0.5%or500 \ngm/100lt. \nwater \n500Lt \nWater or \nas r equired \ndepending up on \ncrop stage and \nequipment used \n1",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "experiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as nee",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.7965668015186185
+  },
+  "Tomato___Late_blight": {
+   "query": "Tomato Late blight treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant disease management by chemical fungicide.\n\n14 \n \nMancozeb35%SC \nTomato Early blight& \nLate blight \n0.175% \nor175 \ngm/100 \nLt. water \n0.5%or500 \ngm/100lt. \nwater \n500Lt \nWater or \nas r equired \ndepending up on \ncrop stage and \nequipment used \n10 \nMancozeb 75% WG\n\nMancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late blight 0.17%or \n1700 gm \n0.25% \nor \n2500gm \n500-1000\n\nIn the absence of resistant cultivars, the management of tomato late blight disease has relied principally on the application  of chemical fungicides. The present s tudy\n\nafter 3 rd spray. All treatments controlled effectively the late blight disease in \ntomato. The results agree with findings of Kavya (2016) [9] conducted field study \nto evaluate different fungicides and result revealed that, the treatment",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "Application of research:  The fungicide Cymoxanil 8% + Mancozeb 64% WP @ \n3.0 g/litre of water will be very effective for management of late blight disease of \ntomato. \n \nResearch Category: Plant dise",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 13,
+     "content": "14 \n \nMancozeb35%SC \nTomato Early blight& \nLate blight \n0.175% \nor175 \ngm/100 \nLt. water \n0.5%or500 \ngm/100lt. \nwater \n500Lt \nWater or \nas r equired \ndepending up on \ncrop stage and \nequipment used \n1",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "09_chemical_pesticide_guide.pdf",
+     "page": 37,
+     "content": "Mancozeb 40% +  Azoxystrobin 7% OS \nTomato  Early Blight & \nlight blight \n600g+105g 1500 g 500 L 5 \nMetalaxylM4%+ Mancozeb64%WP \nGrapes Downy mildew 0.17% 0.25% 500-1000 lt. 8days \n \nPotato Late bligh",
+     "organization": null,
+     "source_tier": 3,
+     "category": "chemical pesticide guide"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 0,
+     "content": "In the absence of resistant cultivars, the management of tomato late blight disease has relied principally on the application  of chemical fungicides. The present s tudy",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 2,
+     "content": "after 3 rd spray. All treatments controlled effectively the late blight disease in \ntomato. The results agree with findings of Kavya (2016) [9] conducted field study \nto evaluate different fungicides ",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    }
+   ],
+   "evidence_score": 0.984448791000199
+  },
+  "Tomato___Leaf_Mold": {
+   "query": "Tomato Leaf Mold treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nFig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\nexperiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as needed to maintain optimum con\n\nTable 5: Partial budget analysis of fungicide spray schedules on three potato cultivars at Haramaya during 2010 main cropping season \nPC TRT MY \n(kg /ha) \nPSP \n(B/kg) \nSR \n(B/ha)  \nTIC \n(B/ha) \nMC \n(B/ha) \nNP \n(B/ha) \nMB \n(B/ha ) \nMRR \n(%) \nCB",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "experiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as nee",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 6,
+     "content": "Table 5: Partial budget analysis of fungicide spray schedules on three potato cultivars at Haramaya during 2010 main cropping season \nPC TRT MY \n(kg /ha) \nPSP \n(B/kg) \nSR \n(B/ha)  \nTIC \n(B/ha) \nMC \n(B",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    }
+   ],
+   "evidence_score": 0.5520611686511553
+  },
+  "Tomato___Septoria_leaf_spot": {
+   "query": "Tomato Septoria leaf spot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nFig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    }
+   ],
+   "evidence_score": 0.8847359368026281
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+   "query": "Tomato Spider mites Two-spotted spider mite treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nFig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nexperiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as needed to maintain optimum con\n\nHarish, S., Saravanakumar, D., Radjacommare, R., Ebenezar, E. G. and Seetharaman, \nK. (2007). Use of plant extracts and biocontrol agents for the management of \nbrown spot disease in rice. BioControl. 53: 555–567.",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "experiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as nee",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "06_icar_cereal_diseases.pdf",
+     "page": 67,
+     "content": "Harish, S., Saravanakumar, D., Radjacommare, R., Ebenezar, E. G. and Seetharaman, \nK. (2007). Use of plant extracts and biocontrol agents for the management of \nbrown spot disease in rice. BioControl.",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "cereal diseases"
+    }
+   ],
+   "evidence_score": 0.30621642550697914
+  },
+  "Tomato___Target_Spot": {
+   "query": "Tomato Target Spot treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nFig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\nexperiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as needed to maintain optimum con",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "experiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as nee",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.6910120258954136
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+   "query": "Tomato Tomato Yellow Leaf Curl Virus treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nFig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nexperiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as needed to maintain optimum con",
+   "sources": [
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "experiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as nee",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.8741950269266036
+  },
+  "Tomato___Tomato_mosaic_virus": {
+   "query": "Tomato Tomato mosaic virus treatment management control fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare cultural practices sanitation resistant varieties biological control integrated pest management",
+   "context": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. Results among these four\n\nTable 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \nMancozeb, 1.5 \nManeb + ZnSO4 \nManeb, 1.5\n\nplots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unsprayed plots of the three cultivars.\n\nexperiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as needed to maintain optimum con",
+   "sources": [
+    {
+     "source": "01_icar_tomato_diseases.pdf",
+     "page": 1,
+     "content": "Fig-4 Influence of fungicides on yield increase in tomato  \n \n61.25% WP @ 2.0 g/litre (28.28 %) and T 4: Metalaxyl 8% + Mancozeb 64% WP @ \n2.5 g/litre of water (34.54 %) at 10 days after 3 rd spray. R",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "tomato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 2,
+     "content": "Table 5. Control of gray leaf spot of tomato with maneb and mancozeb \nalone and in combination with BCS. \nFungicide lbs/100 gal \nAvg. no. lesions /leaflet** \n1/13/64 1/24/64 \nManeb, 1 + Anilazene, 1 \n",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    },
+    {
+     "source": "02_icar_potato_diseases.pdf",
+     "page": 5,
+     "content": "plots sprayed with systemic fungicide Ridomil in the first two spray followed by two sprays of conta ct fungicide mancozeb. Th e \ncorresponding values were 43.35%, 40.96% and 28.54% at Hirna for unspr",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "potato diseases"
+    },
+    {
+     "source": "07_icar_vegetable_diseases.pdf",
+     "page": 0,
+     "content": "experiments were performed on tomato plant beds, others \nwere on plants grown to maturity. Insect pests were \ncontrolled by separate applications of insecticides. Sprinkler \nirrigation was used as nee",
+     "organization": "ICAR",
+     "source_tier": 1,
+     "category": "vegetable diseases"
+    }
+   ],
+   "evidence_score": 0.7280684728716279
+  }
+ }
+}

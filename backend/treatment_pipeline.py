@@ -8,13 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import re
 import time
 
-from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
 from groq import Groq, RateLimitError
 
+from backend import retrieval_cache
 from backend.config import (
     VECTORSTORE_DIR,
     EMBEDDING_MODEL,
+    LIGHTWEIGHT_SERVING,
     GROQ_API_KEY,
     TOP_K_RETRIEVAL,
     RERANK_CANDIDATE_K,
@@ -63,6 +63,29 @@ def _class_names() -> list:
             return json.load(f)
     except Exception:
         return list(DISEASE_SEVERITY_MAP.keys())
+
+
+def retrieval_query(disease_name: str) -> str:
+    """
+    The retrieval query for a diagnosed class. A pure function of the class
+    -- which is what makes per-disease precomputation (retrieval_cache.py)
+    exact rather than approximate.
+
+    Section 37: don't structurally limit retrieval to chemical control alone
+    — include IPM/cultural/biological terms too, so a resistant-variety or
+    cultural-practice passage has a chance to be retrieved and reranked in if
+    one exists and is relevant. The evidence threshold + reranker still decide
+    what actually comes back; this just stops chemical spraying being the only
+    thing the query could ever surface.
+    """
+    clean_name = disease_name.replace("___", " ").replace("__", " ").replace("_", " ")
+    return (
+        f"{clean_name} treatment management control "
+        f"fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare "
+        f"cultural practices sanitation resistant varieties biological control "
+        f"integrated pest management"
+    )
+
 
 LLM_UNAVAILABLE_MESSAGE = (
     "The advice service is temporarily unavailable (it may be busy). Your crop "
@@ -125,22 +148,32 @@ class TreatmentPipeline:
     """
 
     def __init__(self):
-        print("[TreatmentPipeline] Initialising...")
-
-        self._embeddings = HuggingFaceEmbeddings(
-            model_name    = EMBEDDING_MODEL,
-            model_kwargs  = {"device": "cpu"},
-            encode_kwargs = {"normalize_embeddings": True},
-        )
-        self._vectorstore = FAISS.load_local(
-            str(VECTORSTORE_DIR),
-            self._embeddings,
-            allow_dangerous_deserialization=True,
-        )
+        # The embedding model + FAISS index load on first live retrieval, not
+        # here: with a fresh retrieval cache most requests never need them,
+        # and a lightweight (torch-free) server must never load them at all.
+        self._vectorstore = None
         self._groq = Groq(api_key=GROQ_API_KEY)
         print("[TreatmentPipeline] Ready.")
 
-    def _retrieve(self, query: str, disease_name: str | None = None) -> tuple[str, list[dict], float]:
+    def _get_vectorstore(self):
+        if self._vectorstore is None:
+            from langchain_community.vectorstores import FAISS
+            from langchain_community.embeddings import HuggingFaceEmbeddings
+            print("[TreatmentPipeline] Loading embeddings + FAISS index...")
+            embeddings = HuggingFaceEmbeddings(
+                model_name    = EMBEDDING_MODEL,
+                model_kwargs  = {"device": "cpu"},
+                encode_kwargs = {"normalize_embeddings": True},
+            )
+            self._vectorstore = FAISS.load_local(
+                str(VECTORSTORE_DIR),
+                embeddings,
+                allow_dangerous_deserialization=True,
+            )
+        return self._vectorstore
+
+    def _retrieve(self, query: str, disease_name: str | None = None,
+                  use_cache: bool = True) -> tuple[str, list[dict], float]:
         """
         Candidate retrieval + reranking (Phase 3 — RAG Safety, Section 27/29),
         then an off-target disease filter (see backend/disease_relevance.py).
@@ -159,8 +192,25 @@ class TreatmentPipeline:
 
         Returns the best (highest) reranked score of the KEPT passages, so the
         evidence threshold (Section 28) reflects what the LLM actually sees.
+
+        A per-disease result precomputed by retrieval_cache.py is returned
+        as-is when it matches this exact query and is still fresh.
         """
-        candidates = self._vectorstore.similarity_search(query, k=RERANK_CANDIDATE_K)
+        if use_cache:
+            cached = retrieval_cache.lookup(query, disease_name)
+            if cached is not None:
+                return cached
+        if LIGHTWEIGHT_SERVING:
+            # Live retrieval would load sentence-transformers + torch -- the
+            # memory a lightweight server exists to avoid (it would be
+            # OOM-killed). Returning no evidence makes ask() refuse with a
+            # KVK referral instead. With a fresh cache this can't happen for
+            # any diagnosable class; a stale one is logged at load.
+            print(f"[TreatmentPipeline] No precomputed retrieval for {disease_name!r}; "
+                  "live retrieval is disabled under LIGHTWEIGHT_SERVING.")
+            return "", [], 0.0
+
+        candidates = self._get_vectorstore().similarity_search(query, k=RERANK_CANDIDATE_K)
         if not candidates:
             return "", [], 0.0
 
@@ -275,19 +325,7 @@ class TreatmentPipeline:
             status         = "healthy"
 
         else:
-            # Section 37: don't structurally limit retrieval to chemical
-            # control alone — include IPM/cultural/biological terms too, so
-            # a resistant-variety or cultural-practice passage has a chance
-            # to be retrieved and reranked in if one exists and is relevant.
-            # The evidence threshold + reranker still decide what actually
-            # comes back; this just stops chemical spraying being the only
-            # thing the query could ever surface.
-            query = (
-                f"{clean_name} treatment management control "
-                f"fungicide pesticide spray dosage mancozeb copper chlorothalonil ml litre hectare "
-                f"cultural practices sanitation resistant varieties biological control "
-                f"integrated pest management"
-            )
+            query = retrieval_query(disease_name)
             context, sources, evidence_score = self._retrieve(query, disease_name=disease_name)
 
             # Evidence threshold (Section 28): if even the best-reranked

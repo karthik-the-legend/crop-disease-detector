@@ -3,8 +3,17 @@
 torch>=2.0.0
 torchvision>=0.15.0
 Pillow>=9.0.0
-numpy>=1.24.0
+# <2: faiss-cpu 1.7.4 is compiled against numpy 1.x ("_ARRAY_API not found"
+# under numpy 2) and langchain 0.1.x requires it. Stated here so installing
+# anything else can't silently upgrade it.
+numpy>=1.24.0,<2
 gdown>=4.7.0
+# LIGHTWEIGHT_SERVING (512MB hosts): the CNN runs on ONNX Runtime, so the
+# server never imports torch. `onnx` is only used at build time, to stamp
+# metadata into the exported model (backend/prefetch_models.py).
+onnxruntime>=1.20.0
+onnx>=1.16.0
+ml_dtypes<0.6   # onnx's dependency; 0.6 requires numpy 2
 
 # ── LLM / RAG ───────────────────────────────────────────
 # (langchain-google-genai/google-generativeai removed -- leftover from an
