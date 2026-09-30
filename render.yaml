@@ -1,6 +1,7 @@
-# Render Blueprint for the FastAPI backend.
+# Render Blueprint: FastAPI backend + Streamlit frontend, both on the free plan.
 # Deploy: Render dashboard -> New -> Blueprint -> select this repo, then set
-# the GROQ_API_KEY secret in the service's Environment tab (never committed).
+# the GROQ_API_KEY secret on crop-disease-backend's Environment tab (never
+# committed). The frontend needs no secrets.
 #
 # ── Why startup is fast now ──────────────────────────────────────────────
 # uvicorn does not bind $PORT until FastAPI's lifespan startup finishes. This
@@ -8,26 +9,29 @@
 # that block, so on a cold host the port appeared minutes late, Render logged
 # "no open ports detected", killed the container, and restarted it -- a loop
 # that never served a request. backend/main.py now loads models on first use
-# instead, so the port binds immediately. The first /diagnose is slow; every
-# later one is normal. Set EAGER_LOAD_MODELS=1 to restore pre-loading on a
-# host where boot time doesn't matter.
+# instead, so the port binds immediately. Set EAGER_LOAD_MODELS=1 to restore
+# pre-loading on a host where boot time doesn't matter.
+#
+# ── Memory: why LIGHTWEIGHT_SERVING ──────────────────────────────────────
+# The free plan has 512MB. The full stack can't fit: importing torch +
+# torchvision + transformers alone holds ~285MB, and one photo diagnosis took
+# it to ~540MB (measured in a container with Render's limits; live it was
+# OOM-killed on the first diagnosis -- HTTP 502, then 503 while restarting).
+# LIGHTWEIGHT_SERVING=1 serves without ever importing torch (config.py has
+# the details): the CNN runs on ONNX Runtime with outputs identical to the
+# checkpoint's, retrieval is precomputed per disease, voice goes to Groq's
+# hosted Whisper. Measured in a container with the free plan's 512MB and
+# 0.1 CPU (2026-09-30): ~50MB idle, ~185MB peak across photo, Hindi/Telugu,
+# Grad-CAM and voice diagnoses; the first diagnosis after a start ~6.5s,
+# later ones ~2-5s. The free plan still sleeps after 15 idle minutes, and
+# waking takes a minute or two -- open the app shortly before a demo.
 #
 # ── Build ────────────────────────────────────────────────────────────────
-# torch comes from PyTorch's CPU-only index: the default PyPI wheel drags in
-# ~3GB of CUDA libraries this GPU-less host can never use. Every model is then
-# downloaded at build time (backend/prefetch_models.py) into XDG_CACHE_HOME,
-# which lives inside the project directory -- the part of a build Render keeps
-# for runtime -- so a cold start never waits on Google Drive or HuggingFace.
-#
-# ── Memory: needs the Standard plan (2GB) ────────────────────────────────
-# Measured in a local container with Render's limits (2026-09-29):
-#   idle, after imports only (torch, torchvision, transformers...) ~285MB
-#   after the first photo diagnosis                                ~540MB
-# The free and Starter plans cap at 512MB, so a diagnosis gets the process
-# OOM-killed there (seen live: HTTP 502, then 503 while it restarts). No
-# configuration fixes that; it would take replacing torch with a lighter
-# runtime. Standard (2GB, 1 CPU) runs photo, Grad-CAM and voice diagnosis
-# with room to spare, and paid instances don't sleep when idle.
+# torch comes from PyTorch's CPU-only index (the default PyPI wheel drags in
+# ~3GB of CUDA libraries a GPU-less host can't use). It's still needed at
+# build time: prefetch_models.py downloads the checkpoint and builds and
+# verifies the ONNX model from it, each step in its own process so the build
+# also stays under 512MB (largest step ~250MB).
 services:
   - type: web
     name: crop-disease-backend
@@ -44,11 +48,13 @@ services:
         value: 3.11.9
       - key: GROQ_API_KEY
         sync: false
+      - key: LIGHTWEIGHT_SERVING
+        value: "1"
       # Model caches inside the project dir so the build's downloads survive
       # to runtime (Render keeps /opt/render/project/src from the build).
       - key: XDG_CACHE_HOME
         value: /opt/render/project/src/.cache
-      # One CPU: extra BLAS/tokenizer threads only add per-thread memory.
+      # One CPU at most: extra BLAS/ONNX threads only add per-thread memory.
       - key: OMP_NUM_THREADS
         value: "1"
       - key: TOKENIZERS_PARALLELISM
@@ -61,3 +67,22 @@ services:
       # Only do this on a host without a boot-time limit.
       # - key: EAGER_LOAD_MODELS
       #   value: "1"
+
+  # The farmer-facing UI. A thin client: it only calls the backend's API, so
+  # it installs frontend/requirements.txt (no torch) and runs from frontend/,
+  # which also picks up frontend/.streamlit/config.toml for the theme.
+  - type: web
+    name: crop-disease-frontend
+    runtime: python
+    plan: free
+    rootDir: frontend
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      streamlit run streamlit_app.py
+      --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: API_BASE
+        value: https://crop-disease-backend-5z60.onrender.com

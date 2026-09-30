@@ -102,7 +102,9 @@ def diagnose_image(img_bytes: bytes, lang_code: str, explain: bool = False, weat
             f"{API_BASE}/diagnose",
             params  = params,
             files   = {"image": ("upload.jpg", img_bytes, "image/jpeg")},
-            timeout = 90,
+            # A sleeping free-plan backend takes a minute or two to wake
+            # before it even starts on the request.
+            timeout = 180,
         )
         r.raise_for_status()
         return r.json()
@@ -622,7 +624,7 @@ if voice_image and voice_audio:
                         "image": (voice_image.name, voice_image.getvalue(), "image/jpeg"),
                         "audio": (voice_audio.name, voice_audio.getvalue(), voice_audio.type),
                     },
-                    timeout = 120,
+                    timeout = 180,   # allows for a free-plan backend waking up
                 )
                 r.raise_for_status()
                 vr         = r.json()
