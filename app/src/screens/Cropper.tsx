@@ -3,10 +3,10 @@ import { ArrowLeft, Camera, ScanSearch } from 'lucide-react'
 import { useT } from '../i18n'
 
 const OUT = 640
-interface P { photo: ImageBitmap; busy: boolean; error: string | null; onCheck: (c: HTMLCanvasElement) => void; onRetake: () => void; onBack: () => void }
+interface P { photo: ImageBitmap; busy: boolean; error: string | null; onCheck: (c: HTMLCanvasElement) => void; onAnyway?: (c: HTMLCanvasElement) => void; onRetake: () => void; onBack: () => void }
 
 /** A square window over the photo: drag to move, pinch / wheel / slider to zoom. */
-export function Cropper({ photo, busy, error, onCheck, onRetake, onBack }: P) {
+export function Cropper({ photo, busy, error, onCheck, onAnyway, onRetake, onBack }: P) {
   const L = useT()
   const ref = useRef<HTMLCanvasElement>(null)
   const [v, setV] = useState({ z: 1, x: 0.5, y: 0.5 })
@@ -64,6 +64,7 @@ export function Cropper({ photo, busy, error, onCheck, onRetake, onBack }: P) {
           <input type="range" min="1" max="5" step="0.05" value={v.z} onChange={(e) => { const z = +e.target.value; setV((p) => clamp({ ...p, z })) }} /></label>
         <button className="go" disabled={busy} onClick={() => onCheck(ref.current!)} aria-live="polite">
           <ScanSearch aria-hidden />{L.t(busy ? 'checking' : 'check')}</button>
+        {onAnyway && !busy && <button className="text" onClick={() => onAnyway(ref.current!)}>{L.t('checkAnyway')}</button>}
         <button className="alt" disabled={busy} onClick={onRetake}><Camera aria-hidden />{L.t('retake')}</button>
       </div>
     </section>

@@ -1,9 +1,11 @@
 import { createStore, del, entries, get, set } from 'idb-keyval'
 import type { Verdict } from '../decide'
 
+export interface Leaf { ranked: { id: string; p: number }[]; mass: number; soft?: boolean; photo: string }
 export interface Check {
   id: string; at: number; crop: string; status: Verdict['status']; ranked: { id: string; p: number }[]
   cam: number[]; photo: string; done: string[]; prev?: string
+  mass?: number; soft?: boolean; leaves?: Leaf[]
 }
 const db = createStore('crop-checks', 'checks')
 export const saveCheck = (c: Check) => set(c.id, c, db)

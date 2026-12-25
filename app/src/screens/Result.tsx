@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Camera, Check as Tick, ExternalLink, Phone, Share2, Square, Volume2 } from 'lucide-react'
+import { ArrowLeft, Camera, Check as Tick, CloudSun, ExternalLink, Phone, Plus, Share2, Square, Volume2 } from 'lucide-react'
 import { CONDITIONS, NO_HEALTHY, type Severity } from '../diseases'
 import type { ActionId } from '../actions'
 import { useT, type T } from '../i18n'
 import { adviceAvailable, getAdvice, hush, share, speak, type Advice } from '../lib/platform'
 import { getCheck, saveCheck, type Check } from '../lib/store'
+import { leavesOf } from './Scan'
 
 export const refImg = (id: string) => `./ref/${id.replace(/[^A-Za-z_]/g, '')}.webp`
+const SPRAY = new Set<ActionId>(['fungicide', 'fungicideNow', 'copper', 'neem', 'hopper', 'magnesium'])
 export const PV_ONLINE = (id: string) => !/^(Rice|Cotton)___/.test(id) && !id.endsWith('healthy')
 
 export function Result({ id }: { id: string }) {
@@ -28,6 +30,10 @@ export function Result({ id }: { id: string }) {
   const named = c.status === 'sure' || c.status === 'likely'
   const top = c.ranked[0].id, d = CONDITIONS[top]
   const ok = named && d.severity === 'healthy'
+  const leaves = leavesOf(c), weak = c.status !== 'sure'
+  const more = leaves.length < 6 && c.status !== 'wrongCrop' && <section className="more">
+    <p>{L.t('addLeafHint')}</p>
+    <a className={weak ? 'go' : 'alt'} href={`#/add/${c.id}`}><Plus aria-hidden />{L.t('addLeaf')}</a></section>
   const toggle = (a: string) => {
     const n = { ...c, done: c.done.includes(a) ? c.done.filter((x) => x !== a) : [...c.done, a] }
     setC(n); saveCheck(n).catch(() => undefined)
@@ -47,28 +53,35 @@ export function Result({ id }: { id: string }) {
         </div>
         {named && !ok && <button className="text" aria-pressed={heat} onClick={() => setHeat(!heat)}>{L.t('heat')}</button>}
         {heat && <p className="note">{L.t('heatNote')}</p>}
+        {leaves.length > 1 && <div className="leaves"><b>{L.t('leavesUsed')}: {leaves.length}</b>
+          <div className="strip">{leaves.map((l, i) => <img key={i} src={l.photo} alt="" width="56" height="56" />)}</div></div>}
       </div>
 
       <div className="say">
         {named ? <>
           <p className={`flag ${d.severity}`}>{L.t(d.severity)}</p>
           <h1>{ok ? L.crop(c.crop) : L.name(top)}</h1>
-          <p className="match">{L.t(c.status as 'sure' | 'likely')}{!ok && d.kind !== 'healthy' && <span className="kind gap">{L.t(d.kind)}</span>}</p>
+          <p className="match"><i className={`bars ${c.status}`} aria-hidden><i /><i /><i /></i>{L.t(c.status as 'sure' | 'likely')}{!ok && d.kind !== 'healthy' && <span className="kind gap">{L.t(d.kind)}</span>}</p>
           <p className="sign"><b>{L.t('lookFor')}</b> {L.pick(d.sign)}</p>
           {NO_HEALTHY.has(c.crop) && <p className="note strong">{L.t('noHealthyNote', c.crop)}</p>}
+          {c.soft && <p className="note strong">{L.t('softNote')}</p>}
+          {weak && more}
           <Tools L={L} top={top} photo={c.photo} />
           <Steps title={L.t('doNow')} ids={d.now} done={c.done} toggle={toggle} />
+          {!ok && d.now.some((a) => SPRAY.has(a)) && <a className="row" href="#/weather"><CloudSun aria-hidden /><span><b>{L.t('spray')}</b><small>{L.t('sprayHint')}</small></span></a>}
           {d.later.length > 0 && <Steps title={ok ? L.t('guide') : L.t('doLater')} ids={d.later} done={c.done} toggle={toggle} />}
         </> : <>
           <h1>{c.status === 'unsure' ? L.t('unsureTitle') : L.t('wrongTitle', c.crop)}</h1>
           <p className="sign">{L.t(c.status === 'unsure' ? 'unsureText' : 'wrongText')}</p>
+          {more}
         </>}
 
         {old && <section className="then"><h2>{L.t('before')}</h2>
           <a href={`#/result/${old.id}`}><img src={old.photo} alt="" width="84" height="84" />
             <span>{old.status === 'sure' || old.status === 'likely' ? L.name(old.ranked[0].id) : L.t('notSure')}<small>{L.date(old.at)}</small></span></a></section>}
 
-        <a className="go" href={`#/scan/${c.id}`}><Camera aria-hidden />{L.t(named ? 'follow' : 'retake')}</a>
+        {!weak && more}
+        <a className={weak && c.status !== 'wrongCrop' ? 'alt' : 'go'} href={c.status === 'wrongCrop' ? '#/' : `#/scan/${c.id}`}><Camera aria-hidden />{L.t(named ? 'follow' : 'retake')}</a>
 
         {(c.status === 'unsure' || (named && !ok && c.ranked[1]?.p > 0.08)) && (
           <section className="others"><h2>{L.t('other')}</h2>

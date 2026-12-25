@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ACTIONS } from './actions'
-import { decide, quality, softmax } from './decide'
+import { decide, judge, merge, quality, softmax } from './decide'
+import { hours, spans, type Hourly } from './lib/weather'
 import { CONDITIONS, CROPS, NO_HEALTHY, ONLY_HEALTHY, cropOf } from './diseases'
 import { S } from './strings'
 
@@ -77,5 +78,45 @@ describe('numbers', () => {
     expect(quality(img((x) => (x % 2 ? [90, 90, 200] : [60, 60, 180])), 64)).toBe('noPlant')
     expect(quality(img(() => [60, 140, 50]), 64)).toBe('blurry')
     expect(quality(img((x, y) => ((x + y) % 2 ? [60, 150, 50] : [40, 90, 30])), 64)).toBeNull()
+  })
+})
+
+describe('several leaves of one plant', () => {
+  const A = 'Tomato___Early_blight', B = 'Tomato___Late_blight'
+  const leaf = (a: number, mass = 0.9) => ({ mass, ranked: [{ id: A, p: a }, { id: B, p: 1 - a }] })
+  it('lets two clear leaves outvote one odd leaf', () => {
+    const m = merge([leaf(0.3), leaf(0.9), leaf(0.9)])
+    expect(m.ranked[0].id).toBe(A)
+    expect(m.ranked[0].p).toBeCloseTo(0.7)
+    expect(judge(m, 'Tomato', T).status).toBe('likely')
+  })
+  it('changes nothing for a single leaf', () => expect(merge([leaf(0.8)])).toEqual(leaf(0.8)))
+  it('never claims a strong match from poor photos', () => {
+    expect(judge(leaf(0.95), 'Tomato', T).status).toBe('sure')
+    expect(judge(leaf(0.95), 'Tomato', T, true).status).toBe('likely')
+  })
+})
+
+describe('spray weather', () => {
+  const make = (o: Partial<Record<'rain' | 'prob' | 'wind', Record<number, number>>> = {}): Hourly => ({
+    time: Array.from({ length: 72 }, (_, i) => `2026-07-0${1 + Math.floor(i / 24)}T${String(i % 24).padStart(2, '0')}:00`),
+    precipitation: Array.from({ length: 72 }, (_, i) => o.rain?.[i] ?? 0),
+    precipitation_probability: Array.from({ length: 72 }, (_, i) => o.prob?.[i] ?? 0),
+    wind_speed_10m: Array.from({ length: 72 }, (_, i) => o.wind?.[i] ?? 3),
+  })
+  const at = (h: Hourly, day: number, hour: number, now = '2026-07-01T06:15') => hours(h, now).find((x) => x.day === day && x.hour === hour)?.why
+  it('offers calm dry mornings and evenings, not midday', () => {
+    expect(spans(hours(make(), '2026-07-01T06:15')).filter((s) => !s.day)).toEqual([
+      { day: 0, from: 6, to: 11, why: 'good' }, { day: 0, from: 11, to: 15, why: 'hot' }, { day: 0, from: 15, to: 18, why: 'good' }])
+  })
+  it('needs four dry hours after spraying, across midnight too', () => {
+    expect(at(make({ rain: { 12: 1 } }), 0, 8)).toBe('rain')
+    expect(at(make({ rain: { 12: 1 } }), 0, 7)).toBe('good')
+    expect(at(make({ prob: { 20: 60 } }), 0, 16)).toBe('rain')
+  })
+  it('stops for wind, and skips hours that have passed', () => {
+    expect(at(make({ wind: { 9: 14 } }), 0, 9)).toBe('wind')
+    expect(at(make(), 0, 9, '2026-07-01T10:40')).toBeUndefined()
+    expect(at(make(), 0, 10, '2026-07-01T10:40')).toBe('good')
   })
 })

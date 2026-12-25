@@ -194,3 +194,72 @@ progress { width: 100%; height: 10px; accent-color: var(--leaf); }
 }
 @media (prefers-reduced-motion: reduce) { .sweep { animation: none; background-size: 100% 100%; opacity: .5; } }
 @media (max-width: 400px) { .dock .go, .dock .alt { padding-inline: 10px; font-stretch: 82%; } }
+
+/* ---- crop pictures, photo tips, reminders ---- */
+.pic { position: relative; width: min(100%, 120px); }
+.crop .pic > img:first-child { width: 100%; }
+.crop .fruit { position: absolute; right: -5px; bottom: -5px; width: 44%; padding: 5px; border-radius: 50%; background: var(--ground); object-fit: contain; }
+.crop:has(:checked) .fruit { background: #fff; }
+.again { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 10px 12px 10px 10px; background: var(--amber-bg); color: var(--ink); border-radius: var(--cut); text-decoration: none; }
+.again img { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 16px 4px 16px 4px; }
+.again span { flex: 1; min-width: 0; display: grid; line-height: 1.35; }
+.again small { color: var(--amber); }
+.again svg { flex: none; }
+a.row { text-decoration: none; }
+.missing { display: grid; gap: 14px; padding: 0 0 16px; }
+.tips { border-top: 1px solid var(--line); }
+.tips summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; cursor: pointer; list-style: none; }
+.tips summary::-webkit-details-marker { display: none; }
+.tips summary::after { content: ''; flex: none; width: 11px; height: 11px; margin-right: 6px; border: solid var(--leaf); border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-3px, -3px); transition: transform .18s; }
+.tips[open] summary::after { transform: rotate(-135deg) translate(-3px, -3px); }
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; }
+.shots li { display: grid; gap: 12px; align-content: start; text-align: center; font-size: .92rem; font-weight: 600; line-height: 1.25; font-stretch: 85%; }
+.shots li div { position: relative; aspect-ratio: 1; border-radius: 16px 4px 16px 4px; background: #77716d; }
+.shots li img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.shots .far img { transform: scale(.32); }
+.shots .blur img { filter: blur(3.5px); clip-path: inset(0 round 16px 4px); }
+.shots .dark img { filter: brightness(.16); }
+.shots i { position: absolute; right: -4px; bottom: -8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--brick); color: #fff; border: 2px solid var(--ground); }
+.shots .good i { background: var(--leaf); }
+.shots i svg { width: 18px; stroke-width: 3.5; }
+.sheet { width: min(100% - 24px, 460px); padding: 22px 18px 18px; border: 0; border-radius: 30px 8px 30px 8px; background: var(--ground); color: var(--ink); }
+.sheet::backdrop { background: #14281ab3; }
+.sheet h2 { font-size: 1.45rem; margin-bottom: 16px; }
+.sheet .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sheet .go { width: 100%; margin-top: 18px; }
+.add { display: grid; gap: 14px; }
+.add .dock { margin-top: 4px; }
+
+/* ---- result: how strong, more leaves ---- */
+.match { display: flex; align-items: center; gap: 8px; }
+.bars { flex: none; display: inline-flex; gap: 3px; align-items: end; height: 18px; }
+.bars i { width: 6px; border-radius: 3px 1px 3px 1px; background: var(--leaf); }
+.bars i:nth-child(1) { height: 7px; } .bars i:nth-child(2) { height: 12px; } .bars i:nth-child(3) { height: 18px; }
+.bars.likely i:nth-child(3) { background: var(--line); }
+.more { width: 100%; display: grid; gap: 10px; justify-items: start; }
+.more .go, .more .alt { width: 100%; max-width: 420px; }
+.leaves { display: grid; gap: 8px; margin-top: 8px; }
+.leaves .strip img { width: 56px; height: 56px; }
+.fit-side .text { justify-self: center; padding: 0 12px; }
+.zoom input { height: 48px; }
+.credits a { display: flex; align-items: center; min-height: 48px; }
+
+/* ---- spray weather ---- */
+.weather { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 640px; }
+.weather .bar { margin-bottom: 0; }
+.verdict { display: grid; gap: 2px; padding: 18px 20px; border-radius: var(--cut); background: var(--amber-bg); color: var(--ink); }
+.verdict.yes { background: var(--leaf); color: #fff; }
+.verdict small { color: inherit; }
+.verdict b { font-size: 1.15rem; }
+.verdict strong { font-size: 1.6rem; line-height: 1.25; font-stretch: 88%; }
+.hours li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 52px; border-top: 1px solid var(--line); }
+.hours svg { color: var(--soft); }
+.hours .good { color: var(--leaf); }
+.hours .good svg { color: inherit; }
+.hours span { font-variant-numeric: tabular-nums; }
+.where { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
+.where form { width: 100%; display: grid; gap: 6px; font-weight: 600; }
+.where form div { display: flex; gap: 10px; }
+.where input { flex: 1; width: 0; min-width: 0; min-height: 56px; padding: 0 14px; border: 2px solid var(--leaf); border-radius: 14px; background: #fff; }
+.source { display: flex; align-items: center; min-height: 48px; }
+.progress progress { width: 100%; }

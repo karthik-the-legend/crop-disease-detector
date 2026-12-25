@@ -13,6 +13,10 @@ A phone app (installable web app, and an Android APK) that checks a leaf photo *
 3. A 48-class EfficientNet-B0 ranks only the chosen crop's conditions, and says "strong match", "possible match" or "not sure". If the photo doesn't look like that crop at all, it says so.
 4. The answer comes with what to do now, how to prevent it, a photo to compare against, a map of the area that led to the answer, and the free Kisan Call Centre number. The guide never gives pesticide doses.
 
+5. More leaves of the same plant can be added; their scores are averaged. In a simulation on PlantDoc validation photos (random photos of the same class standing in for one plant), one leaf was right 72% of the time, three 81% and five 85%.
+6. A refused photo can still be checked, but never as a "strong match". A crop that isn't covered leads to the Kisan Call Centre instead of a wrong answer.
+7. "Good time to spray?" shows rain, wind and midday heat for today and tomorrow. This is the one screen that needs internet: it sends a position rounded to about 10 km to [Open-Meteo](https://open-meteo.com/) (free for non-commercial use, CC BY 4.0).
+
 It also checks many photos of one field, keeps a history on the phone, reads results aloud, and works in English, Hindi, Telugu, Tamil and Kannada. When the backend is reachable, an extra button asks it for the document-grounded advice below (`GET /advice`); only the disease name is sent.
 
 ```bash
@@ -20,6 +24,7 @@ cd app && npm install
 npm run dev                  # http://localhost:5188
 npm run build                # app/dist; the FastAPI server then serves it at /
 npm test && npm run e2e      # content tests; real-browser tests (needs Edge)
+npx impeccable detect <url>  # design checks; axe-core accessibility checks run inside e2e
 npm run android              # sync into app/android, then: cd android && ./gradlew assembleDebug
 ```
 

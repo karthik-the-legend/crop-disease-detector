@@ -8,6 +8,7 @@ const CREDITS = [
   ['PlantDoc (Singh et al., 2020), CC BY 4.0', 'https://github.com/pratikkayal/PlantDoc-Dataset'],
   ['Rice Leaf Disease Image Samples (Sethy et al.), CC BY 4.0', 'https://doi.org/10.17632/fwcj7stb8r.2'],
   ['SAR-CLD-2024 cotton leaves (Bishshash et al., 2024), CC BY 4.0', 'https://doi.org/10.17632/b3jy2p6k8w.2'],
+  ['Fluent Emoji crop pictures, Microsoft, MIT', 'https://github.com/microsoft/fluentui-emoji'],
   ['PlantVillage (Hughes & Salathé, 2015)', 'https://arxiv.org/abs/1511.08060'],
 ]
 

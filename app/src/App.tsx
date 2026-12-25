@@ -9,6 +9,7 @@ import { History } from './screens/History'
 import { Result } from './screens/Result'
 import { Scan } from './screens/Scan'
 import { Settings } from './screens/Settings'
+import { Weather } from './screens/Weather'
 
 export const go = (path: string, replace = false) => {
   if (replace) { history.replaceState(null, '', `#/${path}`); dispatchEvent(new HashChangeEvent('hashchange')) }
@@ -37,7 +38,7 @@ export function App() {
   if (!lang) return <Welcome choose={choose} />
 
   const tabs = [
-    { to: '', on: page === '' || page === 'scan', icon: ScanSearch, label: L.t('scan') },
+    { to: '', on: ['', 'scan', 'add', 'weather'].includes(page), icon: ScanSearch, label: L.t('scan') },
     { to: 'history', on: page === 'history' || page === 'result', icon: ClipboardList, label: L.t('history') },
     { to: 'guide', on: page === 'guide', icon: BookOpen, label: L.t('guide') },
     { to: 'settings', on: page === 'settings', icon: Gear, label: L.t('settings') },
@@ -56,7 +57,8 @@ export function App() {
             : page === 'history' ? <History />
             : page === 'guide' ? (arg ? <GuidePage id={arg} /> : <Guide />)
             : page === 'settings' ? <Settings lang={lang} choose={choose} />
-            : <Scan follow={page === 'scan' ? arg : undefined} />}
+            : page === 'weather' ? <Weather />
+            : <Scan key={`${page}/${arg}`} follow={page === 'scan' ? arg : undefined} add={page === 'add' ? arg : undefined} />}
         </main>
       </div>
     </Lx.Provider>

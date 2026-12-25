@@ -1,4 +1,4 @@
-import { decide, quality, softmax, type QualityIssue, type Thresholds, type Verdict } from '../decide'
+import { judge, quality, rank, softmax, type QualityIssue, type Thresholds, type Verdict } from '../decide'
 
 export interface Meta {
   version: string; size: number; temperature: number; classes: string[]; thresholds: Thresholds
@@ -6,7 +6,7 @@ export interface Meta {
 }
 export type Outcome =
   | { kind: 'issue'; issue: QualityIssue }
-  | { kind: 'ok'; verdict: Verdict; cam: number[] }
+  | { kind: 'ok'; verdict: Verdict; mass: number; soft: boolean; cam: number[] }
 
 const url = (p: string) => new URL(p, document.baseURI).href
 let metaP: Promise<Meta> | null = null
@@ -29,8 +29,10 @@ function call(size: number, input?: Float32Array): Promise<Reply> {
     worker.onerror = () => { for (const w of waiting.values()) w.no(new Error('worker')); waiting.clear(); worker = null }
   }
   const id = ++seq
-  return new Promise((ok, no) => {
-    waiting.set(id, { ok, no })
+  return new Promise<Reply>((ok, no) => {
+    // Never leave a farmer looking at a spinner: give up, and start fresh on the next try.
+    const t = setTimeout(() => { waiting.delete(id); worker?.terminate(); worker = null; no(new Error('timeout')) }, 60_000)
+    waiting.set(id, { ok: (r) => { clearTimeout(t); ok(r) }, no: (e) => { clearTimeout(t); no(e) } })
     worker!.postMessage({ id, url: url('model/leaf.onnx'), input, size }, input ? [input.buffer] : [])
   })
 }
@@ -54,18 +56,19 @@ function draw(src: CanvasImageSource, side: number) {
   return x.getImageData(0, 0, side, side).data
 }
 
-/** Check one square canvas. */
-export async function check(square: HTMLCanvasElement, crop: string): Promise<Outcome> {
+/** Check one square canvas. `anyway` answers even when the photo is poor. */
+export async function check(square: HTMLCanvasElement, crop: string, anyway = false): Promise<Outcome> {
   const issue = quality(draw(square, 256), 256)
-  if (issue) return { kind: 'issue', issue }
+  if (issue && !anyway) return { kind: 'issue', issue }
   const m = await meta()
   const r = await call(m.size, toTensor(draw(square, m.size), m.size))
-  const verdict = decide(m.classes, softmax(r.logits, m.temperature), crop, m.thresholds)
+  const own = rank(m.classes, softmax(r.logits, m.temperature), crop)
+  const verdict = judge(own, crop, m.thresholds, !!issue)
   const k = m.classes.indexOf(verdict.ranked[0].id)
   const cells = r.cams.length / m.classes.length
   const raw = Array.from(r.cams.slice(k * cells, (k + 1) * cells), (v) => Math.max(v, 0))
   const max = Math.max(...raw, 1e-6)
-  return { kind: 'ok', verdict, cam: raw.map((v) => Math.round((v / max) * 100) / 100) }
+  return { kind: 'ok', verdict, mass: own.mass, soft: !!issue, cam: raw.map((v) => Math.round((v / max) * 100) / 100) }
 }
 
 export async function openPhoto(file: Blob): Promise<ImageBitmap> {

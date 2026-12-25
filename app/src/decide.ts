@@ -22,25 +22,38 @@ export function softmax(logits: ArrayLike<number>, temperature = 1): number[] {
  * much total probability the model put on the crop is kept as a separate
  * check: when it is tiny, the photo is probably not that crop (or not a leaf).
  */
-export function decide(classes: string[], probs: number[], crop: string, t: Thresholds): Verdict {
+export function rank(classes: string[], probs: number[], crop: string): { ranked: Ranked[]; mass: number } {
   const own = classes.map((id, i) => ({ id, p: probs[i] })).filter((r) => cropOf(r.id) === crop && r.id in CONDITIONS)
   const mass = own.reduce((a, r) => a + r.p, 0)
-  const ranked = own.map((r) => ({ id: r.id, p: mass > 0 ? r.p / mass : 0 })).sort((a, b) => b.p - a.p)
+  return { mass, ranked: own.map((r) => ({ id: r.id, p: mass > 0 ? r.p / mass : 0 })).sort((a, b) => b.p - a.p) }
+}
+
+/** `soft`: the farmer asked for an answer on a poor photo, so never claim to be sure. */
+export function judge({ ranked, mass }: { ranked: Ranked[]; mass: number }, crop: string, t: Thresholds, soft = false): Verdict {
   if (mass < t.crop) return { status: 'wrongCrop', ranked }
   const top = ranked[0]
   // One known condition: its share is always 100%, which says nothing. Judge by
   // the overall score and never claim more than "likely".
-  if (own.length === 1) return mass >= t.sure ? { status: 'likely', top, ranked } : { status: 'unsure', ranked }
+  if (ranked.length === 1) return mass >= t.sure ? { status: 'likely', top, ranked } : { status: 'unsure', ranked }
   if (top.p < t.likely) return { status: 'unsure', ranked }
   // No healthy photos in training for this crop: a healthy leaf would still be
   // given a disease name, so never claim to be sure.
-  const sure = top.p >= t.sure && !NO_HEALTHY.has(crop)
+  const sure = top.p >= t.sure && !NO_HEALTHY.has(crop) && !soft
   return { status: sure ? 'sure' : 'likely', top, ranked }
+}
+
+export const decide = (classes: string[], probs: number[], crop: string, t: Thresholds) => judge(rank(classes, probs, crop), crop, t)
+
+/** Several leaves of one plant: average what the model said about each. */
+export function merge(leaves: { ranked: Ranked[]; mass: number }[]): { ranked: Ranked[]; mass: number } {
+  const n = leaves.length, sum = new Map<string, number>()
+  for (const l of leaves) for (const r of l.ranked) sum.set(r.id, (sum.get(r.id) ?? 0) + r.p / n)
+  return { mass: leaves.reduce((a, l) => a + l.mass / n, 0), ranked: [...sum].map(([id, p]) => ({ id, p })).sort((a, b) => b.p - a.p) }
 }
 
 export type QualityIssue = 'dark' | 'bright' | 'blurry' | 'noPlant'
 
-/** Same checks as backend/image_quality.py, on a square RGBA image. */
+/** Checks from backend/image_quality.py on a square RGBA image. The blur limit is lower: 25 refused 7% of real rice photos. */
 export function quality(px: Uint8ClampedArray, side: number): QualityIssue | null {
   const n = side * side
   const g = new Float32Array(n)
@@ -65,5 +78,5 @@ export function quality(px: Uint8ClampedArray, side: number): QualityIssue | nul
     const l = g[i - 1] + g[i + 1] + g[i - side] + g[i + side] - 4 * g[i]
     s += l; s2 += l * l; k++
   }
-  return s2 / k - (s / k) ** 2 < 25 ? 'blurry' : null
+  return s2 / k - (s / k) ** 2 < 10 ? 'blurry' : null
 }
