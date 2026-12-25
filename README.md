@@ -4,6 +4,41 @@ A multimodal agricultural decision-support tool: a farmer photographs (or descri
 
 > **This system is a decision-support tool, not a substitute for a qualified agricultural professional.** It is explicitly designed to refuse a diagnosis or treatment recommendation rather than guess when the evidence is insufficient — see "Safety design" below. Always confirm serious or uncertain cases with a local agriculture officer or Krishi Vigyan Kendra (KVK).
 
+## The farmer app (`app/`)
+
+A phone app (installable web app, and an Android APK) that checks a leaf photo **on the phone, with no internet**. Nothing is uploaded.
+
+1. Pick the crop, then take or choose a photo.
+2. Dark, blurred, over-exposed or leafless photos are refused with a reason.
+3. A 48-class EfficientNet-B0 ranks only the chosen crop's conditions, and says "strong match", "possible match" or "not sure". If the photo doesn't look like that crop at all, it says so.
+4. The answer comes with what to do now, how to prevent it, a photo to compare against, a map of the area that led to the answer, and the free Kisan Call Centre number. The guide never gives pesticide doses.
+
+It also checks many photos of one field, keeps a history on the phone, reads results aloud, and works in English, Hindi, Telugu, Tamil and Kannada. When the backend is reachable, an extra button asks it for the document-grounded advice below (`GET /advice`); only the disease name is sent.
+
+```bash
+cd app && npm install
+npm run dev                  # http://localhost:5188
+npm run build                # app/dist; the FastAPI server then serves it at /
+npm test && npm run e2e      # content tests; real-browser tests (needs Edge)
+npm run android              # sync into app/android, then: cd android && ./gradlew assembleDebug
+```
+
+### Accuracy on real field photos
+
+Measured on the 236 photos of [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset)'s official test split, which training never saw. The app's figures come from the exact model file it ships (`training/results.json`).
+
+| | Server ResNet-50 | App model |
+|---|---|---|
+| Right, any of all classes | 28.4% | **59.7%** |
+| Right, once the crop is chosen | 56.4% | **76.7%** |
+
+When the app says "strong match" (63% of these photos) it is right 88.5% of the time, so about 1 in 9 strong matches is still wrong.
+
+- On lab-style PlantVillage photos the app model scores 91.1% with the crop chosen; the ResNet-50 scores 99.79% there and is the better choice only for that kind of photo.
+- Rice (99.7%) and cotton (92.2%) were tested on held-out photos from the same collections they were trained on, so expect lower in a new field.
+- There were no healthy rice, orange or squash photos to train on. The app never says "strong match" for those crops and explains why.
+- The guide text and translations have not been reviewed by an agronomist or by native speakers.
+
 ## System architecture
 
 ```
@@ -94,7 +129,7 @@ Most of Section 78's Phase 6 is explicitly scoped in the upgrade plan itself as 
 
 Scripts under `evaluation/` (run manually, not part of the pytest suite — they run real inference across the full test set and make real Groq calls): `evaluate_cnn.py`, `evaluate_rag.py`, `evaluate_safety.py`, `evaluate_latency.py`. Raw JSON reports are under `evaluation/results/`.
 
-**What this is not**: Section 65 of the upgrade plan asks for a real-world benchmark using actual Indian farmer photos, compared against PlantVillage performance. **There is no such dataset anywhere in this project** — collecting one is a data-collection effort, not a coding one, and nothing below should be read as a substitute for it. Every number here is an upper bound on real-world performance, not a real-world measurement.
+**What this is not**: Section 65 of the upgrade plan asks for a real-world benchmark using actual Indian farmer photos, compared against PlantVillage performance. There is still no Indian farmer dataset in this project. The closest real-world check is PlantDoc (see "Accuracy on real field photos" above), where this ResNet-50 falls to **28.4%**. Every number below is on lab-style photos and is an upper bound, not a real-world measurement.
 
 **CNN — PlantVillage test split, 10,327 images** (`evaluate_cnn.py`):
 - Top-1 accuracy **99.79%**, top-5 **99.99%**, macro F1 **0.997** — independently confirms the checkpoint's own claimed validation accuracy, now measured on the held-out test split specifically.
@@ -115,7 +150,7 @@ That 13% led to a real finding, not just a number: investigating one case (`Toma
 ## Known limitations (honestly, not just what's on the roadmap)
 
 - Confidence is **not calibrated** in any validated sense. The measured 0.001 ECE (see Evaluation) is an artifact of the test set being 99.3% easy/high-confidence cases, not evidence of real calibration — temperature scaling against a held-out set is still a concrete, unstarted next step.
-- The verified 99.79% test-split accuracy (see Evaluation) is still on PlantVillage's own held-out split — **it has not been benchmarked against real-world farmer photos**, which differ substantially in lighting, background, and camera quality, and no such dataset exists in this project to run that benchmark against. Treat 99.79% as an upper bound, not a real-world guarantee.
+- The verified 99.79% test-split accuracy (see Evaluation) is still on PlantVillage's own held-out split — on real field photos (PlantDoc) the same model gets **28.4%**, and 37.7% of its answers there are wrong while more than 85% confident. Use the app's model for field photos.
 - The leaf/crop "presence" check is a colour heuristic, not a trained detector — it will miss some non-plant images and may occasionally flag a real, heavily-diseased leaf.
 - Groq's currently available models do not include a vision-capable one, so the "visual explanation" (XAI) feature has nothing to call right now and returns no explanation (it fails gracefully rather than crashing).
 - The evidence-score threshold (0.15) is spot-checked against 10 queries, not a labeled relevance benchmark — treat it as a reasonable starting point, not a validated cutoff.
@@ -186,8 +221,10 @@ crop-disease-detector/
 │   ├── prefetch_models.py    # build-time model download + ONNX export (render.yaml)
 │   ├── retrieval_cache.py    # per-disease retrieval, precomputed (LIGHTWEIGHT_SERVING)
 │   └── tests/                # pytest suite
+├── app/                    # farmer app: offline PWA + Android (React, ONNX Runtime Web, Capacitor)
+├── training/               # trains and measures the app's on-device model
 ├── frontend/
-│   └── streamlit_app.py     # farmer-facing UI
+│   └── streamlit_app.py     # original web UI
 ├── data/
 │   ├── agri_pdfs/           # 10 ICAR/FAO source documents
 │   ├── processed/{train,val,test}/

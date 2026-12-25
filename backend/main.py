@@ -20,7 +20,7 @@ from backend.voice_handler import transcribe_bytes, load_whisper_model
 from backend.predict import load_model as load_cnn_model
 from backend.models import (
     DiagnosisResponse, VoiceDiagnosisResponse, HealthResponse, MultiImageDiagnosisResponse,
-    FieldSurveyResponse, ProgressionSnapshotRequest, ProgressionResponse,
+    FieldSurveyResponse, ProgressionSnapshotRequest, ProgressionResponse, AdviceResponse,
 )
 from backend.progression import compare_progression, ProgressionSnapshot
 from backend.config import (
@@ -30,6 +30,9 @@ from backend.config import (
     MAX_UPLOAD_AUDIO_BYTES,
     MAX_MULTI_IMAGE_COUNT,
     LIGHTWEIGHT_SERVING,
+    DISEASE_SEVERITY_MAP,
+    SUPPORTED_LANGUAGES,
+    BASE_DIR,
 )
 from typing import Optional
 
@@ -69,6 +72,24 @@ def get_pipeline() -> MultimodalPipeline:
                 _pipeline = MultimodalPipeline()
                 print("[Models] Pipeline ready.")
     return _pipeline
+
+
+_treatment = None
+
+
+def get_treatment():
+    """
+    The treatment pipeline on its own, for GET /advice. The app diagnoses on
+    the phone, so advice must not pay for loading the CNN.
+    """
+    global _treatment
+    if _pipeline is not None:
+        return _pipeline._treatment
+    with _pipeline_lock:
+        if _treatment is None:
+            from backend.treatment_pipeline import TreatmentPipeline
+            _treatment = TreatmentPipeline()
+        return _treatment
 
 
 def models_loaded() -> bool:
@@ -303,6 +324,27 @@ async def list_diseases():
     return {"diseases": names, "count": len(names)}
 
 
+#  GET /advice
+@app.get("/advice", response_model=AdviceResponse)
+def advice(
+    disease   : str = Query(..., max_length=80, description="Class name, e.g. Tomato___Late_blight"),
+    lang_code : str = Query("en", description="hi/te/ta/kn/en"),
+):
+    """
+    Document-grounded treatment advice for a disease name. Used by the app in
+    app/, which runs the photo check on the phone and sends only this name.
+    A plain `def`: retrieval and the LLM call block, so FastAPI must run it in
+    its thread pool rather than on the event loop.
+    """
+    # Only known classes reach the LLM prompt -- never free text from a client.
+    if disease not in DISEASE_SEVERITY_MAP:
+        raise HTTPException(status_code=404, detail="Unknown disease class.")
+    if lang_code not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=400, detail="Unsupported language.")
+    r = get_treatment().ask(disease, language=SUPPORTED_LANGUAGES[lang_code])
+    return AdviceResponse(disease=disease, status=r["status"], treatment=r["treatment"], sources=r["sources"])
+
+
 #  GET /health
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
@@ -336,3 +378,11 @@ async def list_sources():
         "sources": [p.name for p in pdfs],
         "count"  : len(pdfs),
     }
+
+
+#  The app itself (app/dist, built with `npm run build`). Mounted last so every
+#  API route above wins; absent on an API-only deployment.
+_APP_DIR = BASE_DIR / "app" / "dist"
+if _APP_DIR.is_dir():
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/", StaticFiles(directory=_APP_DIR, html=True), name="app")

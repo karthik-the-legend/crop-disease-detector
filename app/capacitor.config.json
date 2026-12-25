@@ -1,0 +1,7 @@
+{
+  "appId": "com.cropdisease.detector",
+  "appName": "Crop Disease Detector",
+  "webDir": "dist",
+  "backgroundColor": "#fbfcf8",
+  "android": { "allowMixedContent": false }
+}

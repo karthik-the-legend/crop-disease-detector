@@ -154,9 +154,19 @@ class HealthResponse(BaseModel):
     version    : str = "1.0.0"
     # "lightweight" (ONNX, torch-free -- config.LIGHTWEIGHT_SERVING) or "full"
     serving_mode: str = "full"
+    # GET /advice exists on this server; the app only offers it when this is set
+    advice     : bool = True
 
 
 class ErrorResponse(BaseModel):
     error   : str
     message : str
     detail  : Optional[str] = None
+
+
+class AdviceResponse(BaseModel):
+    """GET /advice — treatment text for a disease the app already diagnosed on the device."""
+    disease   : str
+    status    : str            # same values as DiagnosisResponse.evidence_status
+    treatment : str
+    sources   : List[Source]
