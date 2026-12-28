@@ -1,4 +1,5 @@
 // "Can I spray today?" Forecast: open-meteo.com (CC BY 4.0). Only a position rounded to about 10 km is sent.
+export interface Now { rain: number; wind: number; heat: number }
 export interface Hourly { time: string[]; precipitation: number[]; precipitation_probability: (number | null)[]; wind_speed_10m: number[] }
 export type Why = 'good' | 'rain' | 'wind' | 'hot'
 export interface Hour { day: 0 | 1; hour: number; why: Why }
@@ -37,14 +38,17 @@ const json = async (u: string) => {
   return r.json()
 }
 export async function forecast(p: Place) {
-  const d = await json(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(1)}&longitude=${p.lon.toFixed(1)}&hourly=precipitation,precipitation_probability,wind_speed_10m&current=wind_speed_10m&forecast_days=3&timezone=auto`)
+  const d = await json(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(1)}&longitude=${p.lon.toFixed(1)}&hourly=precipitation,precipitation_probability,wind_speed_10m&current=wind_speed_10m,temperature_2m&forecast_days=3&timezone=auto`)
   // `current.time` is the local time at the farm, whatever the phone's clock is set to.
-  return { now: +d.current.time.slice(11, 13), spans: spans(hours(d.hourly, d.current.time)) }
+  const list = hours(d.hourly, d.current.time), i = d.hourly.time.findIndex((t: string) => t.slice(0, 13) === d.current.time.slice(0, 13))
+  const at: Now = { rain: d.hourly.precipitation_probability[i] ?? 0, wind: Math.round(d.current.wind_speed_10m), heat: Math.round(d.current.temperature_2m) }
+  return { now: +d.current.time.slice(11, 13), at, list, spans: spans(list) }
 }
 export async function findTown(name: string, lang: string): Promise<Place | null> {
   const d = await json(`https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name, language: lang, count: '1', countryCode: 'IN' })}`)
   const r = d.results?.[0]
   return r ? { name: [r.name, r.admin1].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude } : null
 }
+export const savedPlace = (): Place | null => JSON.parse(localStorage.getItem('place') ?? 'null')
 export const locate = () => new Promise<Place>((ok, no) => navigator.geolocation.getCurrentPosition(
   (p) => ok({ name: '', lat: p.coords.latitude, lon: p.coords.longitude }), no, { timeout: 15_000, maximumAge: 3_600_000 }))

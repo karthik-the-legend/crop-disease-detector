@@ -9,12 +9,12 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
-      includeAssets: ['icons/*', 'crops/*', 'ref/*', 'model/*'],
+      includeAssets: ['icons/*', 'crops/*', 'hero/*', 'plant/*', 'ref/*', 'model/*'],
       manifest: {
         name: 'Crop Disease Detector', short_name: 'Crop Doctor',
         description: 'Check a crop leaf for disease, offline, in five languages.',
         start_url: './', display: 'standalone', orientation: 'portrait',
-        background_color: '#fbfcf8', theme_color: '#1e6b3c',
+        background_color: '#eef6e2', theme_color: '#eaf5dc',
         icons: [
           { src: 'icons/192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/512.png', sizes: '512x512', type: 'image/png' },

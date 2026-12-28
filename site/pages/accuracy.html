@@ -1,0 +1,10 @@
+<header class="head"><h1>{{acc.title}}</h1><p>{{acc.text}}</p></header>
+<section class="bars">
+  <div class="bar new" style="--v:{{field}}"><span>{{acc.all}}</span><b>{{field}}%</b></div>
+  <div class="bar new" style="--v:{{sick}}"><span>{{acc.sick}}</span><b>{{sick}}%</b></div>
+  <div class="bar" style="--v:{{old}}"><span>{{acc.old}}</span><b>{{old}}%</b></div>
+</section>
+<section class="pairs"><div class="missing"><h2>{{acc.wrong}}</h2><p>{{acc.wrongText}}</p></div><div><h2>{{acc.limits}}</h2><p>{{acc.limitsText}}</p></div></section>
+<section class="tint"><h2>{{acc.byCrop}}</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="{{acc.byCrop}}"><table><thead><tr><th scope="col">{{acc.crop}}</th><th scope="col">{{acc.right}}</th><th scope="col">{{acc.tested}}</th></tr></thead><tbody>{{!cropRows}}</tbody></table></div>
+  <p class="small">{{acc.own}}</p></section>

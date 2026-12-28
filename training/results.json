@@ -1,53 +1,53 @@
 {
  "temperature": 0.8999999761581421,
  "thresholds": {
-  "crop": 0.078,
-  "sure": 0.75,
+  "crop": 0.083,
+  "sure": 0.7,
   "likely": 0.5
  },
  "bytes": 4466554,
  "sources": {
   "cotton": {
    "photos": 219,
-   "top1_all_classes": 0.8995433789954338,
-   "top1_crop_chosen": 0.9223744292237442,
-   "answered": 0.9680365296803652,
-   "right_when_answered": 0.9386792452830188,
-   "strong": 0.8401826484018264,
-   "right_when_strong": 0.9836956521739131
+   "top1_all_classes": 0.9497716894977168,
+   "top1_crop_chosen": 0.9497716894977168,
+   "answered": 0.9817351598173516,
+   "right_when_answered": 0.958139534883721,
+   "strong": 0.9406392694063926,
+   "right_when_strong": 0.9805825242718447
   },
   "plantdoc": {
    "photos": 236,
-   "top1_all_classes": 0.597457627118644,
-   "top1_crop_chosen": 0.7669491525423728,
-   "answered": 0.8008474576271186,
-   "right_when_answered": 0.8465608465608465,
-   "strong": 0.6271186440677966,
-   "right_when_strong": 0.8851351351351351
+   "top1_all_classes": 0.6822033898305084,
+   "top1_crop_chosen": 0.8305084745762712,
+   "answered": 0.8516949152542372,
+   "right_when_answered": 0.8557213930348259,
+   "strong": 0.7161016949152542,
+   "right_when_strong": 0.8875739644970414
   },
   "plantvillage": {
    "photos": 950,
-   "top1_all_classes": 0.8978947368421053,
-   "top1_crop_chosen": 0.9105263157894737,
-   "answered": 0.9410526315789474,
-   "right_when_answered": 0.9284116331096197,
-   "strong": 0.8347368421052631,
-   "right_when_strong": 0.969735182849937
+   "top1_all_classes": 0.9473684210526315,
+   "top1_crop_chosen": 0.9568421052631579,
+   "answered": 0.9821052631578947,
+   "right_when_answered": 0.9657020364415863,
+   "strong": 0.94,
+   "right_when_strong": 0.9809630459126539
   },
   "rice": {
    "photos": 390,
-   "top1_all_classes": 0.9897435897435898,
-   "top1_crop_chosen": 0.9974358974358974,
-   "answered": 0.9974358974358974,
-   "right_when_answered": 0.9974293059125964,
-   "strong": 0.9435897435897436,
-   "right_when_strong": 1.0
+   "top1_all_classes": 0.9948717948717949,
+   "top1_crop_chosen": 0.9948717948717949,
+   "answered": 1.0,
+   "right_when_answered": 0.9948717948717949,
+   "strong": 0.9948717948717949,
+   "right_when_strong": 0.9974226804123711
   }
  },
  "per_class": {
   "Apple___Apple_scab": [
    35,
-   0.829
+   0.857
   ],
   "Apple___Black_rot": [
    25,
@@ -55,7 +55,7 @@
   ],
   "Apple___Cedar_apple_rust": [
    35,
-   0.943
+   0.971
   ],
   "Apple___healthy": [
    34,
@@ -75,15 +75,15 @@
   ],
   "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": [
    29,
-   0.828
+   0.862
   ],
   "Corn_(maize)___Common_rust_": [
    35,
-   0.943
+   0.971
   ],
   "Corn_(maize)___Northern_Leaf_Blight": [
    37,
-   0.622
+   0.757
   ],
   "Corn_(maize)___healthy": [
    25,
@@ -91,7 +91,7 @@
   ],
   "Grape___Black_rot": [
    33,
-   0.879
+   0.939
   ],
   "Grape___Esca_(Black_Measles)": [
    25,
@@ -103,7 +103,7 @@
   ],
   "Grape___healthy": [
    37,
-   0.973
+   1.0
   ],
   "Orange___Haunglongbing_(Citrus_greening)": [
    25,
@@ -119,7 +119,7 @@
   ],
   "Pepper,_bell___Bacterial_spot": [
    34,
-   0.912
+   0.971
   ],
   "Pepper,_bell___healthy": [
    33,
@@ -127,11 +127,11 @@
   ],
   "Potato___Early_blight": [
    33,
-   0.879
+   0.909
   ],
   "Potato___Late_blight": [
    33,
-   0.97
+   0.939
   ],
   "Potato___healthy": [
    25,
@@ -159,35 +159,35 @@
   ],
   "Tomato___Bacterial_spot": [
    34,
-   0.559
+   0.824
   ],
   "Tomato___Early_blight": [
    34,
-   0.706
+   0.765
   ],
   "Tomato___Late_blight": [
    35,
-   0.543
+   0.714
   ],
   "Tomato___Leaf_Mold": [
    31,
-   0.581
+   0.903
   ],
   "Tomato___Septoria_leaf_spot": [
    36,
-   0.833
+   0.778
   ],
   "Tomato___Spider_mites Two-spotted_spider_mite": [
    25,
-   0.68
+   0.96
   ],
   "Tomato___Target_Spot": [
    25,
-   0.56
+   0.92
   ],
   "Tomato___Tomato_Yellow_Leaf_Curl_Virus": [
    31,
-   0.839
+   0.968
   ],
   "Tomato___Tomato_mosaic_virus": [
    35,
@@ -203,11 +203,11 @@
   ],
   "Rice___Blast": [
    66,
-   0.985
+   1.0
   ],
   "Rice___Brown_spot": [
    119,
-   1.0
+   0.983
   ],
   "Rice___Tungro": [
    96,
@@ -215,7 +215,7 @@
   ],
   "Cotton___Bacterial_blight": [
    37,
-   0.946
+   0.919
   ],
   "Cotton___Herbicide_damage": [
    27,
@@ -223,19 +223,160 @@
   ],
   "Cotton___Jassid_damage": [
    27,
-   0.852
+   0.963
   ],
   "Cotton___Leaf_curl_virus": [
    39,
-   0.872
+   0.923
   ],
   "Cotton___Leaf_reddening": [
    59,
-   0.898
+   0.932
   ],
   "Cotton___healthy": [
    30,
    1.0
   ]
+ },
+ "offered_crops": {
+  "photos": 210,
+  "right": 170,
+  "sick": 146,
+  "sick_right": 109,
+  "strong": 142,
+  "strong_right": 123,
+  "crops": {
+   "Apple": {
+    "source": "plantdoc",
+    "photos": 29,
+    "right": 23,
+    "sick": 20,
+    "sick_right": 15,
+    "diseases": [
+     "Apple___Apple_scab",
+     "Apple___Cedar_apple_rust"
+    ]
+   },
+   "Pepper,_bell": {
+    "source": "plantdoc",
+    "photos": 17,
+    "right": 17,
+    "sick": 9,
+    "sick_right": 9,
+    "diseases": [
+     "Pepper,_bell___Bacterial_spot"
+    ]
+   },
+   "Cherry_(including_sour)": {
+    "source": "plantdoc",
+    "photos": 10,
+    "right": 10,
+    "sick": 0,
+    "sick_right": 0,
+    "diseases": []
+   },
+   "Corn_(maize)": {
+    "source": "plantdoc",
+    "photos": 26,
+    "right": 19,
+    "sick": 26,
+    "sick_right": 19,
+    "diseases": [
+     "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+     "Corn_(maize)___Common_rust_",
+     "Corn_(maize)___Northern_Leaf_Blight"
+    ]
+   },
+   "Peach": {
+    "source": "plantdoc",
+    "photos": 9,
+    "right": 9,
+    "sick": 0,
+    "sick_right": 0,
+    "diseases": []
+   },
+   "Potato": {
+    "source": "plantdoc",
+    "photos": 16,
+    "right": 12,
+    "sick": 16,
+    "sick_right": 12,
+    "diseases": [
+     "Potato___Early_blight",
+     "Potato___Late_blight"
+    ]
+   },
+   "Squash": {
+    "source": "plantdoc",
+    "photos": 6,
+    "right": 6,
+    "sick": 6,
+    "sick_right": 6,
+    "diseases": [
+     "Squash___Powdery_mildew"
+    ]
+   },
+   "Strawberry": {
+    "source": "plantdoc",
+    "photos": 8,
+    "right": 8,
+    "sick": 0,
+    "sick_right": 0,
+    "diseases": []
+   },
+   "Tomato": {
+    "source": "plantdoc",
+    "photos": 69,
+    "right": 46,
+    "sick": 61,
+    "sick_right": 40,
+    "diseases": [
+     "Tomato___Bacterial_spot",
+     "Tomato___Early_blight",
+     "Tomato___Late_blight",
+     "Tomato___Leaf_Mold",
+     "Tomato___Septoria_leaf_spot",
+     "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+     "Tomato___Tomato_mosaic_virus"
+    ]
+   },
+   "Grape": {
+    "source": "plantdoc",
+    "photos": 20,
+    "right": 20,
+    "sick": 8,
+    "sick_right": 8,
+    "diseases": [
+     "Grape___Black_rot"
+    ]
+   },
+   "Rice": {
+    "source": "rice",
+    "photos": 390,
+    "right": 388,
+    "sick": 390,
+    "sick_right": 388,
+    "diseases": [
+     "Rice___Bacterial_leaf_blight",
+     "Rice___Blast",
+     "Rice___Brown_spot",
+     "Rice___Tungro"
+    ]
+   },
+   "Cotton": {
+    "source": "cotton",
+    "photos": 219,
+    "right": 208,
+    "sick": 189,
+    "sick_right": 178,
+    "diseases": [
+     "Cotton___Bacterial_blight",
+     "Cotton___Herbicide_damage",
+     "Cotton___Jassid_damage",
+     "Cotton___Leaf_curl_virus",
+     "Cotton___Leaf_reddening"
+    ]
+   }
+  }
  }
 }

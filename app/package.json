@@ -1,7 +1,7 @@
 {
   "name": "crop-disease-detector",
   "private": true,
-  "version": "2.1.0",
+  "version": "3.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "node e2e/run.mjs",
+    "site": "vite build && node scripts/site.mjs",
+    "site:test": "node e2e/fonts.mjs && node e2e/site.mjs",
     "android": "vite build --mode android && cap sync android"
   },
   "dependencies": {
@@ -39,6 +41,8 @@
     "@vitejs/plugin-react": "^6.4.0",
     "impeccable": "^4.13.20",
     "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",

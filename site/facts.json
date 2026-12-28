@@ -1,0 +1,31 @@
+{
+ "_": "Every number on the website comes from here, from the app's files or from training/results.json. checked = the day someone opened the source.",
+ "kcc": {
+  "value": "1800-180-1551",
+  "claim": "Kisan Call Centre: toll-free from mobiles and landlines, 6 am to 10 pm every day, 22 languages",
+  "source": "mKisan, Ministry of Agriculture",
+  "url": "https://mkisan.gov.in/Home/KCCFeature",
+  "checked": "2026-12-25"
+ },
+ "kvks": {
+  "value": "731",
+  "claim": "Number of Krishi Vigyan Kendras",
+  "source": "ICAR Agricultural Extension Division",
+  "url": "https://www.icar.org.in/en/agricultural-extension-division",
+  "checked": "2026-12-25"
+ },
+ "kvkPage": {
+  "value": "https://icar.org.in/en/krishi-vigyan-kendras",
+  "claim": "ICAR's page of KVKs by state (counts, no phone numbers)",
+  "source": "ICAR",
+  "url": "https://icar.org.in/en/krishi-vigyan-kendras",
+  "checked": "2026-12-25"
+ },
+ "oldModel": {
+  "value": "51",
+  "claim": "The older ResNet model on the same 210 photos: about 107 right (percent)",
+  "source": "training/results.json, worked out from the PlantDoc run",
+  "url": "",
+  "checked": "2026-12-25"
+ }
+}

@@ -126,6 +126,7 @@ def main():
         "metrics": {"field": f["top1_crop_chosen"], "fieldPhotos": f["photos"],
                     "lab": l["top1_crop_chosen"], "labPhotos": l["photos"]}}) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "per_class"}, indent=1))
+    import per_crop; per_crop.main()                                     # the figures the app and website quote
 
 
 if __name__ == "__main__":

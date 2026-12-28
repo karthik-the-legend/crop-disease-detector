@@ -2,13 +2,14 @@ import { useEffect, useRef } from 'react'
 import { Camera, Check, X } from 'lucide-react'
 import { useT } from '../i18n'
 import type { Key } from '../strings'
+import { nth } from '../motion'
 import { refImg } from './Result'
 
 const SHOTS: { kind: string; label: Key }[] = [
   { kind: 'good', label: 'tipGood' }, { kind: 'far', label: 'tipFar' }, { kind: 'blur', label: 'tipBlur' }, { kind: 'dark', label: 'tipDark' },
 ]
 /** One right way and three wrong ways, shown with the same leaf so words are not needed. */
-function Shots() {
+export function Shots() {
   const L = useT()
   return (
       <ul className="shots">{SHOTS.map(({ kind, label }) => (
@@ -20,7 +21,7 @@ function Shots() {
 }
 export function Tips() {
   const L = useT()
-  return <details className="tips"><summary>{L.t('tips')}</summary><Shots /></details>
+  return <details className="tips r" style={nth(9)}><summary>{L.t('tips')}</summary><Shots /></details>
 }
 /** Shown once, at the first "Take photo". */
 export function TipsSheet({ close, shoot }: { close: () => void; shoot: () => void }) {

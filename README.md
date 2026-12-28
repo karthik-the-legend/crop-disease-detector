@@ -13,11 +13,11 @@ A phone app (installable web app, and an Android APK) that checks a leaf photo *
 3. A 48-class EfficientNet-B0 ranks only the chosen crop's conditions, and says "strong match", "possible match" or "not sure". If the photo doesn't look like that crop at all, it says so.
 4. The answer comes with what to do now, how to prevent it, a photo to compare against, a map of the area that led to the answer, and the free Kisan Call Centre number. The guide never gives pesticide doses.
 
-5. More leaves of the same plant can be added; their scores are averaged. In a simulation on PlantDoc validation photos (random photos of the same class standing in for one plant), one leaf was right 72% of the time, three 81% and five 85%.
+5. More leaves of the same plant can be added; their scores are averaged. In a simulation on PlantDoc validation photos (random photos of the same class standing in for one plant), one leaf was right 76% of the time, three 85% and five 87%.
 6. A refused photo can still be checked, but never as a "strong match". A crop that isn't covered leads to the Kisan Call Centre instead of a wrong answer.
 7. "Good time to spray?" shows rain, wind and midday heat for today and tomorrow. This is the one screen that needs internet: it sends a position rounded to about 10 km to [Open-Meteo](https://open-meteo.com/) (free for non-commercial use, CC BY 4.0).
 
-It also checks many photos of one field, keeps a history on the phone, reads results aloud, and works in English, Hindi, Telugu, Tamil and Kannada. When the backend is reachable, an extra button asks it for the document-grounded advice below (`GET /advice`); only the disease name is sent.
+It also checks many photos of one field, keeps a history on the phone with charts of those checks, gathers the steps for each sick plant in one "Do now" list, reminds the farmer to check a sick plant again, has a light and a dark screen, reads results aloud, and works in English, Hindi, Telugu, Tamil and Kannada. When the backend is reachable, an extra button asks it for the document-grounded advice below (`GET /advice`); only the disease name is sent.
 
 ```bash
 cd app && npm install
@@ -26,21 +26,30 @@ npm run build                # app/dist; the FastAPI server then serves it at /
 npm test && npm run e2e      # content tests; real-browser tests (needs Edge)
 npx impeccable detect <url>  # design checks; axe-core accessibility checks run inside e2e
 npm run android              # sync into app/android, then: cd android && ./gradlew assembleDebug
+npm run site                 # the website: puts the app and newest APK into ../site/dist, ready for any static host
+npm run site:test            # website checks (layout, accessibility, links, slow network)
+node scripts/logo.mjs        # remakes every icon and the opening screen from public/icons/mark.svg
 ```
 
-### Accuracy on real field photos
+### Accuracy on real-world photos
 
 Measured on the 236 photos of [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset)'s official test split, which training never saw. The app's figures come from the exact model file it ships (`training/results.json`).
 
 | | Server ResNet-50 | App model |
 |---|---|---|
-| Right, any of all classes | 28.4% | **59.7%** |
-| Right, once the crop is chosen | 56.4% | **76.7%** |
+| Right, any of all classes | 28.4% | **68.2%** |
+| Right, once the crop is chosen | 56.4% | **83.1%** |
 
-When the app says "strong match" (63% of these photos) it is right 88.5% of the time, so about 1 in 9 strong matches is still wrong.
+These two rows use all 236 photos, including 26 of crops the app does not offer (blueberry, raspberry, soybean), which have one possible answer and cannot be wrong. The figures quoted to farmers leave them out (`training/per_crop.py`):
 
-- On lab-style PlantVillage photos the app model scores 91.1% with the crop chosen; the ResNet-50 scores 99.79% there and is the better choice only for that kind of photo.
-- Rice (99.7%) and cotton (92.2%) were tested on held-out photos from the same collections they were trained on, so expect lower in a new field.
+- **81%** right once the crop is chosen (170 of 210); the ResNet-50 falls to 51%.
+- **75%** on the sick leaves alone (109 of 146).
+- "Strong match" was right in 123 of 142, so about 1 in 7 or 8 is wrong.
+- Cherry, peach and strawberry had healthy leaves only, and orange has no real-world photos at all.
+- PlantDoc's photos were collected from the internet by its authors. They are not photos we took in fields.
+
+- On lab-style PlantVillage photos the app model scores 95.7% with the crop chosen; the ResNet-50 scores 99.79% there and is the better choice only for that kind of photo.
+- Rice (99.5%) and cotton (95.0%) were tested on held-out photos from the same collections they were trained on, so expect lower in a new field.
 - There were no healthy rice, orange or squash photos to train on. The app never says "strong match" for those crops and explains why.
 - The guide text and translations have not been reviewed by an agronomist or by native speakers.
 
@@ -227,6 +236,7 @@ crop-disease-detector/
 │   ├── retrieval_cache.py    # per-disease retrieval, precomputed (LIGHTWEIGHT_SERVING)
 │   └── tests/                # pytest suite
 ├── app/                    # farmer app: offline PWA + Android (React, ONNX Runtime Web, Capacitor)
+├── site/                   # website (plain HTML/CSS); `npm run site` in app/ builds it into site/dist
 ├── training/               # trains and measures the app's on-device model
 ├── frontend/
 │   └── streamlit_app.py     # original web UI

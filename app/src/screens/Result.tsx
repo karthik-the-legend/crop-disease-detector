@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Camera, Check as Tick, CloudSun, ExternalLink, Phone, Plus, Share2, Square, Volume2 } from 'lucide-react'
+import { ArrowLeft, Camera, Check as Tick, CircleCheck, Clock, CloudSun, Eye, ExternalLink, Phone, Plus, Share2, Square, TriangleAlert, Volume2 } from 'lucide-react'
 import { CONDITIONS, NO_HEALTHY, type Severity } from '../diseases'
 import type { ActionId } from '../actions'
 import { useT, type T } from '../i18n'
+import { nth, Words } from '../motion'
 import { adviceAvailable, getAdvice, hush, share, speak, type Advice } from '../lib/platform'
 import { getCheck, saveCheck, type Check } from '../lib/store'
 import { leavesOf } from './Scan'
 
 export const refImg = (id: string) => `./ref/${id.replace(/[^A-Za-z_]/g, '')}.webp`
-const SPRAY = new Set<ActionId>(['fungicide', 'fungicideNow', 'copper', 'neem', 'hopper', 'magnesium'])
+export const SPRAY = new Set<ActionId>(['fungicide', 'fungicideNow', 'copper', 'neem', 'hopper', 'magnesium'])
 export const PV_ONLINE = (id: string) => !/^(Rice|Cotton)___/.test(id) && !id.endsWith('healthy')
 
 export function Result({ id }: { id: string }) {
@@ -46,23 +47,25 @@ export function Result({ id }: { id: string }) {
         <span>{L.crop(c.crop)}, {L.date(c.at)}</span>
       </header>
 
+
       <div className="look">
-        <div className="pair">
-          <figure><div className="shot"><img src={c.photo} alt={L.t('yourLeaf')} />{heat && <Heat cam={c.cam} />}</div><figcaption>{L.t('yourLeaf')}</figcaption></figure>
-          {named && !ok && <figure><img src={refImg(top)} alt={`${L.t('example')}: ${L.name(top)}`} /><figcaption>{L.t('example')}</figcaption></figure>}
-        </div>
-        {named && !ok && <button className="text" aria-pressed={heat} onClick={() => setHeat(!heat)}>{L.t('heat')}</button>}
-        {heat && <p className="note">{L.t('heatNote')}</p>}
-        {leaves.length > 1 && <div className="leaves"><b>{L.t('leavesUsed')}: {leaves.length}</b>
-          <div className="strip">{leaves.map((l, i) => <img key={i} src={l.photo} alt="" width="56" height="56" />)}</div></div>}
+        <div className="sq"><img src={c.photo} alt={L.t('yourLeaf')} />{heat && <Heat cam={c.cam} />}{named && !ok && <Pin cam={c.cam} />}</div>
+        <div className="corners" aria-hidden><i /><i /><i /><i /></div>
+        {named && !ok && <button className="seen" aria-pressed={heat} onClick={() => setHeat(!heat)}><Eye aria-hidden />{L.t('heat')}</button>}
       </div>
 
+      {named ? <Verdict id={top} title={ok ? L.crop(c.crop) : L.name(top)} status={c.status as 'sure' | 'likely'} sign={L.pick(d.sign)} />
+        : <div className="verdict-card unsure r"><h1>{c.status === 'unsure' ? L.t('unsureTitle') : L.t('wrongTitle', c.crop)}</h1>
+          <p className="sign">{L.t(c.status === 'unsure' ? 'unsureText' : 'wrongText')}</p></div>}
+
       <div className="say">
+        {heat && <p className="note strong">{L.t('heatNote')}</p>}
+        {named && !ok && <div className="pair r" style={nth(6)}>
+          <figure><img src={c.photo} alt="" /><figcaption>{L.t('yourLeaf')}</figcaption></figure>
+          <figure><img src={refImg(top)} alt={`${L.t('example')}: ${L.name(top)}`} /><figcaption>{L.t('example')}</figcaption></figure></div>}
+        {leaves.length > 1 && <div className="leaves"><b>{L.t('leavesUsed')}: {leaves.length}</b>
+          <div className="strip">{leaves.map((l, i) => <img key={i} src={l.photo} alt="" width="56" height="56" />)}</div></div>}
         {named ? <>
-          <p className={`flag ${d.severity}`}>{L.t(d.severity)}</p>
-          <h1>{ok ? L.crop(c.crop) : L.name(top)}</h1>
-          <p className="match"><i className={`bars ${c.status}`} aria-hidden><i /><i /><i /></i>{L.t(c.status as 'sure' | 'likely')}{!ok && d.kind !== 'healthy' && <span className="kind gap">{L.t(d.kind)}</span>}</p>
-          <p className="sign"><b>{L.t('lookFor')}</b> {L.pick(d.sign)}</p>
           {NO_HEALTHY.has(c.crop) && <p className="note strong">{L.t('noHealthyNote', c.crop)}</p>}
           {c.soft && <p className="note strong">{L.t('softNote')}</p>}
           {weak && more}
@@ -70,18 +73,14 @@ export function Result({ id }: { id: string }) {
           <Steps title={L.t('doNow')} ids={d.now} done={c.done} toggle={toggle} />
           {!ok && d.now.some((a) => SPRAY.has(a)) && <a className="row" href="#/weather"><CloudSun aria-hidden /><span><b>{L.t('spray')}</b><small>{L.t('sprayHint')}</small></span></a>}
           {d.later.length > 0 && <Steps title={ok ? L.t('guide') : L.t('doLater')} ids={d.later} done={c.done} toggle={toggle} />}
-        </> : <>
-          <h1>{c.status === 'unsure' ? L.t('unsureTitle') : L.t('wrongTitle', c.crop)}</h1>
-          <p className="sign">{L.t(c.status === 'unsure' ? 'unsureText' : 'wrongText')}</p>
-          {more}
-        </>}
+        </> : more}
 
         {old && <section className="then"><h2>{L.t('before')}</h2>
           <a href={`#/result/${old.id}`}><img src={old.photo} alt="" width="84" height="84" />
             <span>{old.status === 'sure' || old.status === 'likely' ? L.name(old.ranked[0].id) : L.t('notSure')}<small>{L.date(old.at)}</small></span></a></section>}
 
         {!weak && more}
-        <a className={weak && c.status !== 'wrongCrop' ? 'alt' : 'go'} href={c.status === 'wrongCrop' ? '#/' : `#/scan/${c.id}`}><Camera aria-hidden />{L.t(named ? 'follow' : 'retake')}</a>
+        <a className={weak && c.status !== 'wrongCrop' ? 'alt' : 'go'} href={c.status === 'wrongCrop' ? '#/check' : `#/scan/${c.id}`}><Camera aria-hidden />{L.t(named ? 'follow' : 'retake')}</a>
 
         {(c.status === 'unsure' || (named && !ok && c.ranked[1]?.p > 0.08)) && (
           <section className="others"><h2>{L.t('other')}</h2>
@@ -97,12 +96,29 @@ export function Result({ id }: { id: string }) {
   )
 }
 
-export function Steps({ title, ids, done, toggle }: { title: string; ids: ActionId[]; done?: string[]; toggle?: (a: string) => void }) {
+const FACE = { critical: TriangleAlert, moderate: Clock, mild: Eye, healthy: CircleCheck }
+/** The answer, readable at arm's length: colour and symbol say how urgent it is before any word is read. */
+export function Verdict({ id, title, status, sign }: { id: string; title: string; status?: 'sure' | 'likely'; sign?: string }) {
+  const L = useT()
+  const d = CONDITIONS[id], Face = FACE[d.severity]
+  return (
+    <div className={`verdict-card ${d.severity} r`} style={nth(2)}>
+      <p className="how r" style={nth(4)}><Face aria-hidden />{L.t(d.severity)}</p>
+      <h1><Words text={title} wait={420} /></h1>
+      {sign && <p className="sign"><span className="sr">{L.t('lookFor')}: </span><Words text={sign} wait={620} step={90} /></p>}
+      <div className="r" style={nth(6)}>{(status || d.kind !== 'healthy') && <ul>
+          {status && <li><i className={`bars ${status}`} aria-hidden><i /><i /><i /></i>{L.t(status)}</li>}
+          {d.kind !== 'healthy' && <li>{L.t(d.kind)}</li>}</ul>}</div>
+    </div>
+  )
+}
+
+export function Steps({ title, ids, done, toggle }: { title?: string; ids: ActionId[]; done?: string[]; toggle?: (a: string) => void }) {
   const L = useT()
   return (
-    <section className="steps"><h2>{title}</h2>
-      <ul>{ids.map((a) => <li key={a}>{toggle
-        ? <label><input type="checkbox" checked={done!.includes(a)} onChange={() => toggle(a)} /><i><Tick aria-hidden /></i><span>{L.act(a)}</span></label>
+    <section className="steps">{title && <h2>{title}</h2>}
+      <ul>{ids.map((a, k) => <li key={a} className="r" style={nth(k * 1.3 + 4)}>{toggle
+        ? <label><input type="checkbox" checked={done!.includes(a)} onChange={() => toggle(a)} /><i><Tick aria-hidden /></i><span><u>{L.act(a)}</u></span></label>
         : <p>{L.act(a)}</p>}</li>)}</ul>
     </section>
   )
@@ -151,6 +167,12 @@ function Online({ id }: { id: string }) {
       </>}
     </section>
   )
+}
+
+/** The spot that counted most, on the leaf itself. */
+function Pin({ cam }: { cam: number[] }) {
+  const n = Math.round(Math.sqrt(cam.length)), i = cam.indexOf(Math.max(...cam))
+  return n ? <i className="pin" aria-hidden style={{ left: `${(i % n + .5) / n * 100}%`, top: `${(Math.floor(i / n) + .5) / n * 100}%` }} /> : null
 }
 
 /** Class activation map, drawn by the browser's own image smoothing. */

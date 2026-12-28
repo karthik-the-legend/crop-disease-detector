@@ -14,6 +14,9 @@ export function make(lang: Lang) {
     name: (id: string) => pick(CONDITIONS[id].name),
     full: (id: string) => `${pick(CROPS[cropOf(id)])}: ${pick(CONDITIONS[id].name)}`.replaceAll('\u00ad', ''),
     act: (a: ActionId) => pick(ACTIONS[a]),
+    /** "3 days", "7 am": worded by the phone itself, so nothing here needs translating. */
+    days: (n: number) => new Intl.NumberFormat(LANGS[i].bcp, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(n),
+    clock: (h: number) => new Date(2000, 0, 1, h).toLocaleTimeString(LANGS[i].bcp, { hour: 'numeric', hour12: true }),
     date: (ms: number) => new Date(ms).toLocaleDateString(LANGS[i].bcp, { day: 'numeric', month: 'short', year: 'numeric' }),
   }
 }

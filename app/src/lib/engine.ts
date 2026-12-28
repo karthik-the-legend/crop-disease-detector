@@ -2,7 +2,7 @@ import { judge, quality, rank, softmax, type QualityIssue, type Thresholds, type
 
 export interface Meta {
   version: string; size: number; temperature: number; classes: string[]; thresholds: Thresholds
-  metrics: { field: number; fieldPhotos: number; lab: number; labPhotos: number }
+  metrics: { field: number; fieldPhotos: number; sick: number; sickPhotos: number; lab: number; labPhotos: number }
 }
 export type Outcome =
   | { kind: 'issue'; issue: QualityIssue }

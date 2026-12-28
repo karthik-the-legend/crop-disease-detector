@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Camera, ChevronRight, CircleHelp, CloudSun, Images, LayoutGrid } from 'lucide-react'
+import { ArrowLeft, Camera, CircleHelp, Images, LayoutGrid } from 'lucide-react'
 import { go } from '../App'
 import { CONDITIONS, CROPS, ONLY_HEALTHY } from '../diseases'
 import { useT } from '../i18n'
 import { judge, merge, type QualityIssue } from '../decide'
 import { check, meta, openPhoto, type Outcome } from '../lib/engine'
-import { allChecks, getCheck, saveCheck, type Check, type Leaf } from '../lib/store'
+import { getCheck, saveCheck, type Check, type Leaf } from '../lib/store'
+import { nth, still, Words } from '../motion'
 import { Cropper } from './Cropper'
 import { Many } from './Many'
 import { CallCard } from './Result'
 import { Tips, TipsSheet } from './Tips'
 
 const PICK = Object.keys(CROPS).filter((c) => !ONLY_HEALTHY.has(c))
-export const cropImg = (c: string) => `./ref/crop-${c.replace(/[^A-Za-z]/g, '')}.webp`
 export const cropIcon = (c: string) => `./crops/${c.replace(/[^A-Za-z]/g, '')}.svg`
-const DAY = 86_400_000
+export const DAY = 86_400_000
 
 export function toCheck(o: Extract<Outcome, { kind: 'ok' }>, crop: string, square: HTMLCanvasElement, prev?: string): Check {
   const small = document.createElement('canvas'); small.width = small.height = 480
@@ -28,7 +28,7 @@ export function toCheck(o: Extract<Outcome, { kind: 'ok' }>, crop: string, squar
 export const leavesOf = (c: Check): Leaf[] => c.leaves ?? [{ ranked: c.ranked, mass: c.mass ?? 1, soft: c.soft, photo: c.photo }]
 
 /** The newest sick plant checked 3 to 21 days ago and not looked at since. */
-function due(list: Check[]) {
+export function due(list: Check[]) {
   const seen = new Set(list.map((c) => c.prev)), now = Date.now()
   return list.find((c) => !seen.has(c.id) && now - c.at > 3 * DAY && now - c.at < 21 * DAY &&
     (c.status === 'sure' || c.status === 'likely') && CONDITIONS[c.ranked[0].id].severity !== 'healthy')
@@ -48,14 +48,12 @@ export function Scan({ follow, add }: { follow?: string; add?: string }) {
   const cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null), multi = useRef<HTMLInputElement>(null)
 
   const [base, setBase] = useState<Check | null>(null)
-  const [list, setList] = useState<Check[] | null>(null)
   const [missing, setMissing] = useState(false)
   const [sheet, setSheet] = useState(false)
 
   useEffect(() => {
     const id = follow ?? add
     if (id) getCheck(id).then((c) => { if (c) { setCrop(c.crop); setBase(c) } else go('', true) }, () => go('', true))
-    else allChecks().then(setList, () => setList([]))
   }, [follow, add])
   const pick = (c: string) => { setCrop(c); localStorage.setItem('crop', c) }
 
@@ -68,7 +66,8 @@ export function Scan({ follow, add }: { follow?: string; add?: string }) {
     if (!crop || busy) return
     setBusy(true); setError(null)
     try {
-      const o = await check(square, crop, anyway)
+      // The light passes over the leaf once, however quick the phone is.
+      const [o] = await Promise.all([check(square, crop, anyway), new Promise((r) => setTimeout(r, still() ? 0 : 1000))])
       if (o.kind === 'issue') return setError(o.issue)
       let c = toCheck(o, crop, square, follow)
       if (add && base) {
@@ -115,19 +114,16 @@ export function Scan({ follow, add }: { follow?: string; add?: string }) {
     </section>
   )
 
-  const old = list && due(list)
   return (
     <section className="scan">
       {inputs}
-      <header className="lead"><h1>{L.t('whichCrop')}</h1><p>{L.t('whichCropHint')}</p></header>
+      <header className="head"><h1><Words text={L.t('whichCrop')} wait={100} last /></h1><p className="r" style={nth(2)}>{L.t('whichCropHint')}</p></header>
       {error && <p className="alert" role="alert">{L.t(error)}</p>}
-      {old && !follow && <a className="again" href={`#/scan/${old.id}`}><img src={old.photo} alt="" width="64" height="64" />
-        <span><b>{L.t('again')}</b><small>{L.crop(old.crop)}: {L.name(old.ranked[0].id)}, {L.date(old.at)}</small></span><ChevronRight aria-hidden /></a>}
       <div className="crops" role="radiogroup" aria-label={L.t('whichCrop')}>
-        {PICK.map((c) => (
-          <label key={c} className="crop" data-crop={c}>
+        {PICK.map((c, k) => (
+          <label key={c} className="crop r" style={nth(k * .5 + 2)} data-crop={c}>
             <input type="radio" name="crop" checked={crop === c} onChange={() => pick(c)} />
-            <span className="pic"><img src={cropImg(c)} alt="" width="120" height="120" /><img className="fruit" src={cropIcon(c)} alt="" width="40" height="40" /></span>
+            <img src={cropIcon(c)} alt="" width="44" height="44" />
             <span>{L.crop(c)}</span>
           </label>
         ))}
@@ -140,7 +136,6 @@ export function Scan({ follow, add }: { follow?: string; add?: string }) {
       )}
       <button className="row" aria-expanded={missing} onClick={() => setMissing(!missing)}><CircleHelp aria-hidden /><span><b>{L.t('notListed')}</b></span></button>
       {missing && <div className="missing"><p>{L.t('notListedText')}</p><CallCard /></div>}
-      <a className="row" href="#/weather"><CloudSun aria-hidden /><span><b>{L.t('spray')}</b><small>{L.t('sprayHint')}</small></span></a>
       <Tips />
       {sheet && <TipsSheet close={() => { localStorage.setItem('tips', '1'); setSheet(false) }} shoot={() => cam.current?.click()} />}
     </section>

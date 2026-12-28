@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{pageTitle}}</title>
+<meta name="description" content="{{page.desc}}">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="{{root}}img/mark.svg">
+{{!preload}}
+<style>{{!css}}</style>
+{{!redirect}}
+</head>
+<body class="p-{{page}}">
+<a class="skip" href="#main">{{skip}}</a>
+<header class="nav">
+  <a class="brand" href="{{home}}"><img src="{{root}}img/mark.svg" alt="" width="34" height="34"><span>{{brand}}</span></a>
+  <nav class="links" aria-label="{{nav.label}}">{{!links}}</nav>
+  <details class="drop lang"><summary aria-label="{{nav.lang}}: {{langName}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>{{langName}}</span></summary><ul>{{!languages}}</ul></details>
+  <a class="pill deep open" href="{{root}}app/">{{open}}</a>
+</header>
+<main id="main">
+{{!body}}
+</main>
+<footer>
+  <div><b>{{brand}}</b><p>{{app.privacy}}</p></div>
+  <ul><li><a href="{{get}}">{{android}}</a></li><li><a href="tel:{{kccTel}}">{{kcc}}</a></li><li><a href="https://github.com/karthik-the-legend/crop-disease-detector/issues">{{foot.report}}</a></li></ul>
+  <details><summary>{{foot.credits}}</summary><ul lang="en">
+    <li><a href="https://doi.org/10.17632/b3jy2p6k8w.2">Cotton photos: SAR-CLD-2024, Bishshash et al., CC BY 4.0 (cropped)</a></li>
+    <li><a href="https://doi.org/10.17632/fwcj7stb8r.2">Rice photos: Sethy et al., CC BY 4.0</a></li>
+    <li><a href="https://arxiv.org/abs/1511.08060">Leaf photos: PlantVillage, Hughes and Salathé</a></li>
+    <li><a href="https://github.com/pratikkayal/PlantDoc-Dataset">Test photos: PlantDoc, Singh et al., CC BY 4.0</a></li>
+    <li><a href="https://github.com/microsoft/fluentui-emoji">Crop pictures: Fluent Emoji, Microsoft, MIT</a></li>
+    <li><a href="https://open-meteo.com/">Weather: Open-Meteo, CC BY 4.0</a></li>
+    <li><a href="https://mkisan.gov.in/Home/KCCFeature">Kisan Call Centre details: mKisan</a></li>
+  </ul></details>
+</footer>
+<nav class="tabs" aria-label="{{nav.menu}}">{{!tabs}}</nav>
+<script src="{{root}}main.js" defer></script>
+</body>
+</html>

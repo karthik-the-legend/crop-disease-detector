@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, ScanSearch } from 'lucide-react'
 import { useT } from '../i18n'
+import { nth } from '../motion'
 
 const OUT = 640
 interface P { photo: ImageBitmap; busy: boolean; error: string | null; onCheck: (c: HTMLCanvasElement) => void; onAnyway?: (c: HTMLCanvasElement) => void; onRetake: () => void; onBack: () => void }
@@ -48,7 +49,7 @@ export function Cropper({ photo, busy, error, onCheck, onAnyway, onRetake, onBac
   }
 
   return (
-    <section className="fit">
+    <section className="fit" data-busy={busy}>
       <header className="bar"><button className="icon" onClick={onBack} aria-label={L.t('back')}><ArrowLeft /></button><h1>{L.t('fitLeaf')}</h1></header>
       <div className="frame" data-busy={busy}>
         <canvas ref={ref} width={OUT} height={OUT} tabIndex={0} role="img" aria-label={L.t('fitHint')} onKeyDown={nudge}
@@ -56,15 +57,16 @@ export function Cropper({ photo, busy, error, onCheck, onAnyway, onRetake, onBac
           onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}
           onWheel={(e) => { const k = Math.exp(-e.deltaY / 500); setV((p) => clamp({ ...p, z: p.z * k })) }} />
         <i /><i /><i /><i />
-        {busy && <div className="sweep" />}
+        {busy && <><div className="tint" /><div className="sweep" /></>}
       </div>
-      <div className="fit-side">
-        {error ? <p className="alert" role="alert">{error}</p> : <p>{L.t('fitHint')}</p>}
+      <div className="fit-side r" style={nth(3)}>
+        {busy && <p className="busy"><b>{L.t('checking')}</b><span><i /></span></p>}
+        {error ? <div className="alert"><p role="alert">{error}</p>
+          {onAnyway && !busy && <button className="text" onClick={() => onAnyway(ref.current!)}>{L.t('checkAnyway')}</button>}</div> : <p>{L.t('fitHint')}</p>}
         <label className="zoom"><span>{L.t('zoom')}</span>
           <input type="range" min="1" max="5" step="0.05" value={v.z} onChange={(e) => { const z = +e.target.value; setV((p) => clamp({ ...p, z })) }} /></label>
         <button className="go" disabled={busy} onClick={() => onCheck(ref.current!)} aria-live="polite">
           <ScanSearch aria-hidden />{L.t(busy ? 'checking' : 'check')}</button>
-        {onAnyway && !busy && <button className="text" onClick={() => onAnyway(ref.current!)}>{L.t('checkAnyway')}</button>}
         <button className="alt" disabled={busy} onClick={onRetake}><Camera aria-hidden />{L.t('retake')}</button>
       </div>
     </section>
