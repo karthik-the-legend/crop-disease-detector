@@ -1,10 +1,15 @@
-# Website strings that need a native speaker's review
+# Texts that need a native speaker's review
 
-Built from `site/lang/*.json`. When a line is right, move it from `needsReview` to `reviewed`.
+None of these has been checked by a native speaker yet. They were written with care, but may sound unnatural or be wrong.
+
+- **Website** texts are in `site/lang/*.json`. When a line is right, move it from `needsReview` to `reviewed`.
+- **App** texts new in 4.0 are in `app/src/strings-new.ts`.
 
 ## हिन्दी
 
-| Where | English | हिन्दी |
+### Website
+
+| Where | English | Translation |
 |---|---|---|
 | `page.title` | Crop Disease Detector: find out what is wrong with the leaf | फसल रोग पहचान: जानें, पत्ती को क्या हुआ है |
 | `page.desc` | Photograph a sick leaf. Your phone names the likely disease and tells you what to do, without internet. Free, in five languages. | बीमार पत्ती की फ़ोटो लें। आपका फ़ोन बिना इंटरनेट के संभावित रोग और उपाय बताता है। मुफ़्त, पाँच भाषाओं में। |
@@ -17,8 +22,8 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `nav.help` | Get help | मदद लें |
 | `open` | Open the app | ऐप खोलें |
 | `android` | Get it for Android | Android के लिए लें |
-| `hero.title` | Find out what is wrong with the leaf | जानें, पत्ती को क्या हुआ है |
-| `hero.text` | Photograph it. Your phone names the likely disease and tells you what to do today. | पत्ती की फ़ोटो लें। आपका फ़ोन संभावित रोग और आज क्या करना है, बताता है। |
+| `hero.title` | Take a photo. Understand your crop. | फ़ोटो लें। अपनी फसल को समझें। |
+| `hero.text` | Choose your crop, photograph one leaf and see possible problems in your language. | अपनी फसल चुनें, एक पत्ती की फ़ोटो लें और संभावित समस्याएँ अपनी भाषा में देखें। |
 | `trust.free` | Free | मुफ़्त |
 | `trust.signal` | Works without signal | बिना सिग्नल के चलता है |
 | `trust.photos` | Photos stay on your phone | फ़ोटो आपके फ़ोन में ही रहती हैं |
@@ -34,7 +39,6 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `help.officer` | Your local agriculture officer | आपके इलाके के कृषि अधिकारी |
 | `help.officerText` | Show them the leaf, your photo and the answer the app gave. | उन्हें पत्ती, अपनी फ़ोटो और ऐप का जवाब दिखाएँ। |
 | `home.how` | Four steps, shown with real screens | चार कदम, ऐप की असली स्क्रीन के साथ |
-| `home.crops` | Every crop and disease it knows | ऐप जिन फसलों और रोगों को पहचानता है |
 | `home.accuracy` | How we tested it, and where it goes wrong | जाँच कैसे हुई, और कहाँ ग़लती होती है |
 | `screen.1` | App screen: choosing the crop | ऐप की स्क्रीन: फसल चुनना |
 | `screen.2` | App screen: fitting the leaf in the square | ऐप की स्क्रीन: पत्ती को चौकोर में लाना |
@@ -65,7 +69,6 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `acc.old` | Our older model, all leaves | हमारा पुराना मॉडल, सभी पत्तियाँ |
 | `acc.wrong` | It can be wrong | यह ग़लत हो सकता है |
 | `acc.wrongText` | Even a strong match was wrong about 1 time in 7 or 8. Before you spend money on a spray, ask your KVK or agriculture officer. | पक्का मेल भी 7 या 8 में से करीब 1 बार ग़लत था। दवा पर पैसा खर्च करने से पहले अपने KVK या कृषि अधिकारी से पूछें। |
-| `acc.limits` | What this does not tell you | यह क्या नहीं बताता |
 | `acc.limitsText` | The test photos came from the internet, not from farmers using this app in Indian fields. Results on your phone may differ. | जाँच की फ़ोटो इंटरनेट से थीं, भारत के खेतों में यह ऐप चलाने वाले किसानों की नहीं। आपके फ़ोन पर नतीजे अलग हो सकते हैं। |
 | `acc.byCrop` | Crop by crop | हर फसल का नतीजा |
 | `acc.crop` | Crop | फसल |
@@ -85,10 +88,124 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `get.hash` | To check that the file is genuine, compare its SHA-256 code: | फ़ाइल असली है या नहीं, यह देखने के लिए उसका SHA-256 कोड मिलाएँ: |
 | `foot.report` | Report a problem (GitHub) | समस्या बताएँ (GitHub) |
 | `foot.credits` | Photos and sources | फ़ोटो और स्रोत |
+| `hero.demo` | Example: the app's own screen for a cotton leaf | उदाहरण: कपास की पत्ती के लिए ऐप की असली स्क्रीन |
+| `home.pick` | Which crop do you grow? | आप कौन सी फसल उगाते हैं? |
+| `crops.find` | Search for a crop or disease | फसल या रोग खोजें |
+| `crops.check` | Check this crop | यह फसल जाँचें |
+| `crops.learn` | Read about its problems | इसकी समस्याओं के बारे में पढ़ें |
+| `crops.only` | The app knows only the problems listed here. A crop can have others. | ऐप सिर्फ़ यहाँ दी गई समस्याएँ पहचानता है। फसल में और भी समस्याएँ हो सकती हैं। |
+| `acc.q1` | How well did it perform in testing? | परीक्षण में यह कितना सही रहा? |
+| `acc.q2` | Where can it make mistakes? | यह कहाँ ग़लती कर सकता है? |
+| `acc.q3` | What has not been tested? | क्या अभी परखा नहीं गया है? |
+| `acc.source` | Test photos: PlantDoc, a public collection of leaf photos from the internet. | परीक्षण की फ़ोटो: PlantDoc, इंटरनेट की पत्ती की फ़ोटो का सार्वजनिक संग्रह। |
+| `acc.chance` | These are averages. They do not tell you how likely one answer about your leaf is to be right. | ये औसत हैं। इनसे यह पता नहीं चलता कि आपकी पत्ती का एक जवाब कितना सही है। |
+| `help.ready` | Before you call | फ़ोन करने से पहले |
+| `help.r1` | Know the crop and how old it is. | फसल का नाम और उसकी उम्र पता रखें। |
+| `help.r2` | Look at the marks: colour, shape, and which leaves have them. | निशान देखें: रंग, आकार और किन पत्तियों पर हैं। |
+| `help.r3` | Remember when it started and what you have already used on the crop. | याद रखें कि यह कब शुरू हुआ और आपने फसल पर क्या डाला है। |
+| `get.perm` | The app asks for the camera when you take a photo, and for your approximate location only if you tap it on the weather screen. You can say no to both and still check photos from your gallery. | फ़ोटो लेते समय ऐप कैमरे की अनुमति माँगता है। अनुमानित जगह सिर्फ़ तब माँगता है जब आप मौसम की स्क्रीन पर उसे दबाते हैं। दोनों को मना करके भी आप गैलरी की फ़ोटो जाँच सकते हैं। |
+
+### App
+
+| Where | English | Translation |
+|---|---|---|
+| `heroTitle` | Check your crop with a photo | फ़ोटो से अपनी फसल जाँचें |
+| `heroText` | Choose your crop and take a clear photo of one leaf. | अपनी फसल चुनें और एक पत्ती की साफ़ फ़ोटो लें। |
+| `skip` | Skip | छोड़ें |
+| `next` | Continue | आगे बढ़ें |
+| `chooseCrop` | Choose crop | फसल चुनें |
+| `change` | Change | बदलें |
+| `searchCrop` | Search for a crop | फसल खोजें |
+| `searchGuide` | Search for a disease | रोग खोजें |
+| `nothing` | Nothing found | कुछ नहीं मिला |
+| `recent` | Used last | पिछली बार चुनी |
+| `allCrops` | All crops | सभी फसलें |
+| `offline` | No internet. Leaf checks still work. | इंटरनेट नहीं है। पत्ती की जाँच फिर भी चलेगी। |
+| `camHint` | Fit one leaf inside the frame | एक पत्ती को फ़्रेम के अंदर रखें |
+| `camGood` | Light and focus look fine | रोशनी और फ़ोकस ठीक है |
+| `camNo` | The camera cannot be used here. Use the phone's own camera or choose a photo. | यहाँ कैमरा नहीं चल पाया। फ़ोन का कैमरा इस्तेमाल करें या फ़ोटो चुनें। |
+| `phoneCam` | Phone camera | फ़ोन का कैमरा |
+| `torch` | Light | लाइट |
+| `anywayNote` | The answer will be less reliable. | जवाब पर कम भरोसा किया जा सकेगा। |
+| `possible` | Possible problem | संभावित समस्या |
+| `oneLeaf` | This is about the leaf in the photo, not the whole plant or field. | यह सिर्फ़ फ़ोटो वाली पत्ती के बारे में है, पूरे पौधे या खेत के बारे में नहीं। |
+| `notSureAlone` | A photo check can be wrong. | फ़ोटो की जाँच ग़लत हो सकती है। |
+| `focus` | Where it looked | कहाँ देखा |
+| `focusNote` | It does not prove where the disease is. | यह साबित नहीं करता कि रोग कहाँ है। |
+| `strength` | Colour strength | रंग की गहराई |
+| `compare` | Compare | तुलना करें |
+| `enlarge` | Enlarge photo | फ़ोटो बड़ी करें |
+| `close` | Close | बंद करें |
+| `learnNote` | This page is for learning. It is not a result for your leaf. | यह पेज जानकारी के लिए है। यह आपकी पत्ती का नतीजा नहीं है। |
+| `addPhotos` | Add photos | फ़ोटो जोड़ें |
+| `remove` | Remove | हटाएँ |
+| `checkAll` | Check these photos | ये फ़ोटो जाँचें |
+| `notChecked` | Could not be checked | जाँच नहीं हो सकी |
+| `emptyChecks` | Your leaf checks will appear here | आपकी पत्ती की जाँचें यहाँ दिखेंगी |
+| `emptyPlan` | Check a leaf first. If a problem is found, its steps are listed here. | पहले एक पत्ती जाँचें। समस्या मिली तो उसके कदम यहाँ दिखेंगे। |
+| `byCrop` | By crop | फसल के अनुसार |
+| `byDay` | Checks over time | समय के साथ जाँचें |
+| `timeline` | Photos of this plant | इस पौधे की फ़ोटो |
+| `timelineNote` | Photos alone cannot show whether a plant is getting better or worse. | सिर्फ़ फ़ोटो से पता नहीं चलता कि पौधा सुधर रहा है या बिगड़ रहा है। |
+| `plantName` | Name for this plant or field | इस पौधे या खेत का नाम |
+| `tickNote` | Ticks are your own record. They do not show that the plant is cured. | निशान आपका अपना हिसाब है। इससे यह नहीं पता चलता कि पौधा ठीक हो गया। |
+| `nextCheck` | Next check | अगली जाँच |
+| `openResult` | See the result | नतीजा देखें |
+| `temp` | Temperature | तापमान |
+| `humid` | Humidity | नमी |
+| `rainChance` | Chance of rain | बारिश की संभावना |
+| `updated` | Updated | अपडेट |
+| `oldWeather` | Saved forecast. It may be out of date, so no advice on timing is shown. | सहेजा हुआ पूर्वानुमान। यह पुराना हो सकता है, इसलिए समय की सलाह नहीं दिखाई गई। |
+| `refresh` | Refresh | ताज़ा करें |
+| `otherPlace` | Change place | जगह बदलें |
+| `explore` | Look at the plant in 3D | पौधे को 3D में देखें |
+| `drawing` | A drawing of a healthy plant, not a photo | स्वस्थ पौधे का चित्र, फ़ोटो नहीं |
+| `dragHint` | Drag to turn. Pinch to zoom. | घुमाने के लिए खिसकाएँ। बड़ा करने को दो उँगलियाँ फैलाएँ। |
+| `wholePlant` | Plant | पौधा |
+| `leafOnly` | Leaf | पत्ती |
+| `front` | Front | आगे |
+| `reverse` | Back side | पीछे |
+| `reset` | Reset | पहले जैसा |
+| `full` | Full screen | पूरी स्क्रीन |
+| `looks` | Appearance | दिखावट |
+| `lightLook` | Light | हल्की |
+| `darkLook` | Dark | गहरी |
+| `phoneLook` | Same as phone | फ़ोन जैसी |
+| `bigText` | Larger text | बड़े अक्षर |
+| `lessMotion` | Less movement | कम हलचल |
+| `voice` | Voice | आवाज़ |
+| `voiceSlow` | Slow | धीमी |
+| `voiceNormal` | Normal | सामान्य |
+| `yourData` | Your data | आपका डेटा |
+| `saved` | Checks saved on this phone | इस फ़ोन पर सहेजी जाँचें |
+| `delAll` | Delete all checks | सभी जाँचें मिटाएँ |
+| `delAllAsk` | Delete every saved check and photo? This cannot be undone. | सभी सहेजी जाँचें और फ़ोटो मिटाएँ? इन्हें वापस नहीं लाया जा सकता। |
+| `cancel` | Cancel | रद्द करें |
+| `modelVer` | Model version | मॉडल संस्करण |
+| `report` | Report a problem | समस्या बताएँ |
+| `licences` | Licences | लाइसेंस |
+| `crops` | Crops | फसलें |
+| `problems` | Diseases and problems | रोग और समस्याएँ |
+| `breeze` | Breeze | हवा |
+| `leafParts` | Parts of the leaf | पत्ती के भाग |
+| `partTip` | Tip | नोक |
+| `partEdge` | Edge | किनारा |
+| `partMidrib` | Main vein | मुख्य शिरा |
+| `partVein` | Side veins | बगल की शिराएँ |
+| `partStalk` | Stalk | डंठल |
+| `realPhotos` | Real photos to compare | मिलान के लिए असली फ़ोटो |
+| `camFar` | Move closer so one leaf fills the frame | और पास जाएँ, ताकि एक पत्ती फ़्रेम में भर जाए |
+| `chkLight` | Light | रोशनी |
+| `chkSharp` | Sharpness | स्पष्टता |
+| `voiceHelp` | Voice help | आवाज़ से मदद |
+| `sideBySide` | Side by side | साथ-साथ |
+| `notSaved` | This check could not be saved on the phone. Free some space, then check the leaf again. | यह जाँच फ़ोन में सहेजी नहीं जा सकी। फ़ोन में कुछ जगह खाली करें और पत्ती फिर से जाँचें। |
 
 ## తెలుగు
 
-| Where | English | తెలుగు |
+### Website
+
+| Where | English | Translation |
 |---|---|---|
 | `page.title` | Crop Disease Detector: find out what is wrong with the leaf | పంట తెగులు గుర్తింపు: ఆకుకు ఏమైందో తెలుసుకోండి |
 | `page.desc` | Photograph a sick leaf. Your phone names the likely disease and tells you what to do, without internet. Free, in five languages. | తెగులు సోకిన ఆకు ఫోటో తీయండి. ఇంటర్నెట్ లేకుండానే మీ ఫోన్ తెగులు ఏదై ఉండవచ్చో, ఏం చేయాలో చెబుతుంది. ఉచితం, ఐదు భాషల్లో. |
@@ -101,8 +218,8 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `nav.help` | Get help | సహాయం |
 | `open` | Open the app | యాప్ తెరవండి |
 | `android` | Get it for Android | Android కోసం పొందండి |
-| `hero.title` | Find out what is wrong with the leaf | ఆకుకు ఏమైందో తెలుసుకోండి |
-| `hero.text` | Photograph it. Your phone names the likely disease and tells you what to do today. | ఫోటో తీయండి. తెగులు ఏదై ఉండవచ్చో, ఈరోజు ఏం చేయాలో మీ ఫోన్ చెబుతుంది. |
+| `hero.title` | Take a photo. Understand your crop. | ఫోటో తీయండి. మీ పంటను అర్థం చేసుకోండి. |
+| `hero.text` | Choose your crop, photograph one leaf and see possible problems in your language. | మీ పంటను ఎంచుకుని, ఒక ఆకును ఫోటో తీసి, సాధ్యమైన సమస్యలను మీ భాషలో చూడండి. |
 | `trust.free` | Free | ఉచితం |
 | `trust.signal` | Works without signal | సిగ్నల్ లేకున్నా పనిచేస్తుంది |
 | `trust.photos` | Photos stay on your phone | ఫోటోలు మీ ఫోన్‌లోనే ఉంటాయి |
@@ -118,7 +235,6 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `help.officer` | Your local agriculture officer | మీ ప్రాంత వ్యవసాయ అధికారి |
 | `help.officerText` | Show them the leaf, your photo and the answer the app gave. | ఆకును, మీ ఫోటోను, యాప్ ఇచ్చిన సమాధానాన్ని చూపించండి. |
 | `home.how` | Four steps, shown with real screens | నాలుగు దశలు, యాప్ స్క్రీన్‌లతో |
-| `home.crops` | Every crop and disease it knows | యాప్‌కు తెలిసిన అన్ని పంటలు, తెగుళ్లు |
 | `home.accuracy` | How we tested it, and where it goes wrong | ఎలా పరీక్షించాం, ఎక్కడ తప్పుతుంది |
 | `screen.1` | App screen: choosing the crop | యాప్ స్క్రీన్: పంటను ఎంచుకోవడం |
 | `screen.2` | App screen: fitting the leaf in the square | యాప్ స్క్రీన్: ఆకును చతురస్రంలో అమర్చడం |
@@ -149,7 +265,6 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `acc.old` | Our older model, all leaves | మా పాత మోడల్, అన్ని ఆకులు |
 | `acc.wrong` | It can be wrong | ఇది తప్పు కావచ్చు |
 | `acc.wrongText` | Even a strong match was wrong about 1 time in 7 or 8. Before you spend money on a spray, ask your KVK or agriculture officer. | బలమైన పోలిక కూడా 7 లేదా 8లో సుమారు 1 సారి తప్పింది. మందుపై డబ్బు ఖర్చు చేసే ముందు మీ KVK లేదా వ్యవసాయ అధికారిని అడగండి. |
-| `acc.limits` | What this does not tell you | ఇది ఏం చెప్పదు |
 | `acc.limitsText` | The test photos came from the internet, not from farmers using this app in Indian fields. Results on your phone may differ. | పరీక్ష ఫోటోలు ఇంటర్నెట్ నుంచి వచ్చాయి, భారత పొలాల్లో ఈ యాప్ వాడే రైతుల నుంచి కాదు. మీ ఫోన్‌లో ఫలితాలు వేరుగా ఉండవచ్చు. |
 | `acc.byCrop` | Crop by crop | పంటల వారీగా |
 | `acc.crop` | Crop | పంట |
@@ -169,13 +284,127 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `get.hash` | To check that the file is genuine, compare its SHA-256 code: | ఫైల్ అసలైనదో కాదో చూడటానికి దాని SHA-256 కోడ్‌ను పోల్చండి: |
 | `foot.report` | Report a problem (GitHub) | సమస్యను తెలియజేయండి (GitHub) |
 | `foot.credits` | Photos and sources | ఫోటోలు, మూలాలు |
+| `hero.demo` | Example: the app's own screen for a cotton leaf | ఉదాహరణ: పత్తి ఆకుకు యాప్ చూపిన అసలు తెర |
+| `home.pick` | Which crop do you grow? | మీరు ఏ పంట పండిస్తున్నారు? |
+| `crops.find` | Search for a crop or disease | పంట లేదా తెగులును వెతకండి |
+| `crops.check` | Check this crop | ఈ పంటను తనిఖీ చేయండి |
+| `crops.learn` | Read about its problems | దీని సమస్యల గురించి చదవండి |
+| `crops.only` | The app knows only the problems listed here. A crop can have others. | యాప్‌కు ఇక్కడ ఉన్న సమస్యలు మాత్రమే తెలుసు. పంటకు వేరే సమస్యలు కూడా ఉండవచ్చు. |
+| `acc.q1` | How well did it perform in testing? | పరీక్షల్లో ఇది ఎంత బాగా పనిచేసింది? |
+| `acc.q2` | Where can it make mistakes? | ఇది ఎక్కడ తప్పు చేయవచ్చు? |
+| `acc.q3` | What has not been tested? | ఏది ఇంకా పరీక్షించలేదు? |
+| `acc.source` | Test photos: PlantDoc, a public collection of leaf photos from the internet. | పరీక్ష ఫోటోలు: PlantDoc, ఇంటర్నెట్‌లోని ఆకు ఫోటోల బహిరంగ సేకరణ. |
+| `acc.chance` | These are averages. They do not tell you how likely one answer about your leaf is to be right. | ఇవి సగటులు. మీ ఆకు గురించిన ఒక సమాధానం ఎంత సరైనదో ఇవి చెప్పవు. |
+| `help.ready` | Before you call | కాల్ చేసే ముందు |
+| `help.r1` | Know the crop and how old it is. | పంట పేరు, దాని వయసు తెలుసుకోండి. |
+| `help.r2` | Look at the marks: colour, shape, and which leaves have them. | మచ్చలను చూడండి: రంగు, ఆకారం, ఏ ఆకులపై ఉన్నాయి. |
+| `help.r3` | Remember when it started and what you have already used on the crop. | ఇది ఎప్పుడు మొదలైందో, పంటపై ఇప్పటికే ఏమి వాడారో గుర్తుంచుకోండి. |
+| `get.perm` | The app asks for the camera when you take a photo, and for your approximate location only if you tap it on the weather screen. You can say no to both and still check photos from your gallery. | ఫోటో తీసేటప్పుడు యాప్ కెమెరా అనుమతి అడుగుతుంది. వాతావరణ తెరపై మీరు నొక్కితేనే సుమారు ప్రాంతం అడుగుతుంది. రెండూ వద్దన్నా గ్యాలరీ ఫోటోలను తనిఖీ చేయవచ్చు. |
+
+### App
+
+| Where | English | Translation |
+|---|---|---|
+| `heroTitle` | Check your crop with a photo | ఫోటోతో మీ పంటను తనిఖీ చేయండి |
+| `heroText` | Choose your crop and take a clear photo of one leaf. | మీ పంటను ఎంచుకుని, ఒక ఆకును స్పష్టంగా ఫోటో తీయండి. |
+| `skip` | Skip | దాటవేయండి |
+| `next` | Continue | కొనసాగించండి |
+| `chooseCrop` | Choose crop | పంట ఎంచుకోండి |
+| `change` | Change | మార్చండి |
+| `searchCrop` | Search for a crop | పంటను వెతకండి |
+| `searchGuide` | Search for a disease | తెగులును వెతకండి |
+| `nothing` | Nothing found | ఏమీ దొరకలేదు |
+| `recent` | Used last | గతంలో ఎంచుకున్నవి |
+| `allCrops` | All crops | అన్ని పంటలు |
+| `offline` | No internet. Leaf checks still work. | ఇంటర్నెట్ లేదు. ఆకు తనిఖీ పనిచేస్తుంది. |
+| `camHint` | Fit one leaf inside the frame | ఒక ఆకును చట్రంలో ఉంచండి |
+| `camGood` | Light and focus look fine | వెలుతురు, ఫోకస్ బాగున్నాయి |
+| `camNo` | The camera cannot be used here. Use the phone's own camera or choose a photo. | ఇక్కడ కెమెరా పనిచేయలేదు. ఫోన్ కెమెరా వాడండి లేదా ఫోటో ఎంచుకోండి. |
+| `phoneCam` | Phone camera | ఫోన్ కెమెరా |
+| `torch` | Light | లైట్ |
+| `anywayNote` | The answer will be less reliable. | సమాధానం అంత నమ్మదగినది కాదు. |
+| `possible` | Possible problem | సాధ్యమైన సమస్య |
+| `oneLeaf` | This is about the leaf in the photo, not the whole plant or field. | ఇది ఫోటోలోని ఆకు గురించి మాత్రమే, మొత్తం మొక్క లేదా పొలం గురించి కాదు. |
+| `notSureAlone` | A photo check can be wrong. | ఫోటో తనిఖీ తప్పు కావచ్చు. |
+| `focus` | Where it looked | ఎక్కడ చూసింది |
+| `focusNote` | It does not prove where the disease is. | తెగులు ఎక్కడ ఉందో ఇది నిరూపించదు. |
+| `strength` | Colour strength | రంగు గాఢత |
+| `compare` | Compare | పోల్చండి |
+| `enlarge` | Enlarge photo | ఫోటోను పెద్దది చేయండి |
+| `close` | Close | మూసివేయండి |
+| `learnNote` | This page is for learning. It is not a result for your leaf. | ఈ పేజీ సమాచారం కోసం. ఇది మీ ఆకు ఫలితం కాదు. |
+| `addPhotos` | Add photos | ఫోటోలు జోడించండి |
+| `remove` | Remove | తీసివేయండి |
+| `checkAll` | Check these photos | ఈ ఫోటోలను తనిఖీ చేయండి |
+| `notChecked` | Could not be checked | తనిఖీ చేయలేకపోయింది |
+| `emptyChecks` | Your leaf checks will appear here | మీ ఆకు తనిఖీలు ఇక్కడ కనిపిస్తాయి |
+| `emptyPlan` | Check a leaf first. If a problem is found, its steps are listed here. | ముందు ఒక ఆకును తనిఖీ చేయండి. సమస్య కనిపిస్తే చేయాల్సిన పనులు ఇక్కడ ఉంటాయి. |
+| `byCrop` | By crop | పంటల వారీగా |
+| `byDay` | Checks over time | కాలక్రమంలో తనిఖీలు |
+| `timeline` | Photos of this plant | ఈ మొక్క ఫోటోలు |
+| `timelineNote` | Photos alone cannot show whether a plant is getting better or worse. | మొక్క బాగుపడుతోందా, పాడవుతోందా అనేది ఫోటోలతో మాత్రమే చెప్పలేం. |
+| `plantName` | Name for this plant or field | ఈ మొక్క లేదా పొలం పేరు |
+| `tickNote` | Ticks are your own record. They do not show that the plant is cured. | టిక్‌లు మీ సొంత గుర్తులు మాత్రమే. మొక్క నయమైందని అవి చెప్పవు. |
+| `nextCheck` | Next check | తదుపరి తనిఖీ |
+| `openResult` | See the result | ఫలితం చూడండి |
+| `temp` | Temperature | ఉష్ణోగ్రత |
+| `humid` | Humidity | తేమ |
+| `rainChance` | Chance of rain | వర్షం వచ్చే అవకాశం |
+| `updated` | Updated | నవీకరించినది |
+| `oldWeather` | Saved forecast. It may be out of date, so no advice on timing is shown. | సేవ్ చేసిన అంచనా. ఇది పాతది కావచ్చు, అందుకే సమయం సలహా చూపడం లేదు. |
+| `refresh` | Refresh | తాజా చేయండి |
+| `otherPlace` | Change place | ప్రాంతం మార్చండి |
+| `explore` | Look at the plant in 3D | మొక్కను 3Dలో చూడండి |
+| `drawing` | A drawing of a healthy plant, not a photo | ఆరోగ్యకరమైన మొక్క బొమ్మ, ఫోటో కాదు |
+| `dragHint` | Drag to turn. Pinch to zoom. | తిప్పడానికి లాగండి. పెద్దది చేయడానికి రెండు వేళ్లతో చాపండి. |
+| `wholePlant` | Plant | మొక్క |
+| `leafOnly` | Leaf | ఆకు |
+| `front` | Front | ముందు |
+| `reverse` | Back side | వెనుక |
+| `reset` | Reset | మొదటికి |
+| `full` | Full screen | పూర్తి తెర |
+| `looks` | Appearance | రూపం |
+| `lightLook` | Light | లేత |
+| `darkLook` | Dark | ముదురు |
+| `phoneLook` | Same as phone | ఫోన్ లాగే |
+| `bigText` | Larger text | పెద్ద అక్షరాలు |
+| `lessMotion` | Less movement | తక్కువ కదలిక |
+| `voice` | Voice | స్వరం |
+| `voiceSlow` | Slow | నెమ్మది |
+| `voiceNormal` | Normal | సాధారణం |
+| `yourData` | Your data | మీ డేటా |
+| `saved` | Checks saved on this phone | ఈ ఫోన్‌లో సేవ్ అయిన తనిఖీలు |
+| `delAll` | Delete all checks | అన్ని తనిఖీలు తొలగించండి |
+| `delAllAsk` | Delete every saved check and photo? This cannot be undone. | సేవ్ చేసిన అన్ని తనిఖీలు, ఫోటోలు తొలగించాలా? వీటిని తిరిగి తేలేం. |
+| `cancel` | Cancel | రద్దు చేయండి |
+| `modelVer` | Model version | మోడల్ వెర్షన్ |
+| `report` | Report a problem | సమస్యను తెలియజేయండి |
+| `licences` | Licences | లైసెన్సులు |
+| `crops` | Crops | పంటలు |
+| `problems` | Diseases and problems | తెగుళ్లు, సమస్యలు |
+| `breeze` | Breeze | గాలి |
+| `leafParts` | Parts of the leaf | ఆకు భాగాలు |
+| `partTip` | Tip | కొన |
+| `partEdge` | Edge | అంచు |
+| `partMidrib` | Main vein | ప్రధాన ఈనె |
+| `partVein` | Side veins | పక్క ఈనెలు |
+| `partStalk` | Stalk | కాడ |
+| `realPhotos` | Real photos to compare | పోల్చడానికి నిజమైన ఫోటోలు |
+| `camFar` | Move closer so one leaf fills the frame | ఒక ఆకు చట్రం నిండేలా దగ్గరగా వెళ్లండి |
+| `chkLight` | Light | వెలుతురు |
+| `chkSharp` | Sharpness | స్పష్టత |
+| `voiceHelp` | Voice help | వాయిస్ సాయం |
+| `sideBySide` | Side by side | పక్కపక్కన |
+| `notSaved` | This check could not be saved on the phone. Free some space, then check the leaf again. | ఈ తనిఖీని ఫోన్‌లో సేవ్ చేయలేకపోయాం. కొంత స్థలం ఖాళీ చేసి, ఆకును మళ్ళీ తనిఖీ చేయండి. |
 
 ## தமிழ்
 
-| Where | English | தமிழ் |
+### Website
+
+| Where | English | Translation |
 |---|---|---|
 | `page.title` | Crop Disease Detector: find out what is wrong with the leaf | பயிர் நோய் கண்டறிதல்: இலைக்கு என்ன ஆயிற்று எனக் கண்டறியுங்கள் |
-| `page.desc` | Photograph a sick leaf. Your phone names the likely disease and tells you what to do, without internet. Free, in five languages. | நோயுற்ற இலையைப் படம் எடுங்கள். இணையம் இல்லாமலே சாத்தியமான நோயையும் செய்ய வேண்டியதையும் ஃபோன் சொல்லும். இலவசம், ஐந்து மொழிகளில். |
+| `page.desc` | Photograph a sick leaf. Your phone names the likely disease and tells you what to do, without internet. Free, in five languages. | நோயுற்ற இலையைப் படம் எடுங்கள். இணையம் இல்லாமலே சாத்தியமான நோயையும் செய்ய வேண்டியதையும் போன் சொல்லும். இலவசம், ஐந்து மொழிகளில். |
 | `skip` | Skip to content | நேரடியாக உள்ளடக்கத்துக்குச் செல் |
 | `nav.label` | Main menu | முதன்மைப் பட்டி |
 | `nav.menu` | Menu | பட்டி |
@@ -185,24 +414,23 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `nav.help` | Get help | உதவி |
 | `open` | Open the app | செயலியைத் திற |
 | `android` | Get it for Android | Android-க்குப் பெறுங்கள் |
-| `hero.title` | Find out what is wrong with the leaf | இலைக்கு என்ன ஆயிற்று எனக் கண்டறியுங்கள் |
-| `hero.text` | Photograph it. Your phone names the likely disease and tells you what to do today. | படம் எடுங்கள். சாத்தியமான நோயையும் இன்று செய்ய வேண்டியதையும் ஃபோன் சொல்லும். |
+| `hero.title` | Take a photo. Understand your crop. | படம் எடுங்கள். உங்கள் பயிரைப் புரிந்துகொள்ளுங்கள். |
+| `hero.text` | Choose your crop, photograph one leaf and see possible problems in your language. | பயிரைத் தேர்ந்தெடுத்து, ஓர் இலையைப் படம் எடுத்து, சாத்தியமான பிரச்சனைகளை உங்கள் மொழியில் பாருங்கள். |
 | `trust.free` | Free | இலவசம் |
 | `trust.signal` | Works without signal | சிக்னல் இல்லாமலும் இயங்கும் |
-| `trust.photos` | Photos stay on your phone | படங்கள் உங்கள் ஃபோனிலேயே இருக்கும் |
+| `trust.photos` | Photos stay on your phone | படங்கள் உங்கள் போனிலேயே இருக்கும் |
 | `num.crops` | crops | பயிர்கள் |
 | `num.problems` | diseases and problems | நோய்கள், சிக்கல்கள் |
 | `num.langs` | languages | மொழிகள் |
 | `help.title` | Talk to a person who knows crops | பயிர்களை அறிந்தவரிடம் பேசுங்கள் |
 | `help.text` | You do not need the app for this. | இதற்குச் செயலி தேவையில்லை. |
-| `help.more` | Toll-free from any mobile or landline. Answers in 22 languages. | எந்த மொபைல் அல்லது தரைவழி ஃபோனிலிருந்தும் கட்டணமில்லை. 22 மொழிகளில் பதில். |
+| `help.more` | Toll-free from any mobile or landline. Answers in 22 languages. | எந்த மொபைல் அல்லது தரைவழி போனிலிருந்தும் கட்டணமில்லை. 22 மொழிகளில் பதில். |
 | `help.kvk` | Krishi Vigyan Kendra (KVK) | வேளாண் அறிவியல் நிலையம் (KVK) |
 | `help.kvkText` | Farm science centres with experts who advise farmers. There are {kvks} across India. | இங்குள்ள நிபுணர்கள் விவசாயிகளுக்கு ஆலோசனை தருகிறார்கள். இந்தியா முழுவதும் {kvks} நிலையங்கள் உள்ளன. |
 | `help.kvkLink` | KVKs by state, on the ICAR website | மாநில வாரியாக KVK, ICAR இணையதளத்தில் (ஆங்கிலம்) |
 | `help.officer` | Your local agriculture officer | உங்கள் பகுதி வேளாண் அலுவலர் |
 | `help.officerText` | Show them the leaf, your photo and the answer the app gave. | இலையையும் உங்கள் படத்தையும் செயலி தந்த பதிலையும் காட்டுங்கள். |
 | `home.how` | Four steps, shown with real screens | நான்கு படிகள், செயலியின் திரைகளுடன் |
-| `home.crops` | Every crop and disease it knows | செயலிக்குத் தெரிந்த பயிர்களும் நோய்களும் |
 | `home.accuracy` | How we tested it, and where it goes wrong | எப்படிச் சோதித்தோம், எங்கே தவறுகிறது |
 | `screen.1` | App screen: choosing the crop | செயலித் திரை: பயிரைத் தேர்ந்தெடுத்தல் |
 | `screen.2` | App screen: fitting the leaf in the square | செயலித் திரை: இலையைச் சதுரத்தில் பொருத்துதல் |
@@ -220,7 +448,7 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `how.4t` | What to do now, what to do before next season, and a free number to call. | இப்போது செய்ய வேண்டியது, அடுத்த பருவத்துக்கு முன் செய்ய வேண்டியது, அழைக்க இலவச எண். |
 | `also.title` | What else the app does | செயலி வேறு என்ன செய்யும் |
 | `also.again` | After three days, the app reminds you to look at a sick plant again. | மூன்று நாட்களுக்குப் பிறகு நோயுற்ற செடியை மீண்டும் பார்க்கச் செயலி நினைவூட்டும். |
-| `also.listen` | The phone reads the answer aloud, if it has a voice for your language. | உங்கள் மொழிக்கான குரல் ஃபோனில் இருந்தால், பதிலைப் படித்துக் காட்டும். |
+| `also.listen` | The phone reads the answer aloud, if it has a voice for your language. | உங்கள் மொழிக்கான குரல் போனில் இருந்தால், பதிலைப் படித்துக் காட்டும். |
 | `crops.title` | {crops} crops, {problems} diseases and problems | {crops} பயிர்கள், {problems} நோய்கள், சிக்கல்கள் |
 | `crops.text` | Under each crop: what the app can name, and how well that was tested. | ஒவ்வொரு பயிரின் கீழும்: செயலி எந்த நோய்களைச் சொல்லும், அது எவ்வளவு சோதிக்கப்பட்டது. |
 | `test.out` | Tested on outside photos | வெளிப் படங்களில் சோதிக்கப்பட்டது |
@@ -233,8 +461,7 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `acc.old` | Our older model, all leaves | எங்கள் பழைய மாதிரி, எல்லா இலைகளும் |
 | `acc.wrong` | It can be wrong | இது தவறாகலாம் |
 | `acc.wrongText` | Even a strong match was wrong about 1 time in 7 or 8. Before you spend money on a spray, ask your KVK or agriculture officer. | வலுவான பொருத்தம் கூட 7 அல்லது 8-இல் சுமார் 1 முறை தவறியது. மருந்துக்குப் பணம் செலவிடும் முன் உங்கள் KVK அல்லது வேளாண் அலுவலரைக் கேளுங்கள். |
-| `acc.limits` | What this does not tell you | இது சொல்லாதது |
-| `acc.limitsText` | The test photos came from the internet, not from farmers using this app in Indian fields. Results on your phone may differ. | சோதனைப் படங்கள் இணையத்திலிருந்து வந்தவை, இந்திய வயல்களில் இச்செயலியைப் பயன்படுத்தும் விவசாயிகளிடமிருந்து அல்ல. உங்கள் ஃபோனில் முடிவுகள் மாறலாம். |
+| `acc.limitsText` | The test photos came from the internet, not from farmers using this app in Indian fields. Results on your phone may differ. | சோதனைப் படங்கள் இணையத்திலிருந்து வந்தவை, இந்திய வயல்களில் இச்செயலியைப் பயன்படுத்தும் விவசாயிகளிடமிருந்து அல்ல. உங்கள் போனில் முடிவுகள் மாறலாம். |
 | `acc.byCrop` | Crop by crop | பயிர் வாரியாக |
 | `acc.crop` | Crop | பயிர் |
 | `acc.right` | Right answers | சரியான பதில்கள் |
@@ -244,19 +471,133 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `get.title` | Get the app | செயலியைப் பெறுங்கள் |
 | `get.web` | In the browser | உலாவியில் |
 | `get.webText` | Nothing to install. Open it once with internet and let it finish loading. After that, leaf checks work without signal. | நிறுவ வேண்டியதில்லை. ஒருமுறை இணையத்துடன் திறந்து முழுமையாக ஏற விடுங்கள். அதன் பிறகு இலைச் சோதனை சிக்னல் இல்லாமலும் இயங்கும். |
-| `get.apk` | On an Android phone | Android ஃபோனில் |
+| `get.apk` | On an Android phone | Android போனில் |
 | `get.apkText` | Version {apkVersion}, {apkSize} MB, {apkDate}. Works without signal from the start. | பதிப்பு {apkVersion}, {apkSize} MB, {apkDate}. தொடக்கத்திலிருந்தே சிக்னல் இல்லாமல் இயங்கும். |
 | `get.download` | Download the APK file | APK கோப்பைப் பதிவிறக்குங்கள் |
 | `get.steps` | Installing the Android file | Android கோப்பை நிறுவுதல் |
-| `get.1` | Tap the finished download. The app is not from the Play Store, so the phone asks you first. Allow it for this one browser only. | பதிவிறக்கம் முடிந்ததும் அதைத் தட்டுங்கள். செயலி Play Store-இலிருந்து அல்ல, எனவே ஃபோன் முதலில் கேட்கும். இந்த உலாவிக்கு மட்டும் அனுமதி கொடுங்கள். |
-| `get.2` | Tap Install. Afterwards, turn that permission off again in the phone settings. | Install-ஐத் தட்டுங்கள். பிறகு ஃபோன் அமைப்புகளில் அந்த அனுமதியை மீண்டும் அணைத்துவிடுங்கள். |
+| `get.1` | Tap the finished download. The app is not from the Play Store, so the phone asks you first. Allow it for this one browser only. | பதிவிறக்கம் முடிந்ததும் அதைத் தட்டுங்கள். செயலி Play Store-இலிருந்து அல்ல, எனவே போன் முதலில் கேட்கும். இந்த உலாவிக்கு மட்டும் அனுமதி கொடுங்கள். |
+| `get.2` | Tap Install. Afterwards, turn that permission off again in the phone settings. | Install-ஐத் தட்டுங்கள். பிறகு போன் அமைப்புகளில் அந்த அனுமதியை மீண்டும் அணைத்துவிடுங்கள். |
 | `get.hash` | To check that the file is genuine, compare its SHA-256 code: | கோப்பு உண்மையானதா என அறிய அதன் SHA-256 குறியீட்டை ஒப்பிடுங்கள்: |
 | `foot.report` | Report a problem (GitHub) | சிக்கலைத் தெரிவிக்க (GitHub) |
 | `foot.credits` | Photos and sources | படங்களும் ஆதாரங்களும் |
+| `hero.demo` | Example: the app's own screen for a cotton leaf | எடுத்துக்காட்டு: பருத்தி இலைக்குச் செயலியின் உண்மையான திரை |
+| `home.pick` | Which crop do you grow? | நீங்கள் எந்தப் பயிரை வளர்க்கிறீர்கள்? |
+| `crops.find` | Search for a crop or disease | பயிர் அல்லது நோயைத் தேடுங்கள் |
+| `crops.check` | Check this crop | இந்தப் பயிரைச் சோதியுங்கள் |
+| `crops.learn` | Read about its problems | இதன் சிக்கல்களைப் பற்றிப் படியுங்கள் |
+| `crops.only` | The app knows only the problems listed here. A crop can have others. | இங்கே உள்ள சிக்கல்களை மட்டுமே செயலி அறியும். பயிருக்கு வேறு சிக்கல்களும் இருக்கலாம். |
+| `acc.q1` | How well did it perform in testing? | சோதனையில் இது எவ்வளவு சரியாக இருந்தது? |
+| `acc.q2` | Where can it make mistakes? | இது எங்கே தவறு செய்யலாம்? |
+| `acc.q3` | What has not been tested? | எது இன்னும் சோதிக்கப்படவில்லை? |
+| `acc.source` | Test photos: PlantDoc, a public collection of leaf photos from the internet. | சோதனைப் படங்கள்: PlantDoc, இணையத்தில் உள்ள இலைப் படங்களின் பொதுத் தொகுப்பு. |
+| `acc.chance` | These are averages. They do not tell you how likely one answer about your leaf is to be right. | இவை சராசரிகள். உங்கள் இலைக்கான ஒரு பதில் எவ்வளவு சரி என்பதை இவை சொல்லாது. |
+| `help.ready` | Before you call | அழைப்பதற்கு முன் |
+| `help.r1` | Know the crop and how old it is. | பயிரின் பெயரையும் வயதையும் அறிந்து வையுங்கள். |
+| `help.r2` | Look at the marks: colour, shape, and which leaves have them. | அடையாளங்களைப் பாருங்கள்: நிறம், வடிவம், எந்த இலைகளில் உள்ளன. |
+| `help.r3` | Remember when it started and what you have already used on the crop. | எப்போது தொடங்கியது, பயிருக்கு ஏற்கனவே என்ன பயன்படுத்தினீர்கள் என்பதை நினைவில் வையுங்கள். |
+| `get.perm` | The app asks for the camera when you take a photo, and for your approximate location only if you tap it on the weather screen. You can say no to both and still check photos from your gallery. | படம் எடுக்கும்போது செயலி கேமரா அனுமதி கேட்கும். வானிலைத் திரையில் நீங்கள் தொட்டால் மட்டுமே தோராயமான இடத்தைக் கேட்கும். இரண்டையும் மறுத்தாலும் கேலரிப் படங்களைச் சோதிக்கலாம். |
+
+### App
+
+| Where | English | Translation |
+|---|---|---|
+| `heroTitle` | Check your crop with a photo | படம் எடுத்துப் பயிரைச் சோதியுங்கள் |
+| `heroText` | Choose your crop and take a clear photo of one leaf. | பயிரைத் தேர்ந்தெடுத்து, ஓர் இலையைத் தெளிவாகப் படம் எடுங்கள். |
+| `skip` | Skip | தவிர் |
+| `next` | Continue | தொடரவும் |
+| `chooseCrop` | Choose crop | பயிரைத் தேர்ந்தெடு |
+| `change` | Change | மாற்று |
+| `searchCrop` | Search for a crop | பயிரைத் தேடு |
+| `searchGuide` | Search for a disease | நோயைத் தேடு |
+| `nothing` | Nothing found | எதுவும் கிடைக்கவில்லை |
+| `recent` | Used last | முன்பு தேர்ந்தெடுத்தவை |
+| `allCrops` | All crops | எல்லாப் பயிர்களும் |
+| `offline` | No internet. Leaf checks still work. | இணையம் இல்லை. இலை சோதனை வேலை செய்யும். |
+| `camHint` | Fit one leaf inside the frame | ஓர் இலையைச் சட்டத்துக்குள் வையுங்கள் |
+| `camGood` | Light and focus look fine | ஒளியும் தெளிவும் சரியாக உள்ளன |
+| `camNo` | The camera cannot be used here. Use the phone's own camera or choose a photo. | இங்கே கேமரா இயங்கவில்லை. போனின் கேமராவைப் பயன்படுத்துங்கள் அல்லது படத்தைத் தேர்ந்தெடுங்கள். |
+| `phoneCam` | Phone camera | போன் கேமரா |
+| `torch` | Light | விளக்கு |
+| `anywayNote` | The answer will be less reliable. | பதில் அவ்வளவு நம்பகமாக இருக்காது. |
+| `possible` | Possible problem | சாத்தியமான பிரச்சனை |
+| `oneLeaf` | This is about the leaf in the photo, not the whole plant or field. | இது படத்தில் உள்ள இலையைப் பற்றியது மட்டுமே; முழுச் செடியையோ வயலையோ பற்றியது அல்ல. |
+| `notSureAlone` | A photo check can be wrong. | படச் சோதனை தவறாக இருக்கலாம். |
+| `focus` | Where it looked | எங்கு பார்த்தது |
+| `focusNote` | It does not prove where the disease is. | நோய் எங்கே உள்ளது என்பதற்கு இது ஆதாரம் அல்ல. |
+| `strength` | Colour strength | நிற அடர்த்தி |
+| `compare` | Compare | ஒப்பிடு |
+| `enlarge` | Enlarge photo | படத்தைப் பெரிதாக்கு |
+| `close` | Close | மூடு |
+| `learnNote` | This page is for learning. It is not a result for your leaf. | இந்தப் பக்கம் தகவலுக்காக. இது உங்கள் இலையின் முடிவு அல்ல. |
+| `addPhotos` | Add photos | படங்களைச் சேர் |
+| `remove` | Remove | நீக்கு |
+| `checkAll` | Check these photos | இந்தப் படங்களைச் சோதி |
+| `notChecked` | Could not be checked | சோதிக்க முடியவில்லை |
+| `emptyChecks` | Your leaf checks will appear here | உங்கள் இலைச் சோதனைகள் இங்கே தோன்றும் |
+| `emptyPlan` | Check a leaf first. If a problem is found, its steps are listed here. | முதலில் ஓர் இலையைச் சோதியுங்கள். பிரச்சனை இருந்தால் செய்ய வேண்டியவை இங்கே இருக்கும். |
+| `byCrop` | By crop | பயிர் வாரியாக |
+| `byDay` | Checks over time | காலவாரியான சோதனைகள் |
+| `timeline` | Photos of this plant | இந்தச் செடியின் படங்கள் |
+| `timelineNote` | Photos alone cannot show whether a plant is getting better or worse. | செடி தேறுகிறதா மோசமாகிறதா என்பதைப் படங்கள் மட்டும் காட்டாது. |
+| `plantName` | Name for this plant or field | இந்தச் செடி அல்லது வயலின் பெயர் |
+| `tickNote` | Ticks are your own record. They do not show that the plant is cured. | குறிகள் உங்கள் சொந்தப் பதிவு. செடி குணமானதாக அவை காட்டாது. |
+| `nextCheck` | Next check | அடுத்த சோதனை |
+| `openResult` | See the result | முடிவைப் பார் |
+| `temp` | Temperature | வெப்பநிலை |
+| `humid` | Humidity | ஈரப்பதம் |
+| `rainChance` | Chance of rain | மழை வாய்ப்பு |
+| `updated` | Updated | புதுப்பித்தது |
+| `oldWeather` | Saved forecast. It may be out of date, so no advice on timing is shown. | சேமித்த முன்னறிவிப்பு. பழையதாக இருக்கலாம்; எனவே நேர ஆலோசனை காட்டப்படவில்லை. |
+| `refresh` | Refresh | புதுப்பி |
+| `otherPlace` | Change place | இடத்தை மாற்று |
+| `explore` | Look at the plant in 3D | செடியை 3D-யில் பார் |
+| `drawing` | A drawing of a healthy plant, not a photo | ஆரோக்கியமான செடியின் ஓவியம், படம் அல்ல |
+| `dragHint` | Drag to turn. Pinch to zoom. | சுழற்ற இழுக்கவும். பெரிதாக்க இரு விரல்களால் விரிக்கவும். |
+| `wholePlant` | Plant | செடி |
+| `leafOnly` | Leaf | இலை |
+| `front` | Front | முன் |
+| `reverse` | Back side | பின் |
+| `reset` | Reset | மீட்டமை |
+| `full` | Full screen | முழுத்திரை |
+| `looks` | Appearance | தோற்றம் |
+| `lightLook` | Light | வெளிர் |
+| `darkLook` | Dark | இருண்ட |
+| `phoneLook` | Same as phone | போன் போலவே |
+| `bigText` | Larger text | பெரிய எழுத்து |
+| `lessMotion` | Less movement | குறைந்த அசைவு |
+| `voice` | Voice | குரல் |
+| `voiceSlow` | Slow | மெதுவாக |
+| `voiceNormal` | Normal | இயல்பு |
+| `yourData` | Your data | உங்கள் தரவு |
+| `saved` | Checks saved on this phone | இந்தப் போனில் சேமித்த சோதனைகள் |
+| `delAll` | Delete all checks | எல்லாச் சோதனைகளையும் நீக்கு |
+| `delAllAsk` | Delete every saved check and photo? This cannot be undone. | சேமித்த எல்லாச் சோதனைகளையும் படங்களையும் நீக்கவா? மீட்க முடியாது. |
+| `cancel` | Cancel | ரத்து செய் |
+| `modelVer` | Model version | மாதிரிப் பதிப்பு |
+| `report` | Report a problem | பிரச்சனையைத் தெரிவி |
+| `licences` | Licences | உரிமங்கள் |
+| `crops` | Crops | பயிர்கள் |
+| `problems` | Diseases and problems | நோய்கள், சிக்கல்கள் |
+| `breeze` | Breeze | காற்று |
+| `leafParts` | Parts of the leaf | இலையின் பாகங்கள் |
+| `partTip` | Tip | நுனி |
+| `partEdge` | Edge | ஓரம் |
+| `partMidrib` | Main vein | நடு நரம்பு |
+| `partVein` | Side veins | பக்க நரம்புகள் |
+| `partStalk` | Stalk | காம்பு |
+| `realPhotos` | Real photos to compare | ஒப்பிட உண்மையான படங்கள் |
+| `camFar` | Move closer so one leaf fills the frame | அருகில் செல்லுங்கள், ஒரு இலை சட்டத்தை நிரப்ப வேண்டும் |
+| `chkLight` | Light | வெளிச்சம் |
+| `chkSharp` | Sharpness | தெளிவு |
+| `voiceHelp` | Voice help | குரல் உதவி |
+| `sideBySide` | Side by side | அருகருகே |
+| `notSaved` | This check could not be saved on the phone. Free some space, then check the leaf again. | இந்தச் சோதனையை போனில் சேமிக்க முடியவில்லை. சிறிது இடத்தைக் காலி செய்து, இலையை மீண்டும் சோதியுங்கள். |
 
 ## ಕನ್ನಡ
 
-| Where | English | ಕನ್ನಡ |
+### Website
+
+| Where | English | Translation |
 |---|---|---|
 | `page.title` | Crop Disease Detector: find out what is wrong with the leaf | ಬೆಳೆ ರೋಗ ಪತ್ತೆ: ಎಲೆಗೆ ಏನಾಗಿದೆ ಎಂದು ತಿಳಿಯಿರಿ |
 | `page.desc` | Photograph a sick leaf. Your phone names the likely disease and tells you what to do, without internet. Free, in five languages. | ರೋಗ ತಗುಲಿದ ಎಲೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೇ ಫೋನ್ ಸಂಭವನೀಯ ರೋಗ ಮತ್ತು ಮಾಡಬೇಕಾದ್ದನ್ನು ಹೇಳುತ್ತದೆ. ಉಚಿತ, ಐದು ಭಾಷೆಗಳಲ್ಲಿ. |
@@ -269,8 +610,8 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `nav.help` | Get help | ಸಹಾಯ |
 | `open` | Open the app | ಆ್ಯಪ್ ತೆರೆಯಿರಿ |
 | `android` | Get it for Android | Android ಗಾಗಿ ಪಡೆಯಿರಿ |
-| `hero.title` | Find out what is wrong with the leaf | ಎಲೆಗೆ ಏನಾಗಿದೆ ಎಂದು ತಿಳಿಯಿರಿ |
-| `hero.text` | Photograph it. Your phone names the likely disease and tells you what to do today. | ಫೋಟೋ ತೆಗೆಯಿರಿ. ಸಂಭವನೀಯ ರೋಗ ಮತ್ತು ಇಂದು ಮಾಡಬೇಕಾದ್ದನ್ನು ಫೋನ್ ಹೇಳುತ್ತದೆ. |
+| `hero.title` | Take a photo. Understand your crop. | ಫೋಟೋ ತೆಗೆಯಿರಿ. ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ. |
+| `hero.text` | Choose your crop, photograph one leaf and see possible problems in your language. | ನಿಮ್ಮ ಬೆಳೆ ಆರಿಸಿ, ಒಂದು ಎಲೆಯ ಫೋಟೋ ತೆಗೆದು, ಸಂಭವನೀಯ ಸಮಸ್ಯೆಗಳನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ನೋಡಿ. |
 | `trust.free` | Free | ಉಚಿತ |
 | `trust.signal` | Works without signal | ಸಿಗ್ನಲ್ ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ |
 | `trust.photos` | Photos stay on your phone | ಫೋಟೋಗಳು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ |
@@ -286,7 +627,6 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `help.officer` | Your local agriculture officer | ನಿಮ್ಮ ಪ್ರದೇಶದ ಕೃಷಿ ಅಧಿಕಾರಿ |
 | `help.officerText` | Show them the leaf, your photo and the answer the app gave. | ಎಲೆ, ನಿಮ್ಮ ಫೋಟೋ ಮತ್ತು ಆ್ಯಪ್ ನೀಡಿದ ಉತ್ತರವನ್ನು ತೋರಿಸಿ. |
 | `home.how` | Four steps, shown with real screens | ನಾಲ್ಕು ಹಂತ, ಆ್ಯಪ್‌ನ ನಿಜವಾದ ಪರದೆಗಳೊಂದಿಗೆ |
-| `home.crops` | Every crop and disease it knows | ಆ್ಯಪ್‌ಗೆ ಗೊತ್ತಿರುವ ಎಲ್ಲ ಬೆಳೆ ಮತ್ತು ರೋಗಗಳು |
 | `home.accuracy` | How we tested it, and where it goes wrong | ಹೇಗೆ ಪರೀಕ್ಷಿಸಿದೆವು, ಎಲ್ಲಿ ತಪ್ಪುತ್ತದೆ |
 | `screen.1` | App screen: choosing the crop | ಆ್ಯಪ್ ಪರದೆ: ಬೆಳೆ ಆರಿಸುವುದು |
 | `screen.2` | App screen: fitting the leaf in the square | ಆ್ಯಪ್ ಪರದೆ: ಎಲೆಯನ್ನು ಚೌಕದಲ್ಲಿ ಹೊಂದಿಸುವುದು |
@@ -317,7 +657,6 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `acc.old` | Our older model, all leaves | ನಮ್ಮ ಹಳೆಯ ಮಾದರಿ, ಎಲ್ಲ ಎಲೆಗಳು |
 | `acc.wrong` | It can be wrong | ಇದು ತಪ್ಪಾಗಬಹುದು |
 | `acc.wrongText` | Even a strong match was wrong about 1 time in 7 or 8. Before you spend money on a spray, ask your KVK or agriculture officer. | ಬಲವಾದ ಹೊಂದಾಣಿಕೆ ಕೂಡ 7 ಅಥವಾ 8ರಲ್ಲಿ ಸುಮಾರು 1 ಬಾರಿ ತಪ್ಪಾಗಿತ್ತು. ಔಷಧಿಗೆ ಹಣ ಖರ್ಚು ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ KVK ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಕೇಳಿ. |
-| `acc.limits` | What this does not tell you | ಇದು ಏನನ್ನು ಹೇಳುವುದಿಲ್ಲ |
 | `acc.limitsText` | The test photos came from the internet, not from farmers using this app in Indian fields. Results on your phone may differ. | ಪರೀಕ್ಷೆಯ ಫೋಟೋಗಳು ಇಂಟರ್ನೆಟ್‌ನಿಂದ ಬಂದವು, ಭಾರತದ ಹೊಲಗಳಲ್ಲಿ ಈ ಆ್ಯಪ್ ಬಳಸುವ ರೈತರಿಂದಲ್ಲ. ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಫಲಿತಾಂಶ ಬೇರೆ ಇರಬಹುದು. |
 | `acc.byCrop` | Crop by crop | ಬೆಳೆವಾರು ಫಲಿತಾಂಶ |
 | `acc.crop` | Crop | ಬೆಳೆ |
@@ -337,3 +676,115 @@ Built from `site/lang/*.json`. When a line is right, move it from `needsReview` 
 | `get.hash` | To check that the file is genuine, compare its SHA-256 code: | ಫೈಲ್ ಅಸಲಿಯೇ ಎಂದು ನೋಡಲು ಅದರ SHA-256 ಕೋಡ್ ಹೋಲಿಸಿ: |
 | `foot.report` | Report a problem (GitHub) | ಸಮಸ್ಯೆ ತಿಳಿಸಿ (GitHub) |
 | `foot.credits` | Photos and sources | ಫೋಟೋ ಮತ್ತು ಮೂಲಗಳು |
+| `hero.demo` | Example: the app's own screen for a cotton leaf | ಉದಾಹರಣೆ: ಹತ್ತಿ ಎಲೆಗೆ ಆ್ಯಪ್‌ನ ನಿಜವಾದ ಪರದೆ |
+| `home.pick` | Which crop do you grow? | ನೀವು ಯಾವ ಬೆಳೆ ಬೆಳೆಯುತ್ತೀರಿ? |
+| `crops.find` | Search for a crop or disease | ಬೆಳೆ ಅಥವಾ ರೋಗ ಹುಡುಕಿ |
+| `crops.check` | Check this crop | ಈ ಬೆಳೆ ಪರೀಕ್ಷಿಸಿ |
+| `crops.learn` | Read about its problems | ಇದರ ಸಮಸ್ಯೆಗಳ ಬಗ್ಗೆ ಓದಿ |
+| `crops.only` | The app knows only the problems listed here. A crop can have others. | ಇಲ್ಲಿರುವ ಸಮಸ್ಯೆಗಳು ಮಾತ್ರ ಆ್ಯಪ್‌ಗೆ ಗೊತ್ತು. ಬೆಳೆಗೆ ಬೇರೆ ಸಮಸ್ಯೆಗಳೂ ಇರಬಹುದು. |
+| `acc.q1` | How well did it perform in testing? | ಪರೀಕ್ಷೆಯಲ್ಲಿ ಇದು ಎಷ್ಟು ಸರಿಯಾಗಿತ್ತು? |
+| `acc.q2` | Where can it make mistakes? | ಇದು ಎಲ್ಲಿ ತಪ್ಪು ಮಾಡಬಹುದು? |
+| `acc.q3` | What has not been tested? | ಯಾವುದನ್ನು ಇನ್ನೂ ಪರೀಕ್ಷಿಸಿಲ್ಲ? |
+| `acc.source` | Test photos: PlantDoc, a public collection of leaf photos from the internet. | ಪರೀಕ್ಷೆಯ ಫೋಟೋಗಳು: PlantDoc, ಇಂಟರ್ನೆಟ್‌ನ ಎಲೆ ಫೋಟೋಗಳ ಸಾರ್ವಜನಿಕ ಸಂಗ್ರಹ. |
+| `acc.chance` | These are averages. They do not tell you how likely one answer about your leaf is to be right. | ಇವು ಸರಾಸರಿಗಳು. ನಿಮ್ಮ ಎಲೆಯ ಒಂದು ಉತ್ತರ ಎಷ್ಟು ಸರಿ ಎಂದು ಇವು ಹೇಳುವುದಿಲ್ಲ. |
+| `help.ready` | Before you call | ಕರೆ ಮಾಡುವ ಮೊದಲು |
+| `help.r1` | Know the crop and how old it is. | ಬೆಳೆಯ ಹೆಸರು ಮತ್ತು ವಯಸ್ಸು ತಿಳಿದಿರಲಿ. |
+| `help.r2` | Look at the marks: colour, shape, and which leaves have them. | ಗುರುತುಗಳನ್ನು ನೋಡಿ: ಬಣ್ಣ, ಆಕಾರ, ಯಾವ ಎಲೆಗಳಲ್ಲಿವೆ. |
+| `help.r3` | Remember when it started and what you have already used on the crop. | ಇದು ಯಾವಾಗ ಶುರುವಾಯಿತು, ಬೆಳೆಗೆ ಈಗಾಗಲೇ ಏನು ಬಳಸಿದ್ದೀರಿ ಎಂದು ನೆನಪಿಡಿ. |
+| `get.perm` | The app asks for the camera when you take a photo, and for your approximate location only if you tap it on the weather screen. You can say no to both and still check photos from your gallery. | ಫೋಟೋ ತೆಗೆಯುವಾಗ ಆ್ಯಪ್ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಕೇಳುತ್ತದೆ. ಹವಾಮಾನ ಪರದೆಯಲ್ಲಿ ನೀವು ಒತ್ತಿದರೆ ಮಾತ್ರ ಅಂದಾಜು ಸ್ಥಳ ಕೇಳುತ್ತದೆ. ಎರಡನ್ನೂ ಬೇಡ ಎಂದರೂ ಗ್ಯಾಲರಿ ಫೋಟೋ ಪರೀಕ್ಷಿಸಬಹುದು. |
+
+### App
+
+| Where | English | Translation |
+|---|---|---|
+| `heroTitle` | Check your crop with a photo | ಫೋಟೋದಿಂದ ನಿಮ್ಮ ಬೆಳೆ ಪರೀಕ್ಷಿಸಿ |
+| `heroText` | Choose your crop and take a clear photo of one leaf. | ನಿಮ್ಮ ಬೆಳೆ ಆರಿಸಿ, ಒಂದು ಎಲೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ. |
+| `skip` | Skip | ಬಿಟ್ಟುಬಿಡಿ |
+| `next` | Continue | ಮುಂದುವರಿಸಿ |
+| `chooseCrop` | Choose crop | ಬೆಳೆ ಆರಿಸಿ |
+| `change` | Change | ಬದಲಿಸಿ |
+| `searchCrop` | Search for a crop | ಬೆಳೆ ಹುಡುಕಿ |
+| `searchGuide` | Search for a disease | ರೋಗ ಹುಡುಕಿ |
+| `nothing` | Nothing found | ಏನೂ ಸಿಗಲಿಲ್ಲ |
+| `recent` | Used last | ಹಿಂದೆ ಆರಿಸಿದ್ದು |
+| `allCrops` | All crops | ಎಲ್ಲಾ ಬೆಳೆಗಳು |
+| `offline` | No internet. Leaf checks still work. | ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಎಲೆ ಪರೀಕ್ಷೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ. |
+| `camHint` | Fit one leaf inside the frame | ಒಂದು ಎಲೆಯನ್ನು ಚೌಕಟ್ಟಿನೊಳಗೆ ಇಡಿ |
+| `camGood` | Light and focus look fine | ಬೆಳಕು ಮತ್ತು ಫೋಕಸ್ ಸರಿಯಾಗಿದೆ |
+| `camNo` | The camera cannot be used here. Use the phone's own camera or choose a photo. | ಇಲ್ಲಿ ಕ್ಯಾಮೆರಾ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ. ಫೋನ್ ಕ್ಯಾಮೆರಾ ಬಳಸಿ ಅಥವಾ ಫೋಟೋ ಆರಿಸಿ. |
+| `phoneCam` | Phone camera | ಫೋನ್ ಕ್ಯಾಮೆರಾ |
+| `torch` | Light | ಲೈಟ್ |
+| `anywayNote` | The answer will be less reliable. | ಉತ್ತರ ಅಷ್ಟು ನಂಬಲರ್ಹವಾಗಿರುವುದಿಲ್ಲ. |
+| `possible` | Possible problem | ಸಂಭವನೀಯ ಸಮಸ್ಯೆ |
+| `oneLeaf` | This is about the leaf in the photo, not the whole plant or field. | ಇದು ಫೋಟೋದಲ್ಲಿರುವ ಎಲೆಯ ಬಗ್ಗೆ ಮಾತ್ರ, ಇಡೀ ಗಿಡ ಅಥವಾ ಹೊಲದ ಬಗ್ಗೆ ಅಲ್ಲ. |
+| `notSureAlone` | A photo check can be wrong. | ಫೋಟೋ ಪರೀಕ್ಷೆ ತಪ್ಪಾಗಬಹುದು. |
+| `focus` | Where it looked | ಎಲ್ಲಿ ನೋಡಿತು |
+| `focusNote` | It does not prove where the disease is. | ರೋಗ ಎಲ್ಲಿದೆ ಎಂಬುದಕ್ಕೆ ಇದು ಪುರಾವೆ ಅಲ್ಲ. |
+| `strength` | Colour strength | ಬಣ್ಣದ ಗಾಢತೆ |
+| `compare` | Compare | ಹೋಲಿಸಿ |
+| `enlarge` | Enlarge photo | ಫೋಟೋ ದೊಡ್ಡದು ಮಾಡಿ |
+| `close` | Close | ಮುಚ್ಚಿ |
+| `learnNote` | This page is for learning. It is not a result for your leaf. | ಈ ಪುಟ ಮಾಹಿತಿಗಾಗಿ. ಇದು ನಿಮ್ಮ ಎಲೆಯ ಫಲಿತಾಂಶ ಅಲ್ಲ. |
+| `addPhotos` | Add photos | ಫೋಟೋ ಸೇರಿಸಿ |
+| `remove` | Remove | ತೆಗೆದುಹಾಕಿ |
+| `checkAll` | Check these photos | ಈ ಫೋಟೋಗಳನ್ನು ಪರೀಕ್ಷಿಸಿ |
+| `notChecked` | Could not be checked | ಪರೀಕ್ಷಿಸಲು ಆಗಲಿಲ್ಲ |
+| `emptyChecks` | Your leaf checks will appear here | ನಿಮ್ಮ ಎಲೆ ಪರೀಕ್ಷೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ |
+| `emptyPlan` | Check a leaf first. If a problem is found, its steps are listed here. | ಮೊದಲು ಒಂದು ಎಲೆ ಪರೀಕ್ಷಿಸಿ. ಸಮಸ್ಯೆ ಕಂಡುಬಂದರೆ ಮಾಡಬೇಕಾದ ಕೆಲಸಗಳು ಇಲ್ಲಿರುತ್ತವೆ. |
+| `byCrop` | By crop | ಬೆಳೆವಾರು |
+| `byDay` | Checks over time | ಕಾಲಕ್ರಮದಲ್ಲಿ ಪರೀಕ್ಷೆಗಳು |
+| `timeline` | Photos of this plant | ಈ ಗಿಡದ ಫೋಟೋಗಳು |
+| `timelineNote` | Photos alone cannot show whether a plant is getting better or worse. | ಗಿಡ ಸುಧಾರಿಸುತ್ತಿದೆಯೇ ಹದಗೆಡುತ್ತಿದೆಯೇ ಎಂದು ಫೋಟೋ ಮಾತ್ರ ಹೇಳುವುದಿಲ್ಲ. |
+| `plantName` | Name for this plant or field | ಈ ಗಿಡ ಅಥವಾ ಹೊಲದ ಹೆಸರು |
+| `tickNote` | Ticks are your own record. They do not show that the plant is cured. | ಗುರುತುಗಳು ನಿಮ್ಮ ಸ್ವಂತ ದಾಖಲೆ. ಗಿಡ ಗುಣವಾಗಿದೆ ಎಂದು ಅವು ತೋರಿಸುವುದಿಲ್ಲ. |
+| `nextCheck` | Next check | ಮುಂದಿನ ಪರೀಕ್ಷೆ |
+| `openResult` | See the result | ಫಲಿತಾಂಶ ನೋಡಿ |
+| `temp` | Temperature | ತಾಪಮಾನ |
+| `humid` | Humidity | ತೇವಾಂಶ |
+| `rainChance` | Chance of rain | ಮಳೆಯ ಸಾಧ್ಯತೆ |
+| `updated` | Updated | ನವೀಕರಿಸಿದ್ದು |
+| `oldWeather` | Saved forecast. It may be out of date, so no advice on timing is shown. | ಉಳಿಸಿದ ಮುನ್ಸೂಚನೆ. ಇದು ಹಳೆಯದಾಗಿರಬಹುದು, ಆದ್ದರಿಂದ ಸಮಯದ ಸಲಹೆ ತೋರಿಸಿಲ್ಲ. |
+| `refresh` | Refresh | ತಾಜಾ ಮಾಡಿ |
+| `otherPlace` | Change place | ಸ್ಥಳ ಬದಲಿಸಿ |
+| `explore` | Look at the plant in 3D | ಗಿಡವನ್ನು 3D ಯಲ್ಲಿ ನೋಡಿ |
+| `drawing` | A drawing of a healthy plant, not a photo | ಆರೋಗ್ಯಕರ ಗಿಡದ ಚಿತ್ರ, ಫೋಟೋ ಅಲ್ಲ |
+| `dragHint` | Drag to turn. Pinch to zoom. | ತಿರುಗಿಸಲು ಎಳೆಯಿರಿ. ದೊಡ್ಡದಾಗಿಸಲು ಎರಡು ಬೆರಳು ಅಗಲಿಸಿ. |
+| `wholePlant` | Plant | ಗಿಡ |
+| `leafOnly` | Leaf | ಎಲೆ |
+| `front` | Front | ಮುಂಭಾಗ |
+| `reverse` | Back side | ಹಿಂಭಾಗ |
+| `reset` | Reset | ಮೊದಲಿನಂತೆ |
+| `full` | Full screen | ಪೂರ್ಣ ಪರದೆ |
+| `looks` | Appearance | ನೋಟ |
+| `lightLook` | Light | ತಿಳಿ |
+| `darkLook` | Dark | ಗಾಢ |
+| `phoneLook` | Same as phone | ಫೋನ್‌ನಂತೆ |
+| `bigText` | Larger text | ದೊಡ್ಡ ಅಕ್ಷರ |
+| `lessMotion` | Less movement | ಕಡಿಮೆ ಚಲನೆ |
+| `voice` | Voice | ಧ್ವನಿ |
+| `voiceSlow` | Slow | ನಿಧಾನ |
+| `voiceNormal` | Normal | ಸಾಮಾನ್ಯ |
+| `yourData` | Your data | ನಿಮ್ಮ ಡೇಟಾ |
+| `saved` | Checks saved on this phone | ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ಪರೀಕ್ಷೆಗಳು |
+| `delAll` | Delete all checks | ಎಲ್ಲಾ ಪರೀಕ್ಷೆ ಅಳಿಸಿ |
+| `delAllAsk` | Delete every saved check and photo? This cannot be undone. | ಉಳಿಸಿದ ಎಲ್ಲಾ ಪರೀಕ್ಷೆ ಮತ್ತು ಫೋಟೋ ಅಳಿಸಬೇಕೆ? ಇವನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗದು. |
+| `cancel` | Cancel | ರದ್ದುಮಾಡಿ |
+| `modelVer` | Model version | ಮಾದರಿ ಆವೃತ್ತಿ |
+| `report` | Report a problem | ಸಮಸ್ಯೆ ತಿಳಿಸಿ |
+| `licences` | Licences | ಪರವಾನಗಿಗಳು |
+| `crops` | Crops | ಬೆಳೆಗಳು |
+| `problems` | Diseases and problems | ರೋಗ ಮತ್ತು ಸಮಸ್ಯೆಗಳು |
+| `breeze` | Breeze | ಗಾಳಿ |
+| `leafParts` | Parts of the leaf | ಎಲೆಯ ಭಾಗಗಳು |
+| `partTip` | Tip | ತುದಿ |
+| `partEdge` | Edge | ಅಂಚು |
+| `partMidrib` | Main vein | ಮುಖ್ಯ ನರ |
+| `partVein` | Side veins | ಪಕ್ಕದ ನರಗಳು |
+| `partStalk` | Stalk | ತೊಟ್ಟು |
+| `realPhotos` | Real photos to compare | ಹೋಲಿಸಲು ನಿಜವಾದ ಫೋಟೋಗಳು |
+| `camFar` | Move closer so one leaf fills the frame | ಹತ್ತಿರ ಹೋಗಿ, ಒಂದು ಎಲೆ ಚೌಕಟ್ಟನ್ನು ತುಂಬಬೇಕು |
+| `chkLight` | Light | ಬೆಳಕು |
+| `chkSharp` | Sharpness | ಸ್ಪಷ್ಟತೆ |
+| `voiceHelp` | Voice help | ಧ್ವನಿ ಸಹಾಯ |
+| `sideBySide` | Side by side | ಅಕ್ಕಪಕ್ಕ |
+| `notSaved` | This check could not be saved on the phone. Free some space, then check the leaf again. | ಈ ಪರೀಕ್ಷೆಯನ್ನು ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಜಾಗ ಖಾಲಿ ಮಾಡಿ, ಎಲೆಯನ್ನು ಮತ್ತೆ ಪರೀಕ್ಷಿಸಿ. |

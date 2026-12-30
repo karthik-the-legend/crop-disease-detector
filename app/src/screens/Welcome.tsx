@@ -1,42 +1,43 @@
-import { ChevronRight, Moon, Sun } from 'lucide-react'
-import { CROPS, ONLY_HEALTHY } from '../diseases'
-import { useT } from '../i18n'
-import { nth, Stage, Words } from '../motion'
+import { useState } from 'react'
+import { CircleCheck, Lock, Volume2 } from 'lucide-react'
+import { make, useT } from '../i18n'
+import { speak } from '../lib/platform'
+import { nth } from '../motion'
 import { LANGS, type Lang } from '../strings'
-import { theme as current } from '../theme'
-import { cropIcon } from './Scan'
+import { Plant } from '../ui'
 
-export const ThemeButton = ({ flip }: { flip: () => void }) => {
-  const L = useT(), I = current() === 'dark' ? Moon : Sun
-  return <button className="icon" onClick={flip} aria-label={L.t('theme')}><I aria-hidden /></button>
-}
-
+/** The phone's own language comes chosen, so most people only press Continue. */
 export function Welcome({ choose }: { choose: (l: Lang) => void }) {
+  const [l, set] = useState<Lang>(() => navigator.languages.map((x) => x.slice(0, 2)).find((x) => LANGS.some((y) => y.code === x)) as Lang ?? 'en')
+  const [mute, setMute] = useState<Lang | null>(null), L = make(l)
+  const hear = async (c: Lang) => { const X = make(c); set(c); setMute(null); if (!(await speak(`${X.t('appName')}. ${X.t('heroText')}`, X.bcp))) setMute(c) }
   return (
-    <main className="welcome">
-      <Stage />
-      <h1 className="r" style={nth(2)}>Crop Disease Detector</h1>
-      <div className="langs">
-        {LANGS.map((l, k) => <button key={l.code} lang={l.code} className="r" style={nth(3 + k)} onClick={() => choose(l.code)}>{l.name}</button>)}
-      </div>
+    <main className="welcome" lang={l}>
+      <div className="brandline r"><img src="./icons/mark.svg" alt="" width="44" height="44" /><b>{L.t('appName')}</b></div>
+      <div className="r" style={nth(1)}><Plant crop="Tomato" /></div>
+      <h1 className="r" style={nth(2)}>{L.t('chooseLang')}</h1>
+      <div className="pick r" style={nth(3)}>{LANGS.map((x) => <div key={x.code} lang={x.code}>
+        <button aria-pressed={x.code === l} onClick={() => { set(x.code); setMute(null) }}>{x.name}{x.code === l && <CircleCheck className="ok" aria-hidden />}</button>
+        <button className="icon" aria-label={`${make(x.code).t('listen')}: ${x.name}`} onClick={() => hear(x.code)}><Volume2 aria-hidden /></button></div>)}</div>
+      {mute && <p className="note" role="status">{make(mute).t('noVoice')}</p>}
+      <button className="go r" style={nth(4)} onClick={() => choose(l)}>{L.t('next')}</button>
     </main>
   )
 }
 
-const BEAMS = [[8, 80, 0], [34, 130, .5], [60, 170, 1.1], [88, 140, .3], [114, 100, .9], [138, 60, 1.5]]
 /** Seen once, after the language is chosen. */
-export function Hello({ next, theme }: { next: (to: string) => void; theme: () => void }) {
-  const L = useT(), all = Object.keys(CROPS).filter((c) => !ONLY_HEALTHY.has(c))
+export function Hello({ next }: { next: (to: string) => void }) {
+  const L = useT()
   return (
     <main className="hello">
-      <header className="r"><div className="crowd">{['Cotton', 'Rice', 'Tomato'].map((c) => <img key={c} src={cropIcon(c)} alt="" width="42" height="42" />)}</div>
-        <b>{['Cotton', 'Rice', 'Tomato'].map(L.crop).join(', ')} +{all.length - 3}</b><ThemeButton flip={theme} /></header>
-      <h1><Words text={L.t('homeTitle')} wait={260} step={120} last /></h1>
-      <p className="r" style={nth(8)}>{L.t('privacy')}</p>
-      <div className="beam" aria-hidden>{BEAMS.map(([left, height, d]) => <i key={left} style={{ left, height, animationDelay: `${d}s` }} />)}</div>
-      {[1, 3, 3, 1].map((n, k) => <img key={k} className={`leaf l${k}`} src={`./plant/${n}.webp`} alt="" />)}
-      <Stage />
-      <button className="cta r" style={nth(8)} onClick={() => next(/^#\/(check|scan)/.test(location.hash) ? 'check' : '')}>{L.t('scan')}<i><ChevronRight aria-hidden /></i></button>
+      <header><button className="text" onClick={() => next('')}>{L.t('skip')}</button></header>
+      <Plant crop="Cotton" alive />
+      <div className="say">
+        <h1 className="r">{L.t('homeTitle')}</h1>
+        <p className="r" style={nth(1)}>{L.t('heroText')}</p>
+        <p className="facts r" style={nth(2)}><Lock aria-hidden />{L.t('privacy')}</p>
+        <button className="go r" style={nth(3)} onClick={() => next('check')}>{L.t('scan')}</button>
+      </div>
     </main>
   )
 }

@@ -6,12 +6,15 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech'
 
 export const native = Capacitor.isNativePlatform()
 
+/** Chosen in Settings. */
+const rate = () => localStorage.getItem('voice') === 'slow' ? 0.65 : 0.9
+
 /** Speak text. Resolves true when finished, false when this device has no such voice. */
 export async function speak(text: string, lang: string): Promise<boolean> {
   if (native) {
     try {
       if (!(await TextToSpeech.isLanguageSupported({ lang })).supported) return false
-      await TextToSpeech.speak({ text, lang, rate: 0.9 })
+      await TextToSpeech.speak({ text, lang, rate: rate() })
       return true
     } catch { return false }
   }
@@ -21,12 +24,13 @@ export async function speak(text: string, lang: string): Promise<boolean> {
     await new Promise((r) => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 800) })
     voices = speechSynthesis.getVoices()
   }
-  const voice = voices.find((v) => v.lang.replace('_', '-').startsWith(lang)) ?? voices.find((v) => v.lang.startsWith(lang.slice(0, 2)))
+  // A voice on the device first: it needs no internet and the words stay here.
+  const own = voices.filter((v) => v.lang.startsWith(lang.slice(0, 2))).sort((a, b) => +!!b.localService - +!!a.localService || +b.lang.replace('_', '-').startsWith(lang) - +a.lang.replace('_', '-').startsWith(lang)), voice = own[0]
   if (!voice) return false
   speechSynthesis.cancel()
   return new Promise((r) => {
     const u = new SpeechSynthesisUtterance(text)
-    u.voice = voice; u.lang = voice.lang; u.rate = 0.9
+    u.voice = voice; u.lang = voice.lang; u.rate = rate()
     u.onend = () => r(true)
     u.onerror = (e) => r(e.error === 'interrupted' || e.error === 'canceled')
     speechSynthesis.speak(u)
@@ -47,6 +51,9 @@ export async function share(title: string, text: string, jpeg: string) {
     }
   } catch { /* closed the share sheet */ }
 }
+
+/** The copy made for sharing goes when checks are deleted. */
+export const dropShared = () => { if (native) Filesystem.deleteFile({ path: 'leaf-check.jpg', directory: Directory.Cache }).catch(() => undefined) }
 
 export function onAndroidBack() {
   if (native) App.addListener('backButton', () => { if (location.hash.length > 2) history.back(); else App.exitApp() })

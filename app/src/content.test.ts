@@ -1,10 +1,17 @@
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ACTIONS } from './actions'
-import { decide, judge, merge, quality, softmax } from './decide'
+import { decide, judge, merge, quality, rank, softmax } from './decide'
 import { hours, spans, type Hourly } from './lib/weather'
 import { CONDITIONS, CROPS, NO_HEALTHY, ONLY_HEALTHY, cropOf } from './diseases'
 import { S } from './strings'
+import { NEW } from './strings-new'
+import { sound, toTensor } from './lib/engine'
+import { replaced } from './lib/replaced'
+import { CROPS_3D, file } from './lib/botany'
+import { chain } from './lib/chain'
+import type { Check } from './lib/store'
 
 const script = [/[A-Za-z]/, /[\u0900-\u097F]/, /[\u0C00-\u0C7F]/, /[\u0B80-\u0BFF]/, /[\u0C80-\u0CFF]/]
 const T = { crop: 0.15, sure: 0.8, likely: 0.5 }
@@ -118,5 +125,70 @@ describe('spray weather', () => {
     expect(at(make({ wind: { 9: 14 } }), 0, 9)).toBe('wind')
     expect(at(make(), 0, 9, '2026-07-01T10:40')).toBeUndefined()
     expect(at(make(), 0, 10, '2026-07-01T10:40')).toBe('good')
+  })
+})
+
+const LOCK = {
+  'src/decide.ts': 'f781ed9a7724b84f',
+  'src/diseases.ts': 'f939a4d8f9dbed6b',
+  'src/actions.ts': 'ba4fc611b80ee123',
+  'src/lib/worker.ts': '0707beebeb1fbc96',
+  'public/model/meta.json': '959a2b3a5ed4204b',
+  'public/model/leaf.onnx': '018ffde27c792239',
+}
+/** A redesign must not touch what the app tells a farmer. If one of these files is changed on purpose, change its hash here in the same commit. */
+describe('model and advice are locked', () => {
+  const sha = (f: string) => createHash('sha256').update(f.endsWith('.onnx') ? readFileSync(f) : readFileSync(f, 'utf8').replaceAll('\r\n', '\n')).digest('hex').slice(0, 16)
+  it.each(Object.entries(LOCK))('%s is unchanged', (f, want) => expect(sha(f)).toBe(want))
+  it('prepares a photo as in training: 3 x 224 x 224, RGB planes, ImageNet mean and spread', () => {
+    const n = 224 * 224, px = new Uint8ClampedArray(n * 4)
+    for (let i = 0; i < n; i++) px.set([255, 0, 128, 255], i * 4)
+    const t = toTensor(px, 224)
+    expect(t.length).toBe(3 * n)
+    expect([t[0], t[n], t[2 * n], t[3 * n - 1]].map((v) => +v.toFixed(4))).toEqual([2.2489, -2.0357, 0.4265, 0.4265])
+  })
+  it('keeps the shipped thresholds, temperature and class order', () => {
+    const m = JSON.parse(readFileSync('public/model/meta.json', 'utf8'))
+    expect(m.version).toBe('2.0'); expect(m.size).toBe(224); expect(m.classes.length).toBe(48)
+    expect(m.temperature).toBeCloseTo(0.9); expect(m.thresholds.sure).toBeCloseTo(0.7); expect(m.thresholds.likely).toBeCloseTo(0.5)
+  })
+})
+
+describe('new in 4.0', () => {
+  it('adds words without replacing an old one', () => {
+    const old = readFileSync('src/strings.ts', 'utf8')
+    for (const k of Object.keys(NEW)) expect(old, k).not.toMatch(new RegExp(`^  ${k}: `, 'm'))
+  })
+  it('has a drawing of the plant and the leaf for every crop it can check', () => {
+    const can = Object.keys(CROPS).filter((c) => !ONLY_HEALTHY.has(c))
+    expect([...CROPS_3D].sort()).toEqual([...can].sort())
+    for (const c of can) for (const e of ['', '-leaf', '-small']) expect(existsSync(`public/botany/${file(c)}${e}.webp`), c + e).toBe(true)
+  })
+  it('joins the checks of one plant and leaves others out', () => {
+    const c = (id: string, at: number, prev?: string) => ({ id, at, prev }) as Check, list = [c('c', 3, 'b'), c('x', 3), c('b', 2, 'a'), c('a', 1)]
+    for (const id of ['a', 'b', 'c']) expect(chain(list, id).map((x) => x.id)).toEqual(['c', 'b', 'a'])
+    expect(chain(list, 'x').map((x) => x.id)).toEqual(['x'])
+  })
+})
+
+describe('audit', () => {
+  const meta = JSON.parse(readFileSync('public/model/meta.json', 'utf8')), told = JSON.parse(readFileSync('../training/results.json', 'utf8')).offered_crops
+  it('broken model numbers are an error, never an answer', () => {
+    expect(() => sound([NaN, 1, 2], 3)).toThrow(); expect(() => sound([Infinity, 1, 2], 3)).toThrow(); expect(() => sound([1, 2], 3)).toThrow(); expect(() => sound(new Float32Array([1, 2, 3]), 3)).not.toThrow()
+  })
+  it('every crop on offer is judged by exactly its own model classes', () => {
+    for (const crop of Object.keys(CROPS)) {
+      const own = meta.classes.filter((c: string) => c.startsWith(`${crop}___`)), r = rank(meta.classes, meta.classes.map(() => 1 / meta.classes.length), crop).ranked.map((x) => x.id)
+      expect(own.length, crop).toBeGreaterThan(0); expect([...r].sort(), crop).toEqual([...own].sort())
+    }
+  })
+  it('the accuracy shown is the accuracy measured', () => {
+    expect([meta.metrics.fieldPhotos, meta.metrics.sickPhotos]).toEqual([told.photos, told.sick])
+    expect(meta.metrics.field).toBeCloseTo(told.right / told.photos, 6); expect(meta.metrics.sick).toBeCloseTo(told.sick_right / told.sick, 6)
+    const once = told.strong / (told.strong - told.strong_right); expect(once).toBeGreaterThan(7); expect(once).toBeLessThan(8)      // the website: "wrong about 1 time in 7 or 8"
+  })
+  it('a later clear answer replaces an old one, an unsure photo does not', () => {
+    const c = (id: string, prev?: string, status = 'sure') => ({ id, prev, status }) as Check
+    expect([...replaced([c('b', 'a'), c('a'), c('d', 'c', 'unsure'), c('c')])]).toEqual(['a'])
   })
 })

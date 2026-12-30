@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { AlarmClock, ChevronRight, ListChecks } from 'lucide-react'
+import { AlarmClock, ChevronRight } from 'lucide-react'
 import { CONDITIONS } from '../diseases'
 import { useT } from '../i18n'
 import { allChecks, saveCheck, type Check } from '../lib/store'
-import { nth, Words } from '../motion'
+import { replaced } from '../lib/replaced'
+import { nth } from '../motion'
+import { CallCard, Plant } from '../ui'
+import { named } from './History'
 import { daysLeft } from './Plant'
-import { CallCard, Steps } from './Result'
-import { DAY } from './Scan'
+import { Steps } from './Result'
+import { CropChips, DAY } from './Scan'
 
 const day = (ms: number) => new Date(ms).toDateString()
 
@@ -14,15 +17,15 @@ const day = (ms: number) => new Date(ms).toDateString()
 export function Plan() {
   const L = useT()
   const [list, setList] = useState<Check[] | null>(null)
-  const [id, setId] = useState<string | null>(null)
+  const [id, setId] = useState<string | null>(null), [crop, setCrop] = useState('')
   useEffect(() => { allChecks().then(setList, () => setList([])) }, [])
   if (!list) return null
-  const sick = list.filter((c) => (c.status === 'sure' || c.status === 'likely') && CONDITIONS[c.ranked[0].id].severity !== 'healthy').slice(0, 6)
-  const c = sick.find((x) => x.id === id) ?? sick[0]
+  const past = replaced(list), every = list.filter((c) => !past.has(c.id) && named(c) && CONDITIONS[c.ranked[0].id].severity !== 'healthy'), crops = [...new Set(every.map((c) => c.crop))]
+  const sick = every.filter((c) => !crop || c.crop === crop).slice(0, 12), c = sick.find((x) => x.id === id) ?? sick[0]
   if (!c) return (
-    <section className="plan"><h1><Words text={L.t('doNow')} wait={100} /></h1>
-      <div className="none r" style={nth(2)}><ListChecks aria-hidden className="dr" /><p>{L.t('noChecks')}. {L.t('noChecksText')}</p><a className="go" href="#/check">{L.t('scan')}</a></div>
-      <div className="r" style={nth(3)}><CallCard /></div></section>
+    <section className="plan"><header className="head full"><h1>{L.t('doNow')}</h1></header>
+      <div className="empty full"><Plant crop="Cotton" /><p>{L.t('emptyPlan')}</p><a className="go" href="#/check">{L.t('scan')}</a></div>
+      <div className="full"><CallCard /></div></section>
   )
   const top = c.ranked[0].id, d = CONDITIONS[top], n = d.now.filter((a) => c.done.includes(a)).length, next = c.at + 3 * DAY
   const toggle = (a: string) => {
@@ -31,15 +34,21 @@ export function Plan() {
   }
   return (
     <section className="plan">
-      <header className="title"><h1><Words text={L.t('doNow')} wait={100} /></h1><span className={`flag ${d.severity} r`} style={nth(2)}>{L.t(d.severity)}</span></header>
-      <ol className="week r" style={nth(1)}>{Array.from({ length: 7 }, (_, k) => { const t = Date.now() + (k - 3) * DAY, x = new Date(t)
-        return <li key={k} aria-current={k === 3 ? 'date' : undefined} className={day(t) === day(next) ? 'next' : list.some((y) => day(y.at) === day(t)) ? 'did' : undefined}>
-          {x.toLocaleDateString(L.bcp, { weekday: 'narrow' })}<b>{x.getDate()}</b></li> })}</ol>
-      {sick.length > 1 && <div className="strip pick r" style={nth(2)}>{sick.map((x) => <button key={x.id} aria-pressed={x.id === c.id} aria-label={`${L.crop(x.crop)}: ${L.name(x.ranked[0].id)}, ${L.date(x.at)}`} onClick={() => setId(x.id)}><img src={x.photo} alt="" width="60" height="60" /></button>)}</div>}
-      <a className="sum r" style={nth(2)} href={`#/result/${c.id}`}><span>{L.crop(c.crop)}<small>{L.date(c.at)}</small></span>
-        <strong>{L.name(top)}</strong><b key={n} aria-label={`${n} / ${d.now.length}`}>{n} / {d.now.length}</b><i><i style={{ width: `${n / d.now.length * 100}%` }} /></i></a>
-      <Steps key={c.id} ids={d.now} done={c.done} toggle={toggle} />
-      <a className="row r" style={nth(8)} href={`#/plant/${c.id}`}><AlarmClock aria-hidden /><span><b>{L.t(daysLeft(c) ? 'follow' : 'again')}</b><small>{L.date(next)}</small></span><ChevronRight aria-hidden /></a>
+      <header className="head full"><h1>{L.t('doNow')}</h1></header>
+      <div className="stack">
+        {crops.length > 1 && <CropChips value={crop} set={(x) => { setCrop(x); setId(null) }} of={crops} all />}
+        {sick.length > 1 && <div className="strip">{sick.map((x) => <button key={x.id} aria-pressed={x.id === c.id} aria-label={`${L.crop(x.crop)}: ${L.name(x.ranked[0].id)}, ${L.date(x.at)}`} onClick={() => setId(x.id)}><img src={x.photo} alt="" width="72" height="72" /></button>)}</div>}
+        <div className="card sum r" key={c.id}>
+          <div className="duo"><img src={c.photo} alt="" width="72" height="72" /><div><h2>{L.name(top)}</h2><small>{L.crop(c.crop)}, {L.date(c.at)}{c.label ? `, ${c.label}` : ''}</small></div></div>
+          <span className={`flag ${d.severity}`}>{L.t(d.severity)}</span>
+          <p className="prog"><b aria-label={`${n} / ${d.now.length}`}>{n} / {d.now.length}</b><progress max={d.now.length} value={n} aria-hidden /></p>
+          <a className="text" href={`#/result/${c.id}`}>{L.t('openResult')}</a></div>
+        <a className={`row r${daysLeft(c) ? '' : ' due'}`} style={nth(2)} href={`#/plant/${c.id}`}><AlarmClock aria-hidden /><span><b>{L.t(daysLeft(c) ? 'nextCheck' : 'again')}</b><small>{L.date(next)}</small></span><ChevronRight aria-hidden /></a>
+        <ol className="week card" aria-label={L.t('nextCheck')}>{Array.from({ length: 7 }, (_, k) => { const t = Date.now() + (k - 3) * DAY, x = new Date(t)
+          return <li key={k} aria-current={k === 3 ? 'date' : undefined} className={day(t) === day(next) ? 'next' : list.some((y) => day(y.at) === day(t)) ? 'did' : undefined}>
+            {x.toLocaleDateString(L.bcp, { weekday: 'narrow' })}<b>{x.getDate()}</b><i aria-hidden /></li> })}</ol>
+      </div>
+      <div className="stack"><Steps key={c.id} ids={d.now} done={c.done} toggle={toggle} /><p className="note">{L.t('tickNote')}</p></div>
     </section>
   )
 }

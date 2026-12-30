@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChartLine, House, ListChecks, ScanLine } from 'lucide-react'
+import { Component, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { BookOpen, CloudSun, History as Past, House, Languages, ListChecks, ScanLine, Settings as Gear, WifiOff } from 'lucide-react'
 import { Lx, make } from './i18n'
-import type { Lang } from './strings'
+import { LANGS, type Lang } from './strings'
+import { CallCard } from './ui'
 import { warm } from './lib/engine'
-import { mount } from './lib/plant'
-import { flip, swap } from './theme'
+import { swap } from './theme'
+import { Explore } from './screens/Explore'
 import { Guide, GuidePage } from './screens/Guide'
 import { History } from './screens/History'
 import { Home } from './screens/Home'
 import { Plan } from './screens/Plan'
 import { Plant } from './screens/Plant'
 import { Result } from './screens/Result'
-import { Scan } from './screens/Scan'
+import { PICK, Scan } from './screens/Scan'
 import { Settings } from './screens/Settings'
 import { Weather } from './screens/Weather'
 import { Hello, Welcome } from './screens/Welcome'
@@ -21,67 +22,73 @@ export const go = (path: string, replace = false) => {
   else location.hash = `/${path}`
 }
 
-/** The tab just pressed: its screen opens as a circle from there. */
-let pressed: { x: number; y: number; t: number } | null = null
-addEventListener('click', (e) => {
-  const a = (e.target as Element).closest?.('.tabs a')
-  if (a) { const r = a.getBoundingClientRect(); pressed = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() } }
-}, true)
-
 function useRoute() {
-  const read = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')
+  const read = () => location.hash.replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x) } catch { return x } })
   const [r, set] = useState(read)
+  // The website links here with a crop already chosen: #/check/Rice
+  if (r[0] === 'check' && PICK.includes(r[1])) { localStorage.setItem('crop', r[1]); r[1] = '' }
   useEffect(() => {
-    const f = () => {
-      swap(() => { set(read()); scrollTo(0, 0) }, pressed && Date.now() - pressed.t < 400 ? pressed : null)
-      pressed = null
-    }
+    const f = () => swap(() => { set(read()); scrollTo(0, 0) })
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])
   return r
 }
+function useOnline() {
+  const [on, set] = useState(navigator.onLine)
+  useEffect(() => { const f = () => set(navigator.onLine); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }, [])
+  return on
+}
+
+/** If a screen breaks, the way home and the phone number must still be there. */
+class Safe extends Component<{ children: ReactNode; text: string; home: string }, { bad: boolean }> {
+  state = { bad: false }
+  static getDerivedStateFromError = () => ({ bad: true })
+  render() { return this.state.bad ? <section className="head"><p className="alert" role="alert">{this.props.text}</p><a className="go" href="#/">{this.props.home}</a><CallCard /></section> : this.props.children }
+}
 
 export function App() {
-  const [lang, setLang] = useState<Lang | null>(() => localStorage.getItem('lang') as Lang | null)
+  const [lang, setLang] = useState<Lang | null>(() => LANGS.find((l) => l.code === localStorage.getItem('lang'))?.code ?? null)
   const [hello, setHello] = useState(false)
-  const [look, setLook] = useState(0)
-  const [page, arg] = useRoute()
+  const [page, arg] = useRoute(), online = useOnline()
   const L = useMemo(() => make(lang ?? 'en'), [lang])
   const choose = (l: Lang) => { localStorage.setItem('lang', l); setLang(l) }
-  const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => { document.documentElement.lang = lang ?? 'en'; document.title = L.t('appName') }, [lang, L])
-  useEffect(() => { warm(); mount(canvas.current); return () => mount(null) }, [])
+  useEffect(() => { warm() }, [])
 
   const tabs = [
     { to: '', on: page === '', icon: House, label: L.t('home') },
     { to: 'check', on: ['check', 'scan', 'add'].includes(page), icon: ScanLine, label: L.t('scan') },
-    { to: 'history', on: page === 'history' || page === 'result', icon: ChartLine, label: L.t('history') },
+    { to: 'history', on: page === 'history' || page === 'result', icon: Past, label: L.t('history') },
     { to: 'plan', on: page === 'plan' || page === 'plant', icon: ListChecks, label: L.t('doNow') },
+  ], wide = [
+    { to: 'guide', on: page === 'guide' || page === 'explore', icon: BookOpen, label: L.t('guide') },
+    { to: 'weather', on: page === 'weather', icon: CloudSun, label: L.t('weather') },
+    { to: 'language', on: page === 'language', icon: Languages, label: L.t('language') },
+    { to: 'settings', on: page === 'settings', icon: Gear, label: L.t('settings') },
   ]
-  const theme = () => flip(() => setLook((n) => n + 1))
+  const tab = (extra = '') => ({ to, on, icon: I, label }: typeof tabs[number]) => <a key={to} className={extra} href={`#/${to}`} aria-current={on ? 'page' : undefined}><I aria-hidden /><span>{label}</span></a>
   return (
     <Lx.Provider value={L}>
-      <canvas ref={canvas} className="plant" aria-hidden />
       {!lang ? <Welcome choose={(l) => swap(() => { choose(l); setHello(true) })} />
-        : hello ? <Hello theme={theme} key={look} next={(to) => { history.replaceState(null, '', `#/${to}`); swap(() => { setHello(false); dispatchEvent(new HashChangeEvent('hashchange')) }) }} />
+        : hello ? <Hello next={(to) => { history.replaceState(null, '', `#/${to}`); swap(() => { setHello(false); dispatchEvent(new HashChangeEvent('hashchange')) }) }} />
         : <div className="shell">
           <nav className="tabs" aria-label={L.t('appName')}>
-            <img className="mark" src="./icons/mark.svg" alt="" width="40" height="40" />
-            {tabs.map(({ to, on, icon: I, label }) => (
-              <a key={to} href={`#/${to}`} aria-current={on ? 'page' : undefined} aria-label={label}><I aria-hidden /><span>{label}</span></a>
-            ))}
+            <div className="brand"><img src="./icons/mark.svg" alt="" width="40" height="40" />{L.t('appName')}</div>
+            {tabs.map(tab())}<hr className="wide" />{wide.map(tab('wide'))}
           </nav>
-          <main key={look}>
-            {page === 'result' && arg ? <Result id={arg} key={arg} />
+          <main>
+            {!online && <p className="net" role="status"><WifiOff aria-hidden />{L.t('offline')}</p>}
+            <Safe key={`${page}/${arg}`} text={L.t('modelFail')} home={L.t('home')}>{page === 'result' && arg ? <Result id={arg} key={arg} />
               : page === 'history' ? <History />
               : page === 'plan' ? <Plan />
               : page === 'plant' && arg ? <Plant id={arg} key={arg} />
-              : page === 'guide' ? (arg ? <GuidePage id={arg} /> : <Guide />)
-              : page === 'settings' ? <Settings lang={lang} choose={choose} theme={theme} />
+              : page === 'guide' ? (arg ? <GuidePage id={arg} key={arg} /> : <Guide />)
+              : page === 'explore' ? <Explore id={arg ?? ''} key={arg} />
+              : page === 'settings' || page === 'language' ? <Settings lang={lang} choose={choose} only={page === 'language'} key={page} />
               : page === 'weather' ? <Weather />
-              : ['check', 'scan', 'add'].includes(page) ? <Scan key={`${page}/${arg}`} follow={page === 'scan' ? arg : undefined} add={page === 'add' ? arg : undefined} />
-              : <Home theme={theme} />}
+              : ['check', 'scan', 'add'].includes(page) ? <Scan key={`${page}/${arg}`} follow={page === 'scan' ? arg : undefined} add={page === 'add' ? arg : undefined} now={page === 'check' && arg === 'camera'} />
+              : <Home />}</Safe>
           </main>
         </div>}
     </Lx.Provider>

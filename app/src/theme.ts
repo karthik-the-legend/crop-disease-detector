@@ -1,31 +1,32 @@
 import { flushSync } from 'react-dom'
-import { heart } from './lib/plant'
 import { still } from './motion'
 
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark' | 'phone'
 declare global { interface Window { Bars?: { dark(on: boolean): void } } }
-const BAR = { light: '#eaf5dc', dark: '#0a130e' }
+const BAR = { light: '#f5f8f1', dark: '#091611' }, system = matchMedia('(prefers-color-scheme: dark)')
 
 /** Light unless chosen otherwise: it is the readable one in sunlight. */
-export const theme = (): Theme => localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
-export function paint(t = theme()) {
-  document.documentElement.dataset.theme = t
+export const theme = (): Theme => { const t = localStorage.getItem('theme'); return t === 'dark' || t === 'phone' ? t : 'light' }
+export const isDark = () => theme() === 'dark' || (theme() === 'phone' && system.matches)
+export const on = (key: 'big' | 'calm') => localStorage.getItem(key) === '1'
+
+/** Put the saved choices on the page. */
+export function paint() {
+  const root = document.documentElement, t = isDark() ? 'dark' : 'light'
+  root.dataset.theme = t
+  root.toggleAttribute('data-calm', on('calm'))
+  if (on('big')) root.dataset.text = 'large'; else delete root.dataset.text
+  // Text size set in the phone itself, measured as drawn (Android enlarges text without telling the page).
+  const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;visibility:hidden;font:1rem/1 sans-serif'; probe.textContent = 'M'
+  root.append(probe); root.toggleAttribute('data-huge', probe.offsetHeight >= 24); probe.remove()
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', BAR[t])
   window.Bars?.dark(t === 'dark')       // Android status and navigation bars (MainActivity)
 }
+system.addEventListener('change', paint)
 
-/** Swap what is on screen. `at` opens the new screen as a circle from that point; otherwise the old one blurs away. */
-export function swap(change: () => void, at?: { x: number; y: number } | null) {
-  const root = document.documentElement
+/** Change what is on screen with a short cross-fade. */
+export function swap(change: () => void) {
   if (!document.startViewTransition || still() || document.hidden) return void flushSync(change)
-  root.classList.toggle('circle', !!at)
-  if (at) { root.style.setProperty('--cx', `${at.x}px`); root.style.setProperty('--cy', `${at.y}px`) }
-  const v = document.startViewTransition(() => flushSync(change))
-  v.finished.finally(() => root.classList.remove('circle'))
-  v.ready.catch(() => undefined)
+  document.startViewTransition(() => flushSync(change)).ready.catch(() => undefined)
 }
-export function flip(redraw: () => void) {
-  const t = theme() === 'dark' ? 'light' : 'dark'
-  localStorage.setItem('theme', t)
-  swap(() => { paint(t); redraw() }, heart() ?? { x: innerWidth / 2, y: innerHeight / 3 })
-}
+export function setTheme(t: Theme) { localStorage.setItem('theme', t); paint() }

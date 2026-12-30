@@ -1,4 +1,5 @@
 import type { L5 } from './actions'
+import { NEW } from './strings-new.ts'
 
 export const LANGS = [
   { code: 'en', name: 'English', bcp: 'en-IN' },
@@ -10,6 +11,7 @@ export const LANGS = [
 export type Lang = (typeof LANGS)[number]['code']
 
 export const S = {
+  ...NEW,
   home: ['Home', 'होम', 'హోమ్', 'முகப்பு', 'ಮುಖಪುಟ'],
   weather: ['Weather', 'मौसम', 'వాతావరణం', 'வானிலை', 'ಹವಾಮಾನ'],
   homeTitle: ['Is a leaf looking sick?', 'क्या पत्ती बीमार दिख रही है?', 'ఆకుకు తెగులు సోకినట్టు ఉందా?', 'இலை நோயுற்றது போல் உள்ளதா?', 'ಎಲೆಗೆ ರೋಗ ಬಂದಂತೆ ಕಾಣುತ್ತಿದೆಯೇ?'],

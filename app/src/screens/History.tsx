@@ -1,90 +1,90 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ScanLine, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronRight, Gauge, Trash2 } from 'lucide-react'
 import { CONDITIONS } from '../diseases'
 import { useT } from '../i18n'
 import { meta, type Meta } from '../lib/engine'
-import { allChecks, removeCheck, saveCheck, type Check } from '../lib/store'
-import { Count, nth, Words } from '../motion'
-import { DAY } from './Scan'
+import { allChecks, removeCheck, restoreCheck, type Check } from '../lib/store'
+import { dropShared } from '../lib/platform'
+import { nth } from '../motion'
+import { Confirm, Plant, Seek, Seg } from '../ui'
+import { CropChips, DAY } from './Scan'
 
-const named = (c: Check) => c.status === 'sure' || c.status === 'likely'
+export const named = (c: Check) => c.status === 'sure' || c.status === 'likely'
 const fine = (c: Check) => CONDITIONS[c.ranked[0].id].severity === 'healthy'
+type Kind = 'well' | 'bad' | 'un'
+const kindOf = (c: Check): Kind => !named(c) ? 'un' : fine(c) ? 'well' : 'bad'
 
 export function CheckRow({ c }: { c: Check }) {
   const L = useT(), d = CONDITIONS[c.ranked[0].id]
-  return <a href={`#/result/${c.id}`}><img src={c.photo} alt="" width="72" height="72" />
-    <span><b>{named(c) ? L.name(c.ranked[0].id) : L.t('notSure')}</b><small>{L.crop(c.crop)}, {L.date(c.at)}</small>
-      {named(c) && <em className={`flag ${d.severity}`}>{L.t(d.severity)}</em>}</span></a>
+  return <a href={`#/result/${c.id}`}><img src={c.photo} alt="" width="84" height="84" />
+    <span><b>{named(c) ? L.name(c.ranked[0].id) : L.t('notSure')}</b><small>{L.crop(c.crop)}, {L.date(c.at)}{c.label ? `, ${c.label}` : ''}</small>
+      {named(c) && !fine(c) && <em className={`flag ${d.severity}`}>{L.t(d.severity)}</em>}</span></a>
 }
 
 export function History() {
   const L = useT()
-  const [list, setList] = useState<Check[] | null>(null)
-  const [gone, setGone] = useState<Check | null>(null)
+  const [list, setList] = useState<Check[] | null>(null), [gone, setGone] = useState<{ c: Check; after: Check[] } | null>(null), [ask, setAsk] = useState<Check | null>(null)
+  const [days, setDays] = useState<'7' | '30' | '90' | 'all'>('30'), [crop, setCrop] = useState(''), [kind, setKind] = useState<Kind | 'all'>('all'), [find, setFind] = useState('')
   const timer = useRef(0)
   const load = () => allChecks().then(setList, () => setList([]))
   useEffect(() => { load(); return () => clearTimeout(timer.current) }, [])
   const drop = async (c: Check) => {
-    await removeCheck(c.id); await load(); setGone(c)
+    const after = await removeCheck(c); dropShared(); await load(); setGone({ c, after })
     clearTimeout(timer.current); timer.current = window.setTimeout(() => setGone(null), 7000)
   }
   if (!list) return null
+  const toast = gone && <div className="toast" role="status">{L.t('deleted')}<button onClick={async () => { await restoreCheck(gone.c, gone.after); setGone(null); load() }}>{L.t('undo')}</button></div>
+  const head = <header className="head full"><h1>{L.t('history')}</h1><p>{L.t('noChecksText')}</p></header>
+  if (!list.length) return <section className="history">{head}<div className="empty full"><Plant crop="Tomato" /><h2>{L.t('emptyChecks')}</h2><a className="go" href="#/check">{L.t('scan')}</a></div><Right />{toast}</section>
+
+  const from = days === 'all' ? 0 : new Date().setHours(24, 0, 0, 0) - +days * DAY, time = list.filter((c) => c.at >= from && (!crop || c.crop === crop)), q = find.trim().toLowerCase()
+  const show = time.filter((c) => (kind === 'all' || kindOf(c) === kind) && (!q || [L.crop(c.crop), named(c) ? L.name(c.ranked[0].id) : L.t('notSure'), c.label ?? ''].some((s) => s.toLowerCase().includes(q))))
+  const own = [...new Set(list.map((c) => c.crop))], count = (k: Kind) => time.filter((c) => kindOf(c) === k).length
   return (
     <section className="history">
-      <header className="head"><h1><Words text={L.t('history')} wait={100} /></h1><p className="r" style={nth(1)}>{L.t('noChecksText')}</p></header>
-      {list.some(named) && <Charts list={list} />}
-      {!list.length && <a className="go r" style={nth(2)} href="#/check">{L.t('scan')}</a>}
+      {head}
+      <div className="full"><Seg label={L.t('byDay')} value={days} set={setDays} of={[['7', L.days(7)], ['30', L.days(30)], ['90', L.days(90)], ['all', L.t('all')]]} /></div>
+      {own.length > 1 && <div className="full"><CropChips value={crop} set={setCrop} of={own} all /></div>}
+      <dl className="stats r"><div><dt>{L.t('history')}</dt><dd>{time.length}</dd></div><div><dt>{L.t('healthy')}</dt><dd>{count('well')}</dd></div><div><dt>{L.t('possible')}</dt><dd>{count('bad')}</dd></div></dl>
+      {time.length > 0 && <Bars key={days + crop} list={time} days={days === 'all' ? Math.max(7, Math.ceil((Date.now() - Math.min(...time.map((c) => c.at))) / DAY)) : +days} />}
+      <div className="full stack">
+        <Seek value={find} set={setFind} label={L.t('searchGuide')} />
+        <div className="chips" role="group" aria-label={L.t('history')}>{([['all', 'all'], ['bad', 'possible'], ['well', 'healthy'], ['un', 'notSure']] as const).map(([k, t]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{L.t(t)}</button>)}</div>
+        {show.length ? <ul className="list">{show.map((c, k) => (
+          <li key={c.id} className="r" style={nth(Math.min(k, 6))}><CheckRow c={c} />
+            <button className="icon" aria-label={`${L.t('del')}: ${L.crop(c.crop)}, ${L.date(c.at)}`} onClick={() => setAsk(c)}><Trash2 aria-hidden /></button></li>))}</ul>
+          : <p role="status">{L.t('nothing')}</p>}
+      </div>
       <Right />
-      <ul>{list.map((c, k) => (
-        <li key={c.id} className="r" style={nth(Math.min(k, 6) + 8)}>
-          <CheckRow c={c} />
-          <button className="icon" aria-label={`${L.t('del')}: ${L.crop(c.crop)}, ${L.date(c.at)}`} onClick={() => drop(c)}><Trash2 aria-hidden /></button>
-        </li>))}</ul>
-      {gone && <div className="toast" role="status">{L.t('deleted')}<button onClick={async () => { await saveCheck(gone); setGone(null); load() }}>{L.t('undo')}</button></div>}
+      {ask && <Confirm title={L.t('del')} text={`${named(ask) ? L.full(ask.ranked[0].id) : L.crop(ask.crop)}, ${L.date(ask.at)}`} yes={L.t('del')} act={() => drop(ask)} close={() => setAsk(null)} />}
+      {toast}
     </section>
   )
 }
 
-const SPAN = [{ days: 7, parts: 7 }, { days: 30, parts: 6 }, { days: 90, parts: 6 }]
-/** This phone's own checks, drawn: the share that looked healthy, and how many leaves were checked. */
-function Charts({ list }: { list: Check[] }) {
-  const L = useT()
-  // Open on the shortest time that has something to show.
-  const [k, setK] = useState(() => Math.max(0, SPAN.findIndex((s) => list.some((c) => named(c) && Date.now() - c.at < s.days * DAY))))
-  const { days, parts } = SPAN[k], wide = days / parts * DAY, end = new Date().setHours(24, 0, 0, 0), start = end - days * DAY
-  const seen = list.filter((c) => c.at >= start), sure = seen.filter(named), ok = sure.filter(fine).length
+/** This phone's own checks, counted. Press a bar for its exact numbers. */
+function Bars({ list, days }: { list: Check[]; days: number }) {
+  const L = useT(), parts = Math.min(days, days === 7 ? 7 : 6), wide = days / parts * DAY, start = new Date().setHours(24, 0, 0, 0) - days * DAY
   const box = Array.from({ length: parts }, (_, i) => {
-    const in_ = seen.filter((c) => Math.floor((c.at - start) / wide) === i), n = in_.filter(named)
-    return { at: start + i * wide, n: in_.length, share: n.length ? n.filter(fine).length / n.length * 100 : null }
+    const in_ = list.filter((c) => Math.min(parts - 1, Math.floor((c.at - start) / wide)) === i), n = (k: Kind) => in_.filter((c) => kindOf(c) === k).length
+    return { at: start + i * wide, n: in_.length, un: n('un'), bad: n('bad'), well: n('well') }
   })
-  const x = (i: number) => 12 + i * 296 / (parts - 1), y = (v: number) => 14 + (100 - v) * .78
-  const pts = box.flatMap((b, i) => b.share === null ? [] : [{ x: x(i), y: y(b.share), v: b.share }])
-  const line = pts.reduce((d, p, i) => { if (!i) return `M${p.x} ${p.y}`; const q = pts[i - 1], m = (q.x + p.x) / 2; return `${d}C${m} ${q.y} ${m} ${p.y} ${p.x} ${p.y}` }, '')
-  const low = pts.length > 1 ? pts.reduce((a, b) => b.v < a.v ? b : a) : null, most = Math.max(1, ...box.map((b) => b.n))
-  const pct = sure.length ? Math.round(ok / sure.length * 100) : 0
+  const [i, set] = useState(() => box.findLastIndex((b) => b.n)), most = Math.max(...box.map((b) => b.n)), b = box[Math.max(0, i)]
+  const span = (x: { at: number }) => wide > DAY ? `${L.date(x.at)} - ${L.date(x.at + wide - DAY)}` : L.date(x.at), order = [['un', 'notSure'], ['bad', 'possible'], ['well', 'healthy']] as const
   return (
-    <div className="charts">
-      <div className="seg r" style={{ ...nth(1), '--k': k } as CSSProperties} role="group"><i aria-hidden />{SPAN.map((s, i) => <button key={s.days} aria-pressed={i === k} onClick={() => setK(i)}>{L.days(s.days)}</button>)}</div>
-      <div className="share r" style={nth(2)}><p>{L.t('healthy')}<b><Count to={pct} /><small>%</small></b></p><span className="chip">{ok} / {sure.length}</span></div>
-      {low && <div className="box r" style={nth(3)}><svg key={k} className="line" viewBox="0 0 320 112" role="img" aria-label={`${L.t('healthy')}: ${box.filter((b) => b.share !== null).map((b) => `${L.date(b.at)} ${Math.round(b.share!)}%`).join(', ')}`}>
-        <path d={line} pathLength={1} />{low.v < 100 && <circle className="low" cx={low.x} cy={low.y} r="5" />}<circle cx={pts.at(-1)!.x} cy={pts.at(-1)!.y} r="5" /></svg>
-        <div className="axis" aria-hidden>{box.map((b) => <span key={b.at}>{new Date(b.at).toLocaleDateString(L.bcp, days === 7 ? { weekday: 'narrow' } : { day: 'numeric', month: 'numeric' })}</span>)}</div></div>}
-      <div className="box count r" style={nth(4)}><ScanLine aria-hidden /><p>{L.t('leavesUsed')}<b><Count to={seen.length} /></b></p>
-        <div className="cols" key={k} aria-hidden>{box.map((b, i) => <i key={b.at} style={{ '--h': b.n / most, '--j': i } as CSSProperties} />)}</div></div>
-    </div>
+    <section className="card r"><h2>{L.t('byDay')}</h2>
+      <div className="bars" role="group" aria-label={L.t('byDay')}>{box.map((x, k) => <button key={x.at} aria-pressed={k === i} aria-label={`${span(x)}: ${x.n}`} onClick={() => set(k)}>
+        <span>{order.map(([o]) => x[o] > 0 && <i key={o} className={o} style={{ height: `${x[o] / most * 100}%` }} />)}</span>{new Date(x.at).toLocaleDateString(L.bcp, days === 7 ? { weekday: 'narrow' } : { day: 'numeric', month: 'numeric' })}</button>)}</div>
+      <div role="status"><p className="note">{span(b)}</p><ul className="key">{[...order].reverse().map(([o, t]) => <li key={o}><i className={o} aria-hidden />{L.t(t)} <b>{b[o]}</b></li>)}</ul></div>
+    </section>
   )
 }
 
-/** How often the app is right, always next to its answers. */
+/** How often the app is right in tests: kept apart from the farmer's own numbers, with the way to the details. */
 function Right() {
-  const L = useT()
-  const [m, setM] = useState<Meta | null>(null)
+  const L = useT(), [m, setM] = useState<Meta | null>(null)
   useEffect(() => { meta().then(setM, () => undefined) }, [])
   if (!m) return null
   const f = Math.round(m.metrics.field * 100), s = Math.round(m.metrics.sick * 100)
-  return (
-    <a className="box right r" style={nth(5)} href="#/settings">
-      <svg viewBox="0 0 120 66" aria-hidden><path d="M10 60A50 50 0 0 1 110 60" /><path d="M10 60A50 50 0 0 1 110 60" pathLength={100} style={{ '--v': `${f} 200` } as CSSProperties} /></svg>
-      <b className="pc">{f}%</b><span><b>{L.t('accuracy')}</b><small>{L.t('accField')}: {f}%, {m.metrics.fieldPhotos} {L.t('photos')}</small><small>{L.t('accSick')}: {s}%, {m.metrics.sickPhotos} {L.t('photos')}</small></span></a>
-  )
+  return <a className="row full right" href="#/settings"><Gauge aria-hidden /><span><b>{L.t('accuracy')}</b><small>{L.t('accField')}: {f}%, {m.metrics.fieldPhotos} {L.t('photos')}</small><small>{L.t('accSick')}: {s}%, {m.metrics.sickPhotos} {L.t('photos')}</small></span><ChevronRight aria-hidden /></a>
 }

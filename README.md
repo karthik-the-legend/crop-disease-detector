@@ -17,7 +17,7 @@ A phone app (installable web app, and an Android APK) that checks a leaf photo *
 6. A refused photo can still be checked, but never as a "strong match". A crop that isn't covered leads to the Kisan Call Centre instead of a wrong answer.
 7. "Good time to spray?" shows rain, wind and midday heat for today and tomorrow. This is the one screen that needs internet: it sends a position rounded to about 10 km to [Open-Meteo](https://open-meteo.com/) (free for non-commercial use, CC BY 4.0).
 
-It also checks many photos of one field, keeps a history on the phone with charts of those checks, gathers the steps for each sick plant in one "Do now" list, reminds the farmer to check a sick plant again, has a light and a dark screen, reads results aloud, and works in English, Hindi, Telugu, Tamil and Kannada. When the backend is reachable, an extra button asks it for the document-grounded advice below (`GET /advice`); only the disease name is sent.
+It also checks many photos of one field, keeps a history on the phone with filters and charts, opens a live camera with a hint about the picture, shows each crop as a plant that can be turned in 3D, gathers the steps for each sick plant in one "Do now" list, reminds the farmer to check a sick plant again, has a light and a dark screen, reads results aloud, and works in English, Hindi, Telugu, Tamil and Kannada. When the backend is reachable, an extra button asks it for the document-grounded advice below (`GET /advice`); only the disease name is sent.
 
 ```bash
 cd app && npm install
@@ -28,6 +28,7 @@ npx impeccable detect <url>  # design checks; axe-core accessibility checks run 
 npm run android              # sync into app/android, then: cd android && ./gradlew assembleDebug
 npm run site                 # the website: puts the app and newest APK into ../site/dist, ready for any static host
 npm run site:test            # website checks (layout, accessibility, links, slow network)
+npm run e2e:model            # 45 photos must get exactly the answers saved in e2e/data/model.json
 node scripts/logo.mjs        # remakes every icon and the opening screen from public/icons/mark.svg
 ```
 

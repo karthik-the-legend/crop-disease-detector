@@ -37,8 +37,12 @@ function call(size: number, input?: Float32Array): Promise<Reply> {
   })
 }
 
+/** True while the model is loading or looking at a leaf: drawings wait. */
+export const busy = () => waiting.size > 0
+
 /** Load model and runtime early, so the first check is quick. */
-export const warm = () => meta().then((m) => call(m.size)).catch(() => undefined)
+export let ready = false
+export const warm = () => meta().then((m) => call(m.size)).then(() => { ready = true }).catch(() => undefined)
 
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225]
 export function toTensor(px: Uint8ClampedArray, size: number): Float32Array {
@@ -56,17 +60,26 @@ function draw(src: CanvasImageSource, side: number) {
   return x.getImageData(0, 0, side, side).data
 }
 
+/** Broken numbers must end as an error, never as an answer: they would otherwise slip past every threshold. */
+export function sound(logits: ArrayLike<number>, classes: number) {
+  if (logits.length !== classes || !Array.from(logits).every(Number.isFinite)) throw new Error('the model gave no usable answer')
+}
+
+/** The photo test alone, for words on screen before the check. The same test `check` starts with. */
+export const inspect = (square: HTMLCanvasElement) => quality(draw(square, 256), 256)
+
 /** Check one square canvas. `anyway` answers even when the photo is poor. */
 export async function check(square: HTMLCanvasElement, crop: string, anyway = false): Promise<Outcome> {
   const issue = quality(draw(square, 256), 256)
   if (issue && !anyway) return { kind: 'issue', issue }
   const m = await meta()
   const r = await call(m.size, toTensor(draw(square, m.size), m.size))
+  sound(r.logits, m.classes.length)
   const own = rank(m.classes, softmax(r.logits, m.temperature), crop)
   const verdict = judge(own, crop, m.thresholds, !!issue)
   const k = m.classes.indexOf(verdict.ranked[0].id)
   const cells = r.cams.length / m.classes.length
-  const raw = Array.from(r.cams.slice(k * cells, (k + 1) * cells), (v) => Math.max(v, 0))
+  const raw = Array.from(r.cams.slice(k * cells, (k + 1) * cells), (v) => v > 0 && v < Infinity ? v : 0)
   const max = Math.max(...raw, 1e-6)
   return { kind: 'ok', verdict, mass: own.mass, soft: !!issue, cam: raw.map((v) => Math.round((v / max) * 100) / 100) }
 }

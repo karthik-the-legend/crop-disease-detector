@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Camera, Check as Tick, CircleCheck, Clock, CloudSun, Eye, ExternalLink, Phone, Plus, Share2, Square, TriangleAlert, Volume2 } from 'lucide-react'
-import { CONDITIONS, NO_HEALTHY, type Severity } from '../diseases'
+import { Camera, Check as Tick, ChevronDown, ChevronRight, CircleCheck, CircleHelp, Clock, CloudSun, Columns2, ExternalLink, Eye, Info, Plus, Share2, TriangleAlert, ZoomIn } from 'lucide-react'
+import { CONDITIONS, NO_HEALTHY } from '../diseases'
 import type { ActionId } from '../actions'
 import { useT, type T } from '../i18n'
-import { nth, Words } from '../motion'
-import { adviceAvailable, getAdvice, hush, share, speak, type Advice } from '../lib/platform'
+import { nth } from '../motion'
+import { adviceAvailable, getAdvice, share, type Advice } from '../lib/platform'
 import { getCheck, saveCheck, type Check } from '../lib/store'
-import { leavesOf } from './Scan'
+import { Bar, CallCard, Listen } from '../ui'
+import { Compare, type Mode } from './Compare'
+import { DAY, leavesOf } from './Scan'
 
 export const refImg = (id: string) => `./ref/${id.replace(/[^A-Za-z_]/g, '')}.webp`
 export const SPRAY = new Set<ActionId>(['fungicide', 'fungicideNow', 'copper', 'neem', 'hopper', 'magnesium'])
@@ -14,27 +16,35 @@ export const PV_ONLINE = (id: string) => !/^(Rice|Cotton)___/.test(id) && !id.en
 
 export function Result({ id }: { id: string }) {
   const L = useT()
-  const [c, setC] = useState<Check | null>(null)
-  const [old, setOld] = useState<Check | null>(null)
-  const [heat, setHeat] = useState(false)
+  const [c, setC] = useState<Check | null | undefined>(), [lost, setLost] = useState(false)
+  const [old, setOld] = useState<Check | null>(null), [view, setView] = useState<Mode | null>(null)
   useEffect(() => {
     getCheck(id).catch(() => undefined).then(async (x) => {
       const last = JSON.parse(sessionStorage.getItem('last') ?? 'null') as Check | null
       const cur = x ?? (last?.id === id ? last : null)
+      setLost(!x && !!cur)
       setC(cur)
       if (cur?.prev) setOld((await getCheck(cur.prev)) ?? null)
     })
-    return hush
   }, [id])
-  if (!c) return null
+  if (c === undefined) return null
+  if (!c) return <section><Bar title={L.t('history')} /><p>{L.t('nothing')}</p><a className="go" href="#/check">{L.t('scan')}</a></section>
 
   const named = c.status === 'sure' || c.status === 'likely'
   const top = c.ranked[0].id, d = CONDITIONS[top]
   const ok = named && d.severity === 'healthy'
   const leaves = leavesOf(c), weak = c.status !== 'sure'
-  const more = leaves.length < 6 && c.status !== 'wrongCrop' && <section className="more">
+  // The photo shown is the first leaf. Its map explains its own answer, so it is offered only when that is also the answer shown.
+  const cam = named && leaves[0].ranked[0].id === top && c.cam.some((v) => v > 0) ? c.cam : undefined
+  const maybe = c.ranked.slice(named ? 1 : 0, 3).filter((r) => !named || r.p > 0.08).map((r) => r.id)
+  const others = c.status === 'unsure' || (named && !ok) ? maybe : [], ids = named ? [top, ...others] : others
+  const steps = named ? ok ? d.later.length ? d.later : d.now : d.now : []
+  const said = named ? [L.t(ok ? 'healthy' : 'possible'), L.full(top), !ok && L.t(d.severity), L.t(c.status as 'sure' | 'likely'), L.t('notSureAlone'), c.soft && L.t('softNote'), NO_HEALTHY.has(c.crop) && L.t('noHealthyNote', c.crop), L.t(ok ? 'guide' : 'doNow'), ...steps.map((a) => L.act(a))]
+    : [L.t('notSure'), c.status === 'unsure' ? L.t('unsureTitle') : L.t('wrongTitle', c.crop), L.t(c.status === 'unsure' ? 'unsureText' : 'wrongText'), ...others.map((i) => L.name(i))]
+  const send = () => share(named ? `${L.t(ok ? 'healthy' : 'possible')}: ${L.full(top)}` : `${L.crop(c.crop)}: ${L.t('notSure')}`, [named && L.t(c.status as 'sure' | 'likely'), ...steps.map((a) => L.act(a))].filter(Boolean).join('\n'), c.photo)
+  const more = leaves.length < 6 && c.status !== 'wrongCrop' && <section className="more stack">
     <p>{L.t('addLeafHint')}</p>
-    <a className={weak ? 'go' : 'alt'} href={`#/add/${c.id}`}><Plus aria-hidden />{L.t('addLeaf')}</a></section>
+    <a className={weak && !named ? 'go' : 'alt'} href={`#/add/${c.id}`}><Plus aria-hidden />{L.t('addLeaf')}</a></section>
   const toggle = (a: string) => {
     const n = { ...c, done: c.done.includes(a) ? c.done.filter((x) => x !== a) : [...c.done, a] }
     setC(n); saveCheck(n).catch(() => undefined)
@@ -42,73 +52,66 @@ export function Result({ id }: { id: string }) {
 
   return (
     <article className="result">
-      <header className="bar">
-        <button className="icon" onClick={() => history.back()} aria-label={L.t('back')}><ArrowLeft /></button>
-        <span>{L.crop(c.crop)}, {L.date(c.at)}</span>
-      </header>
-
-
-      <div className="look">
-        <div className="sq"><img src={c.photo} alt={L.t('yourLeaf')} />{heat && <Heat cam={c.cam} />}{named && !ok && <Pin cam={c.cam} />}</div>
-        <div className="corners" aria-hidden><i /><i /><i /><i /></div>
-        {named && !ok && <button className="seen" aria-pressed={heat} onClick={() => setHeat(!heat)}><Eye aria-hidden />{L.t('heat')}</button>}
+      <Bar title={<>{L.crop(c.crop)} <small>{L.date(c.at)}</small></>}><button className="icon end" onClick={send} aria-label={L.t('share')}><Share2 aria-hidden /></button></Bar>
+      <div className={`look${named ? ' two' : ''}`}>
+        <Shot src={c.photo} name={L.t('yourLeaf')} open={() => setView('leaf')} />
+        {named && <Shot src={refImg(top)} name={L.t('example')} open={() => setView('example')} />}
       </div>
-
-      {named ? <Verdict id={top} title={ok ? L.crop(c.crop) : L.name(top)} status={c.status as 'sure' | 'likely'} sign={L.pick(d.sign)} />
-        : <div className="verdict-card unsure r"><h1>{c.status === 'unsure' ? L.t('unsureTitle') : L.t('wrongTitle', c.crop)}</h1>
-          <p className="sign">{L.t(c.status === 'unsure' ? 'unsureText' : 'wrongText')}</p></div>}
-
+      {view && <Compare photo={c.photo} ids={ids} cam={cam} start={view} close={() => setView(null)} />}
       <div className="say">
-        {heat && <p className="note strong">{L.t('heatNote')}</p>}
-        {named && !ok && <div className="pair r" style={nth(6)}>
-          <figure><img src={c.photo} alt="" /><figcaption>{L.t('yourLeaf')}</figcaption></figure>
-          <figure><img src={refImg(top)} alt={`${L.t('example')}: ${L.name(top)}`} /><figcaption>{L.t('example')}</figcaption></figure></div>}
-        {leaves.length > 1 && <div className="leaves"><b>{L.t('leavesUsed')}: {leaves.length}</b>
-          <div className="strip">{leaves.map((l, i) => <img key={i} src={l.photo} alt="" width="56" height="56" />)}</div></div>}
-        {named ? <>
-          {NO_HEALTHY.has(c.crop) && <p className="note strong">{L.t('noHealthyNote', c.crop)}</p>}
-          {c.soft && <p className="note strong">{L.t('softNote')}</p>}
-          {weak && more}
-          <Tools L={L} top={top} photo={c.photo} />
-          <Steps title={L.t('doNow')} ids={d.now} done={c.done} toggle={toggle} />
-          {!ok && d.now.some((a) => SPRAY.has(a)) && <a className="row" href="#/weather"><CloudSun aria-hidden /><span><b>{L.t('spray')}</b><small>{L.t('sprayHint')}</small></span></a>}
-          {d.later.length > 0 && <Steps title={ok ? L.t('guide') : L.t('doLater')} ids={d.later} done={c.done} toggle={toggle} />}
-        </> : more}
-
-        {old && <section className="then"><h2>{L.t('before')}</h2>
-          <a href={`#/result/${old.id}`}><img src={old.photo} alt="" width="84" height="84" />
-            <span>{old.status === 'sure' || old.status === 'likely' ? L.name(old.ranked[0].id) : L.t('notSure')}<small>{L.date(old.at)}</small></span></a></section>}
-
-        {!weak && more}
-        <a className={weak && c.status !== 'wrongCrop' ? 'alt' : 'go'} href={c.status === 'wrongCrop' ? '#/check' : `#/scan/${c.id}`}><Camera aria-hidden />{L.t(named ? 'follow' : 'retake')}</a>
-
-        {(c.status === 'unsure' || (named && !ok && c.ranked[1]?.p > 0.08)) && (
-          <section className="others"><h2>{L.t('other')}</h2>
-            <ul>{c.ranked.slice(named ? 1 : 0, 3).filter((r) => !named || r.p > 0.08).map((r) => (
-              <li key={r.id}><a href={`#/guide/${encodeURIComponent(r.id)}`}><img src={refImg(r.id)} alt="" width="84" height="84" />
-                <span><b>{L.name(r.id)}</b><small>{L.pick(CONDITIONS[r.id].sign)}</small></span></a></li>))}</ul>
-          </section>)}
-
-        {named && PV_ONLINE(top) && <Online id={top} />}
+        {named ? <Verdict id={top} title={L.name(top)} status={c.status as 'sure' | 'likely'} />
+          : <div className="verdict r"><p className="urgent moderate"><CircleHelp aria-hidden />{L.t('notSure')}</p><h1>{c.status === 'unsure' ? L.t('unsureTitle') : L.t('wrongTitle', c.crop)}</h1>
+            <p>{L.t(c.status === 'unsure' ? 'unsureText' : 'wrongText')}</p></div>}
+        <div className="tools"><Listen text={() => said.filter(Boolean).join('. ')} />
+          {ids.length > 0 && <button className="alt" onClick={() => setView('both')}><Columns2 aria-hidden />{L.t('compare')}</button>}</div>
+        {lost && <p className="alert" role="alert">{L.t('notSaved')}</p>}
+        {c.soft && <p className="alert">{L.t('softNote')}</p>}
+        {named && NO_HEALTHY.has(c.crop) && <p className="alert">{L.t('noHealthyNote', c.crop)}</p>}
+        {named && <Steps title={L.t(ok ? 'guide' : 'doNow')} ids={steps} done={c.done} toggle={toggle} />}
+        {named && !ok && d.now.some((a) => SPRAY.has(a)) && <a className="row" href="#/weather"><CloudSun aria-hidden /><span><b>{L.t('spray')}</b><small>{L.t('sprayHint')}</small></span><ChevronRight aria-hidden /></a>}
+        {others.length > 0 && <section className="others stack"><h2>{L.t('other')}</h2>
+          <ul className="list">{others.map((i) => (
+            <li key={i}><a href={`#/guide/${encodeURIComponent(i)}`}><img src={refImg(i)} alt="" width="84" height="84" />
+              <span><b>{L.name(i)}</b><small>{L.pick(CONDITIONS[i].sign)}</small></span></a></li>))}</ul></section>}
+        {!named && <a className="go" href={c.status === 'wrongCrop' ? '#/check' : `#/scan/${c.id}`}><Camera aria-hidden />{L.t('retake')}</a>}
         {!ok && <CallCard />}
+        {named && <a className="row" href={`#/scan/${c.id}`}><Camera aria-hidden /><span><b>{L.t('follow')}</b>{!ok && <small>{L.t('nextCheck')}: {L.date(c.at + 3 * DAY)}</small>}</span><ChevronRight aria-hidden /></a>}
+        {named && <section className="why card stack"><p><b>{L.t('lookFor')}: </b>{L.pick(d.sign)}</p><p className="note">{L.t('oneLeaf')}</p>
+          {cam && <button className="alt" onClick={() => setView('heat')}><Eye aria-hidden />{L.t('focus')}</button>}</section>}
+        {leaves.length > 1 && <section className="leaves stack"><h3>{L.t('leavesUsed')}: {leaves.length}</h3>
+          <div className="strip">{leaves.map((l, i) => <img key={i} src={l.photo} alt="" width="72" height="72" />)}</div></section>}
+        {more}
+        {old && <section className="then stack"><h2>{L.t('before')}</h2><ul className="list"><li>
+          <a href={`#/result/${old.id}`}><img src={old.photo} alt="" width="84" height="84" />
+            <span><b>{old.status === 'sure' || old.status === 'likely' ? L.name(old.ranked[0].id) : L.t('notSure')}</b><small>{L.date(old.at)}</small></span></a></li></ul></section>}
+        <div>
+          {named && !ok && d.later.length > 0 && <details className="fold"><summary>{L.t('doLater')}<ChevronDown aria-hidden /></summary><Steps ids={d.later} done={c.done} toggle={toggle} /></details>}
+          {named && !ok && <a className="row" href={`#/guide/${encodeURIComponent(top)}`}><Info aria-hidden /><span><b>{L.t('guide')}</b><small>{L.name(top)}</small></span><ChevronRight aria-hidden /></a>}
+        </div>
+        {named && PV_ONLINE(top) && <Online id={top} />}
       </div>
     </article>
   )
 }
 
-const FACE = { critical: TriangleAlert, moderate: Clock, mild: Eye, healthy: CircleCheck }
-/** The answer, readable at arm's length: colour and symbol say how urgent it is before any word is read. */
-export function Verdict({ id, title, status, sign }: { id: string; title: string; status?: 'sure' | 'likely'; sign?: string }) {
+/** A photo that opens large when touched. */
+function Shot({ src, name, open }: { src: string; name: string; open: () => void }) {
   const L = useT()
-  const d = CONDITIONS[id], Face = FACE[d.severity]
+  return <button className="pic" aria-label={`${L.t('enlarge')}: ${name}`} onClick={open}><img src={src} alt="" /><span className="tagged">{name}</span><ZoomIn className="mag" aria-hidden /></button>
+}
+
+const FACE = { critical: TriangleAlert, moderate: Clock, mild: Eye, healthy: CircleCheck }
+/** The answer, readable at arm's length: colour, symbol and words all say how urgent it is. `status` is missing on guide pages. */
+export function Verdict({ id, title, status, sign }: { id: string; title: string; status?: 'sure' | 'likely'; sign?: string }) {
+  const L = useT(), d = CONDITIONS[id], Face = FACE[d.severity], ok = d.severity === 'healthy'
   return (
-    <div className={`verdict-card ${d.severity} r`} style={nth(2)}>
-      <p className="how r" style={nth(4)}><Face aria-hidden />{L.t(d.severity)}</p>
-      <h1><Words text={title} wait={420} /></h1>
-      {sign && <p className="sign"><span className="sr">{L.t('lookFor')}: </span><Words text={sign} wait={620} step={90} /></p>}
-      <div className="r" style={nth(6)}>{(status || d.kind !== 'healthy') && <ul>
-          {status && <li><i className={`bars ${status}`} aria-hidden><i /><i /><i /></i>{L.t(status)}</li>}
-          {d.kind !== 'healthy' && <li>{L.t(d.kind)}</li>}</ul>}</div>
+    <div className={`verdict ${d.severity} r`} style={nth(1)}>
+      {status && !ok && <p className="over">{L.t('possible')}</p>}
+      <h1>{ok ? L.t('healthy') : title}</h1>
+      {!ok && <p className={`urgent ${d.severity}`}><Face aria-hidden />{L.t(d.severity)}</p>}
+      {status && <p className="match"><i className={status} aria-hidden><i className="on" /><i className="on" /><i className={status === 'sure' ? 'on' : ''} /></i><span>{L.t(status)}{status === 'sure' && <small>{L.t('notSureAlone')}</small>}</span></p>}
+      {sign && <p><b>{L.t('lookFor')}: </b>{sign}</p>}
+      {d.kind !== 'healthy' && !status && <p className="flag">{L.t(d.kind)}</p>}
     </div>
   )
 }
@@ -117,36 +120,16 @@ export function Steps({ title, ids, done, toggle }: { title?: string; ids: Actio
   const L = useT()
   return (
     <section className="steps">{title && <h2>{title}</h2>}
-      <ul>{ids.map((a, k) => <li key={a} className="r" style={nth(k * 1.3 + 4)}>{toggle
-        ? <label><input type="checkbox" checked={done!.includes(a)} onChange={() => toggle(a)} /><i><Tick aria-hidden /></i><span><u>{L.act(a)}</u></span></label>
-        : <p>{L.act(a)}</p>}</li>)}</ul>
+      <ol>{ids.map((a, k) => <li key={a}>{toggle
+        ? <label><input type="checkbox" checked={done!.includes(a)} onChange={() => toggle(a)} /><em aria-hidden>{k + 1}</em><span>{L.act(a)}</span><i aria-hidden><Tick /></i></label>
+        : <p><em aria-hidden>{k + 1}</em>{L.act(a)}</p>}</li>)}</ol>
     </section>
   )
 }
 
-export function Tools({ L, top, photo }: { L: T; top: string; photo?: string }) {
-  const [on, setOn] = useState(false)
-  const [mute, setMute] = useState(false)
+export function Tools({ L, top }: { L: T; top: string }) {
   const d = CONDITIONS[top]
-  const steps = d.now.map((a) => L.act(a))
-  const read = async () => {
-    if (on) { hush(); return setOn(false) }
-    setOn(true)
-    setMute(!(await speak([L.full(top), L.t(d.severity as Severity), L.pick(d.sign), L.t('doNow'), ...steps].join('. '), L.bcp)))
-    setOn(false)
-  }
-  return <>
-    <div className="tools">
-      <button className="alt" onClick={read}>{on ? <Square aria-hidden /> : <Volume2 aria-hidden />}{L.t(on ? 'stop' : 'listen')}</button>
-      {photo && <button className="alt" onClick={() => share(L.full(top), steps.join('\n'), photo)}><Share2 aria-hidden />{L.t('share')}</button>}
-    </div>
-    {mute && <p className="note" role="status">{L.t('noVoice')}</p>}
-  </>
-}
-
-export function CallCard() {
-  const L = useT()
-  return <a className="call" href="tel:18001801551"><Phone aria-hidden /><span><b>{L.t('callTitle')}</b><strong>1800-180-1551</strong><small>{L.t('callText')}</small></span></a>
+  return <div className="tools"><Listen text={() => [L.full(top), L.t(d.severity), L.pick(d.sign), L.t('doNow'), ...d.now.map((a) => L.act(a))].join('. ')} /></div>
 }
 
 function Online({ id }: { id: string }) {
@@ -156,10 +139,10 @@ function Online({ id }: { id: string }) {
   useEffect(() => { let live = true; adviceAvailable().then((v) => live && setCan(v)); return () => { live = false } }, [])
   if (!can) return null
   return (
-    <section className="online"><h2>{L.t('more')}</h2>
+    <section className="online card stack"><h2>{L.t('more')}</h2>
       {typeof state === 'object' ? <>
         <p className="long">{state.treatment}</p>
-        {state.sources.length > 0 && <ul>{[...new Set(state.sources.map((s) => `${s.organization ? `${s.organization}: ` : ''}${s.source.replace(/^\d+_|\.pdf$/g, '').replaceAll('_', ' ')}, ${L.t('page')} ${s.page + 1}`))].map((s) => <li key={s}>{s}</li>)}</ul>}
+        {state.sources.length > 0 && <ul className="src note">{[...new Set(state.sources.map((s) => `${s.organization ? `${s.organization}: ` : ''}${s.source.replace(/^\d+_|\.pdf$/g, '').replaceAll('_', ' ')}, ${L.t('page')} ${s.page + 1}`))].map((s) => <li key={s}>{s}</li>)}</ul>}
       </> : <>
         <p>{L.t(state === 'fail' ? 'adviceFail' : 'moreHint')}</p>
         <button className="alt" disabled={state === 'busy'} onClick={() => { set('busy'); getAdvice(id, L.lang).then(set, () => set('fail')) }}>
@@ -167,23 +150,4 @@ function Online({ id }: { id: string }) {
       </>}
     </section>
   )
-}
-
-/** The spot that counted most, on the leaf itself. */
-function Pin({ cam }: { cam: number[] }) {
-  const n = Math.round(Math.sqrt(cam.length)), i = cam.indexOf(Math.max(...cam))
-  return n ? <i className="pin" aria-hidden style={{ left: `${(i % n + .5) / n * 100}%`, top: `${(Math.floor(i / n) + .5) / n * 100}%` }} /> : null
-}
-
-/** Class activation map, drawn by the browser's own image smoothing. */
-function Heat({ cam }: { cam: number[] }) {
-  const n = Math.round(Math.sqrt(cam.length))
-  const draw = (c: HTMLCanvasElement | null) => {
-    const x = c?.getContext('2d')
-    if (!x) return
-    const im = x.createImageData(n, n)
-    cam.forEach((v, i) => im.data.set([255, 200 - 140 * v, 30, 205 * v], i * 4))
-    x.putImageData(im, 0, 0)
-  }
-  return <canvas className="heat" ref={draw} width={n} height={n} aria-hidden />
 }

@@ -2,19 +2,23 @@
   <div class="hero-text">
     <h1>{{hero.title}}</h1>
     <p>{{hero.text}}</p>
-    <div class="acts"><a class="pill deep" href="{{root}}app/">{{open}}</a><a class="pill white" href="{{get}}">{{android}}</a></div>
+    <div class="acts"><a class="pill deep" href="{{root}}app/">{{open}}</a><a class="pill line" href="{{get}}">{{android}}</a></div>
     <ul class="trust"><li>{{trust.free}}</li><li>{{trust.signal}}</li><li>{{trust.photos}}</li></ul>
   </div>
-  <div class="phone">{{!screen:3:eager}}</div>
+  <div class="demo">
+    <div class="bloom" data-crop="Cotton"><img src="{{root}}img/plants/Cotton.webp" alt="" width="440" height="440" loading="lazy" fetchpriority="low"></div>
+    <figure><div class="phone">{{!screen:3:eager}}</div><figcaption>{{hero.demo}}</figcaption></figure>
+  </div>
 </section>
 <section class="facts"><dl>
   <div><dt>{{num.crops}}</dt><dd>{{crops}}</dd></div>
   <div><dt>{{num.problems}}</dt><dd>{{problems}}</dd></div>
   <div><dt>{{num.langs}}</dt><dd>{{langs}}</dd></div>
 </dl></section>
+<section class="garden"><div class="between"><h2>{{home.pick}}</h2><a class="textlink" href="{{cropsPage}}">{{nav.crops}}</a></div><ul>{{!gardenList}}</ul></section>
 <section class="next">
   <a href="{{how}}"><h2>{{nav.how}}</h2><p>{{home.how}}</p></a>
-  <a href="{{cropsPage}}"><h2>{{nav.crops}}</h2><p>{{home.crops}}</p></a>
   <a href="{{accuracy}}"><h2>{{nav.accuracy}}</h2><p>{{home.accuracy}}</p></a>
+  <a href="{{get}}"><h2>{{android}}</h2><p>{{get.apkText}}</p></a>
 </section>
 <section class="last">{{!call}}</section>

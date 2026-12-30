@@ -1,3 +1,4 @@
-<header class="head"><h1>{{crops.title}}</h1><p>{{crops.text}}</p></header>
+<header class="head"><h1>{{crops.title}}</h1><p>{{crops.text}}</p>
+  <label class="find" hidden><span>{{crops.find}}</span><input type="search" autocomplete="off"></label><p class="none" role="status" hidden>{{app.nothing}}</p></header>
 <section class="crops"><ul>{{!cropList}}</ul></section>
-<section class="last"><div class="missing"><h2>{{app.notListed}}</h2><p>{{app.notListedText}}</p></div>{{!call}}</section>
+<section class="last"><div class="missing"><h2>{{app.notListed}}</h2><p>{{app.notListedText}}</p><p>{{crops.only}}</p></div>{{!call}}</section>

@@ -45,6 +45,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The live camera inside the app. Asked for at the first photo; without it the phone's own camera or gallery is used. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- Asked for only when the farmer taps "Use my location" on the spray weather screen. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 </manifest>

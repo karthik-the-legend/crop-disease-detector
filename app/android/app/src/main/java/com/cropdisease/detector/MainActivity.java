@@ -19,9 +19,9 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void dark(boolean on) {
             runOnUiThread(() -> {
-                int c = Color.parseColor(on ? "#0A130E" : "#EAF5DC");
+                int c = Color.parseColor(on ? "#091611" : "#F5F8F1");
                 getWindow().setStatusBarColor(c);
-                getWindow().setNavigationBarColor(c);
+                getWindow().setNavigationBarColor(Color.parseColor(on ? "#11231B" : "#FFFFFF"));
                 WindowInsetsControllerCompat w = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
                 w.setAppearanceLightStatusBars(!on);
                 w.setAppearanceLightNavigationBars(!on);
