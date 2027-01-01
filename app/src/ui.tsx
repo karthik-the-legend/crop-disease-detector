@@ -3,10 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type Re
 import { ArrowLeft, Check as Tick, Minus, Phone, Search, Square, Volume2, X } from 'lucide-react'
 import type { QualityIssue } from './decide'
 import { useT } from './i18n'
-import type { Plant3D } from './lib/botany'
-import { busy } from './lib/engine'
 import { hush, speak } from './lib/platform'
-import { still } from './motion'
 
 declare global { const __APP__: string }
 /** `small`: trimmed, for cards and chips. */
@@ -93,22 +90,8 @@ export function Checks({ see }: { see: QualityIssue | 'far' | 'good' | null }) {
   return <ul className="checks" aria-hidden>{[L.t('chkLight'), L.t('leafOnly'), L.t('chkSharp')].map((w, i) => { const s = i < at ? 'yes' : i === at ? 'no' : ''; return <li key={i} className={s}>{s === 'yes' ? <Tick /> : s ? <X /> : <Minus />}{w}</li> })}</ul>
 }
 
-/** The crop as a drawing. A still picture first; `alive` lets it stir in a breeze for a few seconds, if the phone can draw 3D and has nothing better to do. */
+/** The crop as a drawing. `alive` lets it sway a little and come to rest. A still picture on purpose: building the 3D plant here froze slow phones for seconds. */
 export function Plant({ crop, alive }: { crop: string; alive?: boolean }) {
-  const L = useT(), cv = useRef<HTMLCanvasElement>(null), [live, setLive] = useState(false)
-  useEffect(() => {
-    setLive(false)
-    if (!alive || still() || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
-    let p: Plant3D | null = null, stop = () => {}, gone = false, t = 0
-    const start = async () => {
-      if (busy()) { t = window.setTimeout(start, 700); return } // the leaf model comes first
-      const m = await import('./lib/botany').catch(() => null); if (!m || gone || !cv.current) return
-      p = m.plant3d(cv.current); if (!p) return
-      cv.current.addEventListener('webglcontextlost', () => setLive(false))
-      p.show(crop); p.size(); p.view.yaw = -.35; stop = m.breeze(p, 10, { busy, first: () => setLive(true), done: () => setLive(false) })
-    }
-    t = window.setTimeout(start, 600)
-    return () => { gone = true; clearTimeout(t); stop(); p?.end() }
-  }, [crop, alive])
-  return <div className={`plant${live ? ' live' : ''}`}><img src={plantPic(crop)} alt={alive ? `${L.crop(crop)}. ${L.t('drawing')}` : ''} width="560" height="560" />{alive && <canvas key={crop} ref={cv} aria-hidden />}</div>
+  const L = useT()
+  return <div className={`plant${alive ? ' alive' : ''}`}><img key={crop} src={plantPic(crop)} alt={alive ? `${L.crop(crop)}. ${L.t('drawing')}` : ''} width="560" height="560" decoding="async" /></div>
 }

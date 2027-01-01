@@ -51,11 +51,13 @@ export function Camera({ crop, got, gallery, phone, close }: P) {
     if (state !== 'on') return
     const c = document.createElement('canvas'); c.width = c.height = 256
     const x = c.getContext('2d', { willReadFrequently: true })!
+    // Shrunk first where the video is, so the phone copies a small picture and not a whole frame.
+    const small = document.createElement('canvas'); small.width = small.height = 256; const y = small.getContext('2d')!
     const id = setInterval(() => {
       const v = video.current
       if (!v?.videoWidth) return
       const s = Math.min(v.videoWidth, v.videoHeight) * share()
-      x.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 256, 256)
+      y.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 256, 256); x.drawImage(small, 0, 0)
       const px = x.getImageData(0, 0, 256, 256).data
       setSee(quality(px, 256) ?? (leafShare(px) < .2 ? 'far' : 'good'))
     }, 700)

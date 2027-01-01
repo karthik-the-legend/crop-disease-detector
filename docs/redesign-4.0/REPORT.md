@@ -3,6 +3,23 @@
 30 December 2026. Written after an audit that assumed the earlier work was wrong. Every result below comes from a run on this computer.
 **Nothing here was tested on an Android phone or emulator.** App tests ran in desktop Edge at phone sizes. That is not native Android testing, and automated journeys are not research with farmers.
 
+## Update: version 4.0.1
+
+The rest of this report describes 4.0. Version 4.0.1 (30 December 2026, version code 9) fixes lag. The model, diseases, advice and accuracy figures are unchanged.
+
+Measured in desktop Edge slowed down 6 times, not on a phone:
+
+| | 4.0 | 4.0.1 |
+|---|---|---|
+| Longest freeze after opening | 3.4 to 4.9 s | about 0.6 s |
+| Tapping a tab | 0.14 to 0.43 s | mostly 0.05 to 0.1 s; Scan, first time, about 0.3 s |
+| Freezes in 6 s of camera | about 0.18 s | none |
+| Opening the 3D plant | 0.8 to 1.9 s | 0.1 to 0.3 s |
+
+Tests: unit 36 of 36; app 308 passed, with the `cameras` group failing under heavy computer load and then passing 6 of 6 when run again; 45 of 45 answers identical; APK contents 7 of 7; website 119 of 119.
+
+SHA-256 of `CropDiseaseDetector-4.0.1.apk`: `26370de8609d2c44da1663ef7c188f807d31435e1d3dc141341f9c09b3d161d6`
+
 ## 1. What works
 
 - Leaf check on the device, without internet: 13 crops, 35 diseases and problems, five languages, light and dark.

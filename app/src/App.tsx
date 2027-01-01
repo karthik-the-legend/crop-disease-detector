@@ -1,4 +1,5 @@
 import { Component, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { BookOpen, CloudSun, History as Past, House, Languages, ListChecks, ScanLine, Settings as Gear, WifiOff } from 'lucide-react'
 import { Lx, make } from './i18n'
 import { LANGS, type Lang } from './strings'
@@ -28,7 +29,8 @@ function useRoute() {
   // The website links here with a crop already chosen: #/check/Rice
   if (r[0] === 'check' && PICK.includes(r[1])) { localStorage.setItem('crop', r[1]); r[1] = '' }
   useEffect(() => {
-    const f = () => swap(() => { set(read()); scrollTo(0, 0) })
+    // At once, without a cross-fade: that held the screen still while the next one was drawn.
+    const f = () => { flushSync(() => set(read())); scrollTo(0, 0) }
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])

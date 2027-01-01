@@ -4,6 +4,7 @@ import { CONDITIONS, CROPS, cropOf } from '../diseases'
 import { useT } from '../i18n'
 import type { Plant3D, Spot } from '../lib/botany'
 import { busy } from '../lib/engine'
+import type { grower } from '../lib/grow'
 import { still } from '../motion'
 import type { Key } from '../strings'
 import { Bar, plantPic, Seg } from '../ui'
@@ -16,8 +17,8 @@ const PARTS: [Spot, Key][] = [['tip', 'partTip'], ['edge', 'partEdge'], ['midrib
 export function Explore({ id }: { id: string }) {
   const L = useT(), [crop, setCrop] = useState(id in CROPS ? id : 'Cotton'), [part, setPart] = useState<'plant' | 'leaf'>('plant'), [spot, setSpot] = useState<Spot | null>(null)
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), pin = useRef<HTMLSpanElement>(null), f = useRef(new Map<number, { x: number; y: number }>())
-  const live = useRef({ p: null as Plant3D | null, wake: () => {} }), aim = useRef({ ...HOME, spot: null as Spot | null, wind: false, jump: true })
-  const [can, setCan] = useState<boolean | null>(null), [v, setV] = useState(HOME), [wind, setWind] = useState(() => !still())
+  const live = useRef({ p: null as Plant3D | null, g: null as ReturnType<typeof grower> | null, wake: () => {} }), aim = useRef({ ...HOME, spot: null as Spot | null, wind: false, jump: true })
+  const [can, setCan] = useState<boolean | null>(null), [ready, setReady] = useState(false), [v, setV] = useState(HOME), [wind, setWind] = useState(() => !still())
   const home = { ...HOME, yaw: part === 'leaf' ? 0 : HOME.yaw }
 
   useEffect(() => {
@@ -36,15 +37,21 @@ export function Explore({ id }: { id: string }) {
       if (far > .0008 || blow > .01 || (a.wind && t < until)) raf = requestAnimationFrame(step)
     }
     const wake = () => { until = t + CALM; if (!raf && p) { last = performance.now() - 40; raf = requestAnimationFrame(step) } }
-    import('../lib/botany').then((m) => {
+    Promise.all([import('../lib/botany'), import('../lib/grow')]).then(async ([m, w]) => {
+      if (!gone) await m.prepare(cv.current!)
       if (gone) return
-      p = m.plant3d(cv.current!); live.current = { p, wake }; if (p) ok = m.pace(p); setCan(!!p)
+      p = m.plant3d(cv.current!); live.current = { p, g: p && w.grower(), wake }; if (p) ok = m.pace(p); setCan(p ? null : false); setReady(!!p)
     }, () => setCan(false))
     const lost = () => { p = null; setCan(false) }, c = cv.current!; c.addEventListener('webglcontextlost', lost); document.addEventListener('visibilitychange', wake)
     const o = new ResizeObserver(wake); o.observe(box.current!)
-    return () => { gone = true; cancelAnimationFrame(raf); c.removeEventListener('webglcontextlost', lost); document.removeEventListener('visibilitychange', wake); o.disconnect(); p?.end(); live.current = { p: null, wake: () => {} } }
+    return () => { gone = true; cancelAnimationFrame(raf); c.removeEventListener('webglcontextlost', lost); document.removeEventListener('visibilitychange', wake); o.disconnect(); p?.end(); live.current.g?.end(); live.current = { p: null, g: null, wake: () => {} } }
   }, [])
-  useEffect(() => { if (!can) return; live.current.p!.show(crop, part === 'leaf'); aim.current.jump = true; setSpot(null); setV({ ...home }); live.current.wake() }, [can, crop, part])
+  useEffect(() => {
+    if (!ready || can === false) return
+    let old = false; setSpot(null); setV({ ...home })
+    live.current.g!.get(crop, part === 'leaf').then((d) => { const { p, wake } = live.current; if (old || !p) return; p.put(d); aim.current.jump = true; setCan(true); wake() })
+    return () => { old = true }
+  }, [ready, crop, part])
   useEffect(() => { Object.assign(aim.current, v, { spot, wind }); live.current.wake() }, [v, spot, wind])
 
   const turn = (yaw: number, pitch = 0, k = 1) => setV((o) => ({ yaw: o.yaw + yaw, pitch: Math.min(1.2, Math.max(-.7, o.pitch + pitch)), zoom: Math.min(3.5, Math.max(.8, o.zoom * k)) }))

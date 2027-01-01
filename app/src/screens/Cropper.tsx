@@ -24,12 +24,17 @@ export function Cropper({ photo, start = 1, crop, busy, error, onCheck, onAnyway
     const z = Math.min(5, Math.max(1, n.z)), hw = base / z / 2 / photo.width, hh = base / z / 2 / photo.height
     return { z, x: Math.min(1 - hw, Math.max(hw, n.x)), y: Math.min(1 - hh, Math.max(hh, n.y)) }
   }
-  useEffect(() => {
+  /** Quick while a finger moves it. Always at full quality before it is judged or checked. */
+  const draw = (best: boolean) => {
     const s = base / v.z
     const x = ref.current!.getContext('2d')!
-    x.imageSmoothingQuality = 'high'
+    x.imageSmoothingQuality = best ? 'high' : 'low'
     x.drawImage(photo, v.x * photo.width - s / 2, v.y * photo.height - s / 2, s, s, 0, 0, OUT, OUT)
-    const id = setTimeout(() => ref.current && setSee(inspect(ref.current) ?? 'good'), 250)      // the picture as it will be checked
+  }
+  const best = () => { draw(true); return ref.current! }
+  useEffect(() => {
+    draw(false)
+    const id = setTimeout(() => ref.current && !fingers.current.size && setSee(inspect(best()) ?? 'good'), 250)      // the picture as it will be checked
     return () => clearTimeout(id)
   }, [v, photo, base])
   useEffect(() => { if (error && voiceOn()) speak(error, L.bcp); return hush }, [error, L.bcp])
@@ -48,7 +53,7 @@ export function Cropper({ photo, start = 1, crop, busy, error, onCheck, onAnyway
       y: p.y - ((now.y - old.y) / view) * (base / p.z / photo.height) / f.size,
     }))
   }
-  const lift = (e: React.PointerEvent) => fingers.current.delete(e.pointerId)
+  const lift = (e: React.PointerEvent) => { if (fingers.current.delete(e.pointerId)) setV((p) => ({ ...p })) }
   const nudge = (e: React.KeyboardEvent) => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
     if (!d) return
@@ -71,10 +76,10 @@ export function Cropper({ photo, start = 1, crop, busy, error, onCheck, onAnyway
         <div role="status">{busy && <p className="busy"><b>{busy}</b><progress aria-label={busy} /></p>}</div>
         {!busy && <Checks see={see} />}
         {error ? <div className="alert"><p role="alert">{error}</p>
-          {onAnyway && !busy && <><button className="text" onClick={() => onAnyway(ref.current!)}>{L.t('checkAnyway')}</button><small>{L.t('anywayNote')}</small></>}</div> : !busy && <p role="status">{L.t(see && see !== 'good' ? see : 'fitHint')}</p>}
+          {onAnyway && !busy && <><button className="text" onClick={() => onAnyway(best())}>{L.t('checkAnyway')}</button><small>{L.t('anywayNote')}</small></>}</div> : !busy && <p role="status">{L.t(see && see !== 'good' ? see : 'fitHint')}</p>}
         <label className="zoom"><span>{L.t('zoom')}</span>
           <input type="range" min="1" max="5" step="0.05" value={v.z} disabled={!!busy} style={{ '--p': `${(v.z - 1) * 25}%` } as CSSProperties} onChange={(e) => { const z = +e.target.value; setV((p) => clamp({ ...p, z })) }} /></label>
-        <div className="dock"><button className="go" disabled={!!busy} onClick={() => onCheck(ref.current!)}><ScanSearch aria-hidden />{L.t('check')}</button>
+        <div className="dock"><button className="go" disabled={!!busy} onClick={() => onCheck(best())}><ScanSearch aria-hidden />{L.t('check')}</button>
           <button className="alt" disabled={!!busy} onClick={onRetake}><Camera aria-hidden />{L.t('retake')}</button></div>
       </div>
     </section>

@@ -40,7 +40,7 @@ const plant = (c) => c.replace(/[^A-Za-z]/g, '')
 for (const c of offered) await sharp(at(`../public/botany/${plant(c)}${c === 'Cotton' ? '' : '-small'}.webp`)).resize(c === 'Cotton' ? 440 : 220).webp({ quality: 78 }).toFile(`${out}img/plants/${plant(c)}.webp`)
 const ills = (c) => Object.entries(CONDITIONS).filter(([id, d]) => cropOf(id) === c && d.severity !== 'healthy')
 const problems = offered.reduce((n, c) => n + ills(c).length, 0)
-const apkDir = at('../../../'), apk = readdirSync(apkDir).filter((f) => /^CropDiseaseDetector-[\d.]+\.apk$/.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)
+const apkDir = at('../../../'), apk = readdirSync(apkDir).filter((f) => /^CropDiseaseDetector-[\d.]+\.apk$/.test(f)).sort((a, b) => a.slice(0, -4).localeCompare(b.slice(0, -4), 'en', { numeric: true })).at(-1)
 if (!apk) throw new Error('No CropDiseaseDetector-*.apk next to the project')
 const apkFile = readFileSync(apkDir + apk)
 const base = {

@@ -39,12 +39,12 @@ These sources were read as search summaries, not in full. **No botanist has chec
 
 - The wind bends the shape itself (vertex shader). Stems do not move at the soil, and cut branches do not move at the cut end.
 - Each leaf bends from its own stalk, more towards the tip, in its own time. Fruit swings from where it hangs.
-- On Home the breeze lasts 10 seconds. In the viewer it rests 14 seconds after the last touch, and has its own on/off button.
+- Home shows the still picture, which sways for 9 seconds and rests. Since 4.0.1 the 3D plant is no longer built there: it froze slow phones for seconds. In the viewer it rests 14 seconds after the last touch, and has its own on/off button.
 - "Less motion" (phone or app setting) starts with everything still.
 
 ## Care for the phone
 
-- The 3D code loads only on Home and in the viewer. Lists use small still pictures.
-- Home waits until the leaf model has loaded, and the breeze stops while the model works. The camera screen has no 3D.
+- The 3D code loads only in the viewer. Lists use small still pictures.
+- The 3D plant is shaped in a worker (`src/lib/grow.ts`), and the graphics driver gets ready in the background (`prepare`), so the screen keeps answering the finger. The breeze stops while the leaf model works. Home and the camera screen have no 3D.
 - If frames come slowly, the drawing first gets smaller, then loses its cast shadows, then its breeze.
 - No WebGL, lost WebGL, data saver on Home: the still picture stays.

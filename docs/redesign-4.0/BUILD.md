@@ -44,3 +44,7 @@ python ../docs/redesign-4.0/coverage.py <old.zip> e2e/shots/after
 ```
 
 **Go back to 3.1:** `git checkout before-redesign-4`
+
+## Smoothness
+
+`node e2e/lag.mjs [dist folder] [slowdown]`, from `app/`, reports how long the screen could not answer a finger on Home, tab taps, photo dragging, the camera and the 3D plant.
