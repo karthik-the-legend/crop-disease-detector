@@ -2583,37 +2583,126 @@ o+=vec3(1.,.97,.9)*shine*pow(max(0.,dot(n,h2)),tight)*(.25+.75*k);
 if(is(2.)){vec3 q=reflect(-v,n);o+=vec3(.95,1.,1.)*(.05*smoothstep(.45,1.,dot(q,normalize(vec3(.8,.3,.45))))+.04*smoothstep(0.,1.,q.y));}
 o+=sky*f*(is(4.)?.22:is(2.)?.2:leaf?.05:.03);
 o=o*(1.+o*.12)/(1.+o*.42);gl_FragColor=vec4(sqrt(o)*1.06*a,a);}`;
+export function grow(crop, leaf, still, c) {
+	const k = KINDS[crop] ?? KINDS.Cotton, r = seeded(7 + crop.length * 31), m = new Mesh(k.leaf), slim = m.box.x * 2 / (m.box.hi - m.box.lo) < .6;
+	c.width = leaf && !k.leaf.blades ? slim || !still ? 1024 : 2048 : k.leaf.blades ? 256 : slim ? 512 : 1024;
+	c.height = leaf ? 2048 : 1024;
+	paint(c.getContext("2d"), c.width, c.height, k.leaf, m.line, m.box, r);
+	if (leaf) {
+		m.sway = () => 0;
+		if (k.one) k.one(m);
+		else m.leaf([
+			0,
+			0,
+			0
+		], 0, Math.PI / 2 - .1, 1, {
+			stalk: .2,
+			droop: .3,
+			fold: .12,
+			wave: .012,
+			n: 26,
+			m: 18
+		});
+	} else {
+		k.grow(m, r);
+		shade(m);
+		if (k.span !== 1.25) ground(m);
+	}
+	let lo = 9, hi = -9, wideX = 0;
+	for (let i = 0; i < m.v.length; i += FLOATS) {
+		lo = Math.min(lo, m.v[i + 1]);
+		hi = Math.max(hi, m.v[i + 1]);
+		wideX = Math.max(wideX, Math.abs(m.v[i]));
+	}
+	const look = leaf ? (lo + hi) / 2 : k.look ?? .6, tilt = leaf ? 0 : k.tilt ?? .24, size = leaf ? 1.72 / Math.max(hi - lo, wideX * 2) : k.size ?? 1, span = leaf ? Math.max(hi - lo, wideX * 2) * .62 : k.span ?? 1.3;
+	// Where the named parts of the leaf are, found on the leaf itself.
+	const R = m.leafRows, b = m.box, on = (x, y) => {
+		const i = Math.min(R.length - 1.001, Math.max(0, (y - b.lo) / (b.hi - b.lo) * (R.length - 1))), j = Math.min(R[0].length - 1.001, Math.max(0, (x / b.x + 1) / 2 * (R[0].length - 1))), a = Math.floor(i), e = Math.floor(j);
+		return mix(mix(R[a][e], R[a][e + 1], j - e), mix(R[a + 1][e], R[a + 1][e + 1], j - e), i - a);
+	}, ew = wide(m.line, .42);
+	const spots = leaf ? {
+		tip: on(0, .985),
+		edge: on(ew * .97, .42),
+		midrib: on(0, k.leaf.blades ? .3 : .55),
+		vein: on(-ew * (k.leaf.blades ? .6 : .5), k.leaf.blades ? .55 : .5),
+		stalk: k.leaf.blades ? [
+			-.6,
+			.8,
+			0
+		] : k.one ? [
+			0,
+			.06,
+			0
+		] : [
+			0,
+			.1,
+			-.01
+		]
+	} : {};
+	return {
+		V: new Float32Array(m.v),
+		I: new Uint32Array(m.i),
+		pic: c,
+		mid: [
+			0,
+			look,
+			0
+		],
+		spots,
+		single: leaf,
+		look,
+		tilt,
+		size,
+		span
+	};
+}
+const NAMES = [
+	["p", 3],
+	["n", 3],
+	["u", 2],
+	["c", 3],
+	["k", 3],
+	["d", 3]
+];
+const context = (canvas, still) => canvas.getContext("webgl", {
+	alpha: true,
+	antialias: true,
+	premultipliedAlpha: true,
+	preserveDrawingBuffer: still,
+	powerPreference: "low-power",
+	failIfMajorPerformanceCaveat: !still
+});
+const compile = (g, a, b) => {
+	const P = g.createProgram();
+	for (const [t, s] of [[g.VERTEX_SHADER, a], [g.FRAGMENT_SHADER, b]]) {
+		const x = g.createShader(t);
+		g.shaderSource(x, s);
+		g.compileShader(x);
+		g.attachShader(P, x);
+	}
+	NAMES.forEach(([n], i) => g.bindAttribLocation(P, i, n));
+	g.linkProgram(P);
+	return P;
+};
+const programs = (g, still) => {
+	const bump = !!g.getExtension("OES_standard_derivatives");
+	return [compile(g, VS, FS(bump, still ? 7 : 3)), compile(g, VD, FD)];
+};
+const made = new WeakMap();
+/** Lets the graphics driver get ready in the background. Asking it for the answer too early would hold the whole screen still, for seconds on a slow phone. */
+export async function prepare(canvas) {
+	const g = context(canvas, false), x = g?.getExtension("KHR_parallel_shader_compile");
+	if (!g || !x) return;
+	const both = programs(g, false);
+	made.set(canvas, both);
+	for (let i = 0; i < 400 && !g.isContextLost() && !both.every((P) => g.getProgramParameter(P, x.COMPLETION_STATUS_KHR)); i++) await new Promise((ok) => setTimeout(ok, 30));
+}
 /** Null when the phone has no usable WebGL: the caller keeps its still picture. `still` draws a large picture once, at the best quality. */
 export function plant3d(canvas, still = false) {
-	const g = canvas.getContext("webgl", {
-		alpha: true,
-		antialias: true,
-		premultipliedAlpha: true,
-		preserveDrawingBuffer: still,
-		powerPreference: "low-power",
-		failIfMajorPerformanceCaveat: !still
-	});
+	const g = context(canvas, still);
 	if (!g) return null;
-	const bump = !!g.getExtension("OES_standard_derivatives"), big = g.getExtension("OES_element_index_uint");
-	if (!big) return null;
-	const NAMES = [
-		["p", 3],
-		["n", 3],
-		["u", 2],
-		["c", 3],
-		["k", 3],
-		["d", 3]
-	];
-	const make = (a, b) => {
-		const P = g.createProgram();
-		for (const [t, s] of [[g.VERTEX_SHADER, a], [g.FRAGMENT_SHADER, b]]) {
-			const x = g.createShader(t);
-			g.shaderSource(x, s);
-			g.compileShader(x);
-			g.attachShader(P, x);
-		}
-		NAMES.forEach(([n], i) => g.bindAttribLocation(P, i, n));
-		g.linkProgram(P);
+	if (!g.getExtension("OES_element_index_uint")) return null;
+	const ask = (P) => {
 		if (!g.getProgramParameter(P, g.LINK_STATUS)) {
 			if (still) console.error(g.getAttachedShaders(P).map((x) => g.getShaderInfoLog(x)).join());
 			return null;
@@ -2635,7 +2724,7 @@ export function plant3d(canvas, still = false) {
 			u
 		};
 	};
-	const A = make(VS, FS(bump, still ? 7 : 3)), B = make(VD, FD);
+	const both = made.get(canvas) ?? programs(g, still), A = ask(both[0]), B = ask(both[1]);
 	if (!A || !B) return null;
 	const MAP = still ? 2048 : 1024, vb = g.createBuffer(), ib = g.createBuffer(), tx = g.createTexture(), dt = g.createTexture(), fb = g.createFramebuffer(), rb = g.createRenderbuffer();
 	const flat = (f) => {
@@ -2683,85 +2772,27 @@ export function plant3d(canvas, still = false) {
 			0
 		],
 		show(crop, leaf = false) {
-			const k = KINDS[crop] ?? KINDS.Cotton, r = seeded(7 + crop.length * 31), m = new Mesh(k.leaf), c = document.createElement("canvas"), slim = m.box.x * 2 / (m.box.hi - m.box.lo) < .6;
-			c.width = leaf && !k.leaf.blades ? slim || !still ? 1024 : 2048 : k.leaf.blades ? 256 : slim ? 512 : 1024;
-			c.height = leaf ? 2048 : 1024;
-			paint(c.getContext("2d"), c.width, c.height, k.leaf, m.line, m.box, r);
-			if (leaf) {
-				m.sway = () => 0;
-				if (k.one) k.one(m);
-				else m.leaf([
-					0,
-					0,
-					0
-				], 0, Math.PI / 2 - .1, 1, {
-					stalk: .2,
-					droop: .3,
-					fold: .12,
-					wave: .012,
-					n: 26,
-					m: 18
-				});
-			} else {
-				k.grow(m, r);
-				shade(m);
-				if (k.span !== 1.25) ground(m);
-			}
-			let lo = 9, hi = -9, wideX = 0;
-			for (let i = 0; i < m.v.length; i += FLOATS) {
-				lo = Math.min(lo, m.v[i + 1]);
-				hi = Math.max(hi, m.v[i + 1]);
-				wideX = Math.max(wideX, Math.abs(m.v[i]));
-			}
-			single = leaf;
-			look = leaf ? (lo + hi) / 2 : k.look ?? .6;
-			tilt = leaf ? 0 : k.tilt ?? .24;
-			size = leaf ? 1.72 / Math.max(hi - lo, wideX * 2) : k.size ?? 1;
-			span = leaf ? Math.max(hi - lo, wideX * 2) * .62 : k.span ?? 1.3;
-			me.mid = [
-				0,
-				look,
-				0
-			];
+			const c = document.createElement("canvas");
+			me.put(grow(crop, leaf, still, c));
+			c.width = 1;
+		},
+		put(d) {
+			({single, look, tilt, size, span} = d);
+			me.mid = d.mid;
+			me.spots = d.spots;
 			me.view.at = undefined;
-			// Where the named parts of the leaf are, found on the leaf itself.
-			const R = m.leafRows, b = m.box, on = (x, y) => {
-				const i = Math.min(R.length - 1.001, Math.max(0, (y - b.lo) / (b.hi - b.lo) * (R.length - 1))), j = Math.min(R[0].length - 1.001, Math.max(0, (x / b.x + 1) / 2 * (R[0].length - 1))), a = Math.floor(i), e = Math.floor(j);
-				return mix(mix(R[a][e], R[a][e + 1], j - e), mix(R[a + 1][e], R[a + 1][e + 1], j - e), i - a);
-			}, ew = wide(m.line, .42);
-			me.spots = leaf ? {
-				tip: on(0, .985),
-				edge: on(ew * .97, .42),
-				midrib: on(0, k.leaf.blades ? .3 : .55),
-				vein: on(-ew * (k.leaf.blades ? .6 : .5), k.leaf.blades ? .55 : .5),
-				stalk: k.leaf.blades ? [
-					-.6,
-					.8,
-					0
-				] : k.one ? [
-					0,
-					.06,
-					0
-				] : [
-					0,
-					.1,
-					-.01
-				]
-			} : {};
 			g.bindTexture(g.TEXTURE_2D, tx);
 			g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-			g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c);
+			g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, d.pic);
 			g.generateMipmap(g.TEXTURE_2D);
 			flat(g.LINEAR_MIPMAP_LINEAR);
 			const an = g.getExtension("EXT_texture_filter_anisotropic");
 			if (an) g.texParameterf(g.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-			const V = new Float32Array(m.v), I = new Uint32Array(m.i);
-			g.bufferData(g.ARRAY_BUFFER, V, g.STATIC_DRAW);
-			g.bufferData(g.ELEMENT_ARRAY_BUFFER, I, g.STATIC_DRAW);
-			count = I.length;
+			g.bufferData(g.ARRAY_BUFFER, d.V, g.STATIC_DRAW);
+			g.bufferData(g.ELEMENT_ARRAY_BUFFER, d.I, g.STATIC_DRAW);
+			count = d.I.length;
 			me.triangles = count / 3;
-			me.bytes = V.byteLength + I.byteLength + c.width * c.height * 16 / 3 + MAP * MAP * 6;
-			c.width = 1;
+			me.bytes = d.V.byteLength + d.I.byteLength + d.pic.width * d.pic.height * 16 / 3 + MAP * MAP * 6;
 		},
 		size() {
 			const d = Math.min(me.level === 2 ? 2 : 1.25, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);

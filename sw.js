@@ -1,5 +1,5 @@
 // Offline copy of the website. The app in app/ has its own worker, and the APK is never cached.
-const NAME = 'site-ca1771fd7e'
+const NAME = 'site-a0e9590880'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('site-') && n !== NAME).map((n) => caches.delete(n)))).then(() => clients.claim())))
 const mine = (u) => u.startsWith(registration.scope) && !u.startsWith(`${registration.scope}app/`) && !u.endsWith('.apk')
